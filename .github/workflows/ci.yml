@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   typecheck:
-    name: Typecheck ("types": [] Portability)
+    name: Typecheck (WinterTC Portability)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
