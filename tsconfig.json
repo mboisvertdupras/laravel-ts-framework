@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.base.json",
+  "files": [],
+  "references": [
+    { "path": "./packages/core" },
+    { "path": "./packages/db" },
+    { "path": "./packages/inertia" },
+    { "path": "./packages/http" },
+    { "path": "./packages/queue" },
+    { "path": "./packages/workflow" },
+    { "path": "./packages/storage" },
+    { "path": "./packages/notifications" },
+    { "path": "./packages/broadcast" },
+    { "path": "./packages/social" },
+    { "path": "./packages/search" },
+    { "path": "./packages/testing" },
+    { "path": "./packages/cli" },
+    { "path": "./packages/runtime-bun" },
+    { "path": "./packages/runtime-cloudflare" },
+    { "path": "./packages/runtime-node" },
+    { "path": "./packages/laravel-ts" }
+  ]
+}

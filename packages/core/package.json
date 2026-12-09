@@ -1,0 +1,29 @@
+{
+  "name": "@laravel-ts/core",
+  "version": "0.3.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@standard-schema/spec": "^1.0.0",
+    "zod": "^4.0.0"
+  },
+  "license": "MIT",
+  "files": [
+    "src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mboisvertdupras/laravel-ts-framework.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/mboisvertdupras/laravel-ts-framework#readme",
+  "bugs": "https://github.com/mboisvertdupras/laravel-ts-framework/issues",
+  "publishConfig": {
+    "access": "public"
+  }
+}

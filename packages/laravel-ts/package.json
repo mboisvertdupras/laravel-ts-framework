@@ -1,0 +1,52 @@
+{
+  "name": "laravel-ts",
+  "version": "0.3.0",
+  "type": "module",
+  "files": [
+    "src",
+    "docs"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./http": "./src/http.ts",
+    "./db": "./src/db.ts",
+    "./inertia": "./src/inertia.ts",
+    "./queue": "./src/queue.ts",
+    "./workflow": "./src/workflow.ts",
+    "./storage": "./src/storage.ts",
+    "./notifications": "./src/notifications.ts",
+    "./broadcast": "./src/broadcast.ts",
+    "./social": "./src/social.ts",
+    "./search": "./src/search.ts",
+    "./testing": "./src/testing.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@laravel-ts/core": "workspace:*",
+    "@laravel-ts/db": "workspace:*",
+    "@laravel-ts/http": "workspace:*",
+    "@laravel-ts/inertia": "workspace:*",
+    "@laravel-ts/queue": "workspace:*",
+    "@laravel-ts/workflow": "workspace:*",
+    "@laravel-ts/storage": "workspace:*",
+    "@laravel-ts/notifications": "workspace:*",
+    "@laravel-ts/broadcast": "workspace:*",
+    "@laravel-ts/social": "workspace:*",
+    "@laravel-ts/search": "workspace:*",
+    "@laravel-ts/testing": "workspace:*"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mboisvertdupras/laravel-ts-framework.git",
+    "directory": "packages/laravel-ts"
+  },
+  "homepage": "https://github.com/mboisvertdupras/laravel-ts-framework#readme",
+  "bugs": "https://github.com/mboisvertdupras/laravel-ts-framework/issues",
+  "publishConfig": {
+    "access": "public"
+  }
+}

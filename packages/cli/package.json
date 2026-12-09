@@ -1,0 +1,36 @@
+{
+  "name": "@laravel-ts/cli",
+  "version": "0.3.0",
+  "type": "module",
+  "bin": {
+    "laravel": "./src/bin.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@laravel-ts/core": "workspace:*",
+    "@laravel-ts/db": "workspace:*",
+    "@laravel-ts/http": "workspace:*",
+    "@laravel-ts/queue": "workspace:*",
+    "@laravel-ts/runtime-bun": "workspace:*",
+    "typescript": "^5.8.0"
+  },
+  "license": "MIT",
+  "files": [
+    "src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mboisvertdupras/laravel-ts-framework.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/mboisvertdupras/laravel-ts-framework#readme",
+  "bugs": "https://github.com/mboisvertdupras/laravel-ts-framework/issues",
+  "publishConfig": {
+    "access": "public"
+  }
+}

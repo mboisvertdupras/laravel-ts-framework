@@ -1,0 +1,29 @@
+{
+  "name": "@laravel-ts/social",
+  "version": "0.3.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@laravel-ts/core": "workspace:*",
+    "@laravel-ts/http": "workspace:*"
+  },
+  "license": "MIT",
+  "files": [
+    "src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mboisvertdupras/laravel-ts-framework.git",
+    "directory": "packages/social"
+  },
+  "homepage": "https://github.com/mboisvertdupras/laravel-ts-framework#readme",
+  "bugs": "https://github.com/mboisvertdupras/laravel-ts-framework/issues",
+  "publishConfig": {
+    "access": "public"
+  }
+}

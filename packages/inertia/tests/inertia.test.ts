@@ -1,0 +1,211 @@
+import { describe, expect, test } from "bun:test";
+import { inertia, renderViteTags, resolveInertiaResponse } from "../src";
+
+describe("Suite 8: Inertia v3 & Vite Plus Protocol", () => {
+  test("returns 409 Conflict with X-Inertia-Location on asset version mismatch", async () => {
+    const payload = inertia.render("Posts/Index", { count: 10 });
+    const req = new Request("http://localhost/posts?page=2", {
+      headers: {
+        "x-inertia": "true",
+        "x-inertia-version": "old-hash",
+      },
+    });
+
+    const res = await resolveInertiaResponse({
+      payload,
+      request: req,
+      url: new URL(req.url),
+      config: { version: "new-hash" },
+    });
+
+    expect(res.status).toBe(409);
+    expect(res.headers.get("x-inertia-location")).toBe("/posts?page=2");
+  });
+
+  test("handles deferred, optional, and always props across initial and partial reloads", async () => {
+    let deferredEvaluations = 0;
+    let optionalEvaluations = 0;
+
+    const makePayload = () =>
+      inertia.render("Dashboard", {
+        summary: { users: 42 },
+        analytics: inertia.defer(() => {
+          deferredEvaluations++;
+          return { views: 999 };
+        }, "metrics"),
+        heavyReport: inertia.optional(() => {
+          optionalEvaluations++;
+          return { rows: [1, 2, 3] };
+        }),
+        appVersion: inertia.always("0.1.0"),
+      });
+
+    // 1. Initial Inertia visit omits deferred/optional values and exposes deferredProps metadata
+    const initialReq = new Request("http://localhost/dashboard", {
+      headers: { "x-inertia": "true", "x-inertia-version": "v1" },
+    });
+    const initialRes = await resolveInertiaResponse({
+      payload: makePayload(),
+      request: initialReq,
+      url: new URL(initialReq.url),
+      config: { version: "v1" },
+    });
+    const initialPage = (await initialRes.json()) as {
+      component: string;
+      props: Record<string, unknown>;
+      deferredProps?: Record<string, string[]>;
+    };
+
+    expect(initialRes.status).toBe(200);
+    expect(initialRes.headers.get("x-inertia")).toBe("true");
+    expect(initialPage.props.summary).toEqual({ users: 42 });
+    expect(initialPage.props.appVersion).toBe("0.1.0");
+    expect(initialPage.props.analytics).toBeUndefined();
+    expect(initialPage.props.heavyReport).toBeUndefined();
+    expect(initialPage.deferredProps).toEqual({ metrics: ["analytics"] });
+    expect(deferredEvaluations).toBe(0);
+    expect(optionalEvaluations).toBe(0);
+
+    // 2. Partial reload requesting analytics + heavyReport evaluates them lazily and keeps always props
+    const partialReq = new Request("http://localhost/dashboard", {
+      headers: {
+        "x-inertia": "true",
+        "x-inertia-version": "v1",
+        "x-inertia-partial-component": "Dashboard",
+        "x-inertia-partial-data": "analytics,heavyReport",
+      },
+    });
+    const partialRes = await resolveInertiaResponse({
+      payload: makePayload(),
+      request: partialReq,
+      url: new URL(partialReq.url),
+      config: { version: "v1" },
+    });
+    const partialPage = (await partialRes.json()) as {
+      props: Record<string, unknown>;
+      deferredProps?: Record<string, string[]>;
+    };
+
+    expect(partialPage.props.summary).toBeUndefined();
+    expect(partialPage.props.analytics).toEqual({ views: 999 });
+    expect(partialPage.props.heavyReport).toEqual({ rows: [1, 2, 3] });
+    expect(partialPage.props.appVersion).toBe("0.1.0");
+    expect(partialPage.deferredProps).toBeUndefined();
+    expect(deferredEvaluations).toBe(1);
+    expect(optionalEvaluations).toBe(1);
+  });
+
+  test("injects Vite Plus dev and production manifest tags and supports SSR", async () => {
+    const devTags = renderViteTags({
+      devServerUrl: "http://localhost:5173",
+      entry: "resources/js/app.tsx",
+    });
+    expect(devTags).toContain("http://localhost:5173/@vite/client");
+    expect(devTags).toContain("http://localhost:5173/resources/js/app.tsx");
+
+    const prodTags = renderViteTags({
+      entry: "resources/js/app.tsx",
+      manifest: {
+        "resources/js/app.tsx": {
+          file: "assets/app-abc123.js",
+          css: ["assets/app-def456.css"],
+          isEntry: true,
+        },
+      },
+    });
+    expect(prodTags).toContain('href="/build/assets/app-def456.css"');
+    expect(prodTags).toContain('src="/build/assets/app-abc123.js"');
+
+    const req = new Request("http://localhost/");
+    const ssrRes = await resolveInertiaResponse({
+      payload: inertia.render("Welcome", { greeting: "Hi" }),
+      request: req,
+      url: new URL(req.url),
+      config: {
+        vite: {
+          entry: "resources/js/app.tsx",
+          manifest: {
+            "resources/js/app.tsx": { file: "assets/app-abc123.js", isEntry: true },
+          },
+        },
+        async ssr(page) {
+          return {
+            head: [`<meta name="x-ssr" content="${page.component}">`],
+            body: `<div id="app"><h1>SSR:${page.props.greeting}</h1></div>`,
+          };
+        },
+      },
+    });
+
+    const htmlText = await ssrRes.text();
+    expect(htmlText).toContain('<meta name="x-ssr" content="Welcome">');
+    expect(htmlText).toContain("<h1>SSR:Hi</h1>");
+    expect(htmlText).toContain('src="/build/assets/app-abc123.js"');
+  });
+
+  test("persists clearHistory and preserveFragment across redirects until next render and records DevTools only on local loopback", async () => {
+    const bag = new Map<string, unknown>();
+    const session = {
+      put: (k: string, v: unknown) => {
+        bag.set(k, v);
+      },
+      pull: <T = unknown>(k: string) => {
+        const val = bag.get(k) as T | undefined;
+        bag.delete(k);
+        return val;
+      },
+    };
+
+    inertia.clearHistory(session);
+    inertia.preserveFragment(session);
+
+    const recorder = new (await import("../src")).InertiaDevtoolsRecorder();
+    const res1 = await resolveInertiaResponse({
+      payload: inertia.render("Login", { ok: true }),
+      request: new Request("http://localhost/login", { headers: { "x-inertia": "true" } }),
+      url: new URL("http://localhost/login"),
+      session,
+      appEnv: "local",
+      routePath: "/login",
+      config: { encryptHistory: true, devtools: true, devtoolsRecorder: recorder },
+    });
+    const page1 = (await res1.json()) as {
+      encryptHistory?: boolean;
+      clearHistory?: boolean;
+      preserveFragment?: boolean;
+    };
+    expect(page1.encryptHistory).toBe(true);
+    expect(page1.clearHistory).toBe(true);
+    expect(page1.preserveFragment).toBe(true);
+    expect(recorder.entries()).toHaveLength(1);
+    expect(recorder.entries()[0]!.route).toBe("/login");
+
+    // Consumed once -> omitted on next render
+    const res2 = await resolveInertiaResponse({
+      payload: inertia.render("Home", {}),
+      request: new Request("http://localhost/", { headers: { "x-inertia": "true" } }),
+      url: new URL("http://localhost/"),
+      session,
+      appEnv: "production",
+      config: { devtools: true, devtoolsRecorder: recorder },
+    });
+    const page2 = (await res2.json()) as {
+      clearHistory?: boolean;
+      preserveFragment?: boolean;
+    };
+    expect(page2.clearHistory).toBeUndefined();
+    expect(page2.preserveFragment).toBeUndefined();
+    // Non-local env does not record
+    expect(recorder.entries()).toHaveLength(1);
+
+    // Non-loopback host in local env does not record
+    await resolveInertiaResponse({
+      payload: inertia.render("Home", {}),
+      request: new Request("https://staging.example.com/", { headers: { "x-inertia": "true" } }),
+      url: new URL("https://staging.example.com/"),
+      appEnv: "local",
+      config: { devtools: true, devtoolsRecorder: recorder },
+    });
+    expect(recorder.entries()).toHaveLength(1);
+  });
+});

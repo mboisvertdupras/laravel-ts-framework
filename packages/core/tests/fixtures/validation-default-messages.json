@@ -1,0 +1,17 @@
+{
+  "required": "The :attribute field is required.",
+  "min.string": "The :attribute field must be at least :min characters.",
+  "max.string": "The :attribute field must not be greater than :max characters.",
+  "min.numeric": "The :attribute field must be at least :min.",
+  "max.numeric": "The :attribute field must not be greater than :max.",
+  "email": "The :attribute field must be a valid email address.",
+  "url": "The :attribute field must be a valid URL.",
+  "uuid": "The :attribute field must be a valid UUID.",
+  "iso_date": "The :attribute field must be a valid ISO date (YYYY-MM-DD).",
+  "rfc3339": "The :attribute field must be a valid RFC 3339 timestamp.",
+  "decimal": "The :attribute field must be a valid decimal with at most :scale decimal places.",
+  "in": "The selected :attribute is invalid.",
+  "not_in": "The selected :attribute is invalid.",
+  "distinct": "The :attribute field has a duplicate value.",
+  "confirmed": "The :attribute field confirmation does not match."
+}

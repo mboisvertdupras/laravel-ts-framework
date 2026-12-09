@@ -1,0 +1,30 @@
+{
+  "name": "@laravel-ts/workflow",
+  "version": "0.3.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@laravel-ts/core": "workspace:*",
+    "@laravel-ts/db": "workspace:*",
+    "drizzle-orm": "^0.45.0"
+  },
+  "license": "MIT",
+  "files": [
+    "src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mboisvertdupras/laravel-ts-framework.git",
+    "directory": "packages/workflow"
+  },
+  "homepage": "https://github.com/mboisvertdupras/laravel-ts-framework#readme",
+  "bugs": "https://github.com/mboisvertdupras/laravel-ts-framework/issues",
+  "publishConfig": {
+    "access": "public"
+  }
+}

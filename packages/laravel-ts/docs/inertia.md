@@ -1,0 +1,12 @@
+# Inertia v3 & Vite Plus
+
+`@laravel-ts/inertia` implements the full Inertia v3 server protocol using Web Standards only (Workers-compatible):
+
+- `inertia.render("Posts/Show", { post })` enforces `JsonSafe<T>` and enables zero-codegen prop typing via `InferPageProps<typeof show>`.
+- `inertia.defer(() => ..., "group")` excludes props from initial visits, emits `deferredProps`, and resolves lazily on partial reloads.
+- `inertia.optional(() => ...)` resolves only when explicitly listed in `X-Inertia-Partial-Data`.
+- `inertia.always(value)` is always included on partial reloads.
+- Mismatched `X-Inertia-Version` on `GET` Inertia visits returns `409 Conflict` with `X-Inertia-Location`.
+- History & fragment helpers: `inertia.clearHistory(session)`, `inertia.preserveFragment(session)` (persist until next page render), and `encryptHistory`.
+- Local DevTools: `InertiaDevtoolsRecorder` records non-sensitive page metadata when `APP_ENV=local` over loopback (`localhost` / `127.0.0.1`).
+- Configure Vite Plus dev/manifest tags, history encryption, DevTools, and optional SSR via `inertiaMiddleware({ version, vite, ssr, share, encryptHistory, devtools, devtoolsRecorder })`.
