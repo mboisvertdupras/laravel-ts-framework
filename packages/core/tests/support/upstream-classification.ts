@@ -209,7 +209,7 @@ const EXPLICIT: Record<string, Omit<GroupInfo, "kind">> = {
   },
   "unmappable/rules/custom-rule-trait": {
     upstream: "A custom rule object with `implicit()` (runs on missing, blank and null input) whose invocations are recorded and asserted (`calls`).",
-    laravelTs: "No implicit-rule or call-recording concept: refinements run on present values only, and every `rules.*` helper is a plain Zod schema or refinement.",
+    laravelTs: "No implicit-rule or call-recording concept: whether a check sees a missing, blank or null value follows the schema's `.optional()`/`.nullable()` wrapping, and every `rules.*` helper is a plain Zod schema or refinement.",
     reason: "Rust's custom `ValidationRule` trait has no TypeScript counterpart; the closest, `.refine()`/`superRefine`, has fixed execution semantics.",
   },
   "unmappable/rules/sparse-list-keys": {
@@ -338,14 +338,6 @@ const OTHER_GAPS: Record<string, { upstream: string; recommendation: string }> =
   "gap/addresses/url-schemes": {
     upstream: "`url` restricted to explicit schemes (`https`, `ftp`, `foo`).",
     recommendation: "Add `rules.url({ schemes })` (case-insensitive scheme allowlist).",
-  },
-  "gap/patterns/uuid-version": {
-    upstream: "`uuid:N` restricts to one RFC 9562 version and variant.",
-    recommendation: "Add `rules.uuid(field, { version })` (Zod's `z.uuid({ version })` exists).",
-  },
-  "gap/patterns/regex": {
-    upstream: "`regex` with a pattern the JavaScript engine cannot compile.",
-    recommendation: "Add `rules.regex()` that translates `\\A`/`\\z` and reports invalid patterns.",
   },
   "gap/patterns/not_regex": {
     upstream: "`not_regex`: the value must not match the pattern.",

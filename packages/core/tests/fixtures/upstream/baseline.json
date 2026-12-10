@@ -12,9 +12,9 @@
   "totalCases": 8890,
   "duplicateCases": 4312,
   "distinctCases": 4578,
-  "passing": 624,
-  "policyOverrides": 105,
-  "knownGaps": 3779,
+  "passing": 699,
+  "policyOverrides": 114,
+  "knownGaps": 3695,
   "unmappable": 70,
   "families": {
     "addresses": {
@@ -110,9 +110,9 @@
     },
     "patterns": {
       "distinct": 142,
-      "passing": 24,
-      "policyOverrides": 4,
-      "knownGaps": 114,
+      "passing": 99,
+      "policyOverrides": 13,
+      "knownGaps": 30,
       "unmappable": 0
     },
     "rules": {
@@ -231,9 +231,9 @@
     },
     "rust/validation-patterns.json": {
       "cases": 142,
-      "passing": 24,
-      "overrides": 4,
-      "gaps": 114,
+      "passing": 99,
+      "overrides": 13,
+      "gaps": 30,
       "unmappable": 0
     },
     "rust/validation-rules.json": {
@@ -315,9 +315,9 @@
     },
     "go/patterns.json": {
       "cases": 142,
-      "passing": 24,
-      "overrides": 4,
-      "gaps": 114,
+      "passing": 99,
+      "overrides": 13,
+      "gaps": 30,
       "unmappable": 0
     },
     "go/shapes.json": {

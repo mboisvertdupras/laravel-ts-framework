@@ -19,7 +19,7 @@
  * judged on behaviour.
  */
 import { z } from "zod/v4";
-import { ValidationError, rules, validateWithStandardSchema } from "../../src";
+import { ValidationError, rules, validateWithStandardSchema, type UuidVersion } from "../../src";
 import { type ErrorMap, type UpstreamCase, expectedErrors } from "./upstream-cases";
 
 export type CompareMode = "keys" | "counts" | "exact";
@@ -91,15 +91,16 @@ function mapCase(testCase: UpstreamCase): Mapped | Unmapped {
     }
     case "patterns": {
       if (raw.rule === "uuid") {
-        if (raw.argument !== null) return unmapped("gap/patterns/uuid-version");
-        return { schema: single("value", rules.uuid("Value"), nullable), mode: "exact" };
+        const version = raw.argument as UuidVersion | null;
+        const inner = version === null ? rules.uuid("Value") : rules.uuid("Value", { version });
+        return { schema: single("value", inner, nullable), mode: "exact" };
       }
       if (raw.rule === "regex") {
         let pattern: RegExp;
         try {
           pattern = new RegExp(raw.argument as string);
         } catch {
-          return unmapped("gap/patterns/regex");
+          return unmapped("gap/patterns/regex-syntax");
         }
         return { schema: single("value", z.string().regex(pattern), nullable), mode: "keys" };
       }

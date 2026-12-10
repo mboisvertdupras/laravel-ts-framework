@@ -40,6 +40,13 @@ if (explainIndex !== -1) {
 
 const unclassified = report.results.filter((entry) => entry.classification?.class === "unclassified");
 if (unclassified.length > 0) {
+  const passing = report.results.filter((entry) => entry.classification === undefined).length;
+  try {
+    const before = (JSON.parse(readFileSync(join(UPSTREAM_DIR, "baseline.json"), "utf8")) as Baseline).passing;
+    if (passing < before) console.error(`Ratchet failed: passing fell from ${before} (baseline) to ${passing}.`);
+  } catch {
+    // no baseline yet
+  }
   console.error(`${unclassified.length} failing case(s) match no classification rule:`);
   for (const entry of unclassified.slice(0, 25)) {
     const reason = entry.outcome.status === "fail" ? entry.outcome.reason : "";

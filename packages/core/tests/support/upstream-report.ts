@@ -132,6 +132,8 @@ export function knownGapsJson(report: Report): string {
     return {
       group: entry.group,
       upstream: info.upstream,
+      laravelTs: info.laravelTs,
+      reason: info.reason,
       recommendation: info.recommendation,
       count: entry.count,
       cases: entry.cases,
@@ -155,6 +157,8 @@ export function policyOverridesJson(report: Report): string {
     return {
       group: entry.group,
       kind: info.kind,
+      upstream: info.upstream,
+      laravelTs: info.laravelTs,
       reason: info.reason,
       count: entry.count,
       cases: entry.cases,

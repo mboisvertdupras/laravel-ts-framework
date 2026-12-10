@@ -64,6 +64,8 @@ export function unicodeLength(input: string): number {
   return count;
 }
 
+export type UuidVersion = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+
 export const rules = {
   /**
    * Required non-blank string with Unicode codepoint min/max bounds.
@@ -185,8 +187,22 @@ export const rules = {
     );
   },
 
-  uuid(field = "uuid") {
-    return z.uuid({ error: `The ${field} field must be a valid UUID.` });
+  /**
+   * Canonical hyphenated UUID. With `version`, only that RFC 9562 version (1-8, RFC variant) is accepted;
+   * version `0` accepts only the nil UUID.
+   */
+  uuid<V extends UuidVersion | undefined = undefined>(
+    field = "uuid",
+    options: { readonly version?: V } = {},
+  ): V extends undefined ? z.ZodUUID : z.ZodString {
+    const message = `The ${field} field must be a valid UUID.`;
+    const version = options.version;
+    if (version === undefined) return z.uuid({ error: message }) as never;
+    const pattern =
+      version === 0
+        ? /^0{8}-0{4}-0{4}-0{4}-0{12}$/
+        : new RegExp(`^[0-9a-f]{8}-[0-9a-f]{4}-${version}[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`, "i");
+    return z.string({ error: message }).refine((v) => pattern.test(v), { message }) as never;
   },
 
   inList<const T extends readonly [string, ...string[]]>(allowed: T, field = "value") {

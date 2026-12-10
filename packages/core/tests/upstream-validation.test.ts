@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod/v4";
-import { Decimal, rules, validateWithStandardSchema, ValidationError } from "../src";
+import { Decimal, rules, trimAndConvertEmptyToNull, validateWithStandardSchema, ValidationError } from "../src";
 import { UPSTREAM_DIR } from "./support/upstream-cases";
 import {
   baselineJson,
@@ -118,7 +118,7 @@ describe("Upstream validation conformance (laravel/rust-framework + laravel/go-f
  * value than the one the schema produced; Zod hands each refinement the value at its own position in the
  * pipeline, so the behaviour holds by construction. These tests keep it that way.
  */
-describe("go-framework ec116631 and 1b753c80 hold for Zod schemas", () => {
+describe("go-framework ec116631 and 1b753c80, rust-framework 340dab7d hold for Zod schemas", () => {
   test("ec116631: text rules read the transformed string, not the raw input", async () => {
     const schema = z.object({
       code: z
@@ -158,5 +158,14 @@ describe("go-framework ec116631 and 1b753c80 hold for Zod schemas", () => {
     }).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(ValidationError);
     expect(Object.keys((error as ValidationError).errors)).toEqual(["lines.1.quantity"]);
+  });
+
+  test("rust-framework 340dab7d: input normalization also walks a top-level list body", () => {
+    expect(trimAndConvertEmptyToNull(["  a ", "", { name: " x ", note: "   " }, ["  "]])).toEqual([
+      "a",
+      null,
+      { name: "x", note: null },
+      [null],
+    ]);
   });
 });

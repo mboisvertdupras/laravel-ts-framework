@@ -1,10 +1,12 @@
 {
   "description": "Upstream validation cases laravel-ts should pass but does not yet. A case listed here that now passes fails the conformance test: remove it (run `bun run conformance:validation --write`).",
-  "total": 3779,
+  "total": 3695,
   "groups": [
     {
       "group": "gap/addresses/email-grammar",
       "upstream": "One mailbox with Unicode local parts and IDNA domains, quoted local parts, single-label domains (`user@localhost`), 64-byte local and 254-byte address limits; rejects comments, domain literals, trailing-hyphen labels and 64+ character labels.",
+      "laravelTs": "`z.email()`'s pragmatic ASCII grammar: rejects Unicode and quoted local parts, accepts `user@example-.com`, over-long labels and over-long addresses.",
+      "reason": "laravel-ts delegates to Zod's email regex; both official frameworks follow Laravel's RFC-style validator.",
       "recommendation": "Replace the Zod email regex with a small mailbox parser matching the Rust/Go addresses fixtures, or document Zod's grammar as a policy override.",
       "count": 17,
       "cases": [
@@ -30,6 +32,8 @@
     {
       "group": "gap/addresses/url-default-schemes",
       "upstream": "`url` defaults to `http` and `https` (Rust and Go agree; Classic accepts any scheme): `ftp://`, `file://` and `foo://` are invalid.",
+      "laravelTs": "`rules.url()` accepts any scheme.",
+      "reason": "Both official frameworks narrow the default; laravel-ts keeps Classic's permissive behaviour, so narrowing it is a breaking change.",
       "recommendation": "Add `rules.url({ schemes })` defaulting to http/https once the breaking change is accepted (see gap/addresses/url-schemes).",
       "count": 3,
       "cases": [
@@ -41,6 +45,8 @@
     {
       "group": "gap/addresses/url-schemes",
       "upstream": "`url` restricted to explicit schemes (`https`, `ftp`, `foo`).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet.",
       "recommendation": "Add `rules.url({ schemes })` (case-insensitive scheme allowlist).",
       "count": 5,
       "cases": [
@@ -54,6 +60,8 @@
     {
       "group": "gap/catalog/accepted",
       "upstream": "`accepted`: Checkbox-style acceptance (`yes`, `on`, `1`, `true` / `no`, `off`, `0`, `false`).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.accepted()` / `rules.declined()`.",
       "count": 44,
       "cases": [
@@ -106,6 +114,8 @@
     {
       "group": "gap/catalog/accepted_if",
       "upstream": "`accepted_if`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 72,
       "cases": [
@@ -186,6 +196,8 @@
     {
       "group": "gap/catalog/alpha",
       "upstream": "`alpha`: String character-class or format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the string-format helper to `rules.*` with Laravel's message (small, independent rules).",
       "count": 22,
       "cases": [
@@ -216,6 +228,8 @@
     {
       "group": "gap/catalog/alpha_dash",
       "upstream": "`alpha_dash`: String character-class or format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the string-format helper to `rules.*` with Laravel's message (small, independent rules).",
       "count": 31,
       "cases": [
@@ -255,6 +269,8 @@
     {
       "group": "gap/catalog/alpha_num",
       "upstream": "`alpha_num`: String character-class or format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the string-format helper to `rules.*` with Laravel's message (small, independent rules).",
       "count": 31,
       "cases": [
@@ -294,6 +310,8 @@
     {
       "group": "gap/catalog/ascii",
       "upstream": "`ascii`: String character-class or format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the string-format helper to `rules.*` with Laravel's message (small, independent rules).",
       "count": 15,
       "cases": [
@@ -317,6 +335,8 @@
     {
       "group": "gap/catalog/base64",
       "upstream": "`base64`: String character-class or format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the string-format helper to `rules.*` with Laravel's message (small, independent rules).",
       "count": 21,
       "cases": [
@@ -346,6 +366,8 @@
     {
       "group": "gap/catalog/declined",
       "upstream": "`declined`: Checkbox-style acceptance (`yes`, `on`, `1`, `true` / `no`, `off`, `0`, `false`).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.accepted()` / `rules.declined()`.",
       "count": 43,
       "cases": [
@@ -397,6 +419,8 @@
     {
       "group": "gap/catalog/declined_if",
       "upstream": "`declined_if`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 72,
       "cases": [
@@ -477,6 +501,8 @@
     {
       "group": "gap/catalog/digits",
       "upstream": "`digits`: Digit-count rule over numeric text.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.digits(n)` / `digitsBetween` / `minDigits` / `maxDigits`.",
       "count": 32,
       "cases": [
@@ -517,6 +543,8 @@
     {
       "group": "gap/catalog/digits_between",
       "upstream": "`digits_between`: Digit-count rule over numeric text.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.digits(n)` / `digitsBetween` / `minDigits` / `maxDigits`.",
       "count": 27,
       "cases": [
@@ -552,6 +580,8 @@
     {
       "group": "gap/catalog/doesnt_end_with",
       "upstream": "`doesnt_end_with`: String prefix/suffix allowlist or blocklist.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.startsWith/endsWith/doesntStartWith/doesntEndWith`.",
       "count": 27,
       "cases": [
@@ -587,6 +617,8 @@
     {
       "group": "gap/catalog/doesnt_start_with",
       "upstream": "`doesnt_start_with`: String prefix/suffix allowlist or blocklist.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.startsWith/endsWith/doesntStartWith/doesntEndWith`.",
       "count": 27,
       "cases": [
@@ -622,6 +654,8 @@
     {
       "group": "gap/catalog/ends_with",
       "upstream": "`ends_with`: String prefix/suffix allowlist or blocklist.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.startsWith/endsWith/doesntStartWith/doesntEndWith`.",
       "count": 27,
       "cases": [
@@ -657,6 +691,8 @@
     {
       "group": "gap/catalog/filled",
       "upstream": "`filled`: Field-presence rule (key present/absent, blank or null).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add presence helpers (`rules.filled/present/missing/prohibited`) as object-level refinements, or document `.optional()`/`z.never()` equivalents.",
       "count": 43,
       "cases": [
@@ -708,6 +744,8 @@
     {
       "group": "gap/catalog/hex_color",
       "upstream": "`hex_color`: String character-class or format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the string-format helper to `rules.*` with Laravel's message (small, independent rules).",
       "count": 22,
       "cases": [
@@ -738,6 +776,8 @@
     {
       "group": "gap/catalog/ip",
       "upstream": "`ip`: Network or identifier format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.ip/ipv4/ipv6/macAddress/ulid` (Zod has `z.ipv4()`, `z.ipv6()`, `z.ulid()` with different edge cases and messages).",
       "count": 19,
       "cases": [
@@ -765,6 +805,8 @@
     {
       "group": "gap/catalog/ipv4",
       "upstream": "`ipv4`: Network or identifier format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.ip/ipv4/ipv6/macAddress/ulid` (Zod has `z.ipv4()`, `z.ipv6()`, `z.ulid()` with different edge cases and messages).",
       "count": 14,
       "cases": [
@@ -787,6 +829,8 @@
     {
       "group": "gap/catalog/ipv6",
       "upstream": "`ipv6`: Network or identifier format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.ip/ipv4/ipv6/macAddress/ulid` (Zod has `z.ipv4()`, `z.ipv6()`, `z.ulid()` with different edge cases and messages).",
       "count": 14,
       "cases": [
@@ -809,6 +853,8 @@
     {
       "group": "gap/catalog/json",
       "upstream": "`json`: String character-class or format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the string-format helper to `rules.*` with Laravel's message (small, independent rules).",
       "count": 37,
       "cases": [
@@ -854,6 +900,8 @@
     {
       "group": "gap/catalog/lowercase",
       "upstream": "`lowercase`: String character-class or format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the string-format helper to `rules.*` with Laravel's message (small, independent rules).",
       "count": 22,
       "cases": [
@@ -884,6 +932,8 @@
     {
       "group": "gap/catalog/mac_address",
       "upstream": "`mac_address`: Network or identifier format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.ip/ipv4/ipv6/macAddress/ulid` (Zod has `z.ipv4()`, `z.ipv6()`, `z.ulid()` with different edge cases and messages).",
       "count": 20,
       "cases": [
@@ -912,6 +962,8 @@
     {
       "group": "gap/catalog/max_digits",
       "upstream": "`max_digits`: Digit-count rule over numeric text.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.digits(n)` / `digitsBetween` / `minDigits` / `maxDigits`.",
       "count": 27,
       "cases": [
@@ -947,6 +999,8 @@
     {
       "group": "gap/catalog/min_digits",
       "upstream": "`min_digits`: Digit-count rule over numeric text.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.digits(n)` / `digitsBetween` / `minDigits` / `maxDigits`.",
       "count": 27,
       "cases": [
@@ -982,6 +1036,8 @@
     {
       "group": "gap/catalog/missing",
       "upstream": "`missing`: Field-presence rule (key present/absent, blank or null).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add presence helpers (`rules.filled/present/missing/prohibited`) as object-level refinements, or document `.optional()`/`z.never()` equivalents.",
       "count": 43,
       "cases": [
@@ -1033,6 +1089,8 @@
     {
       "group": "gap/catalog/missing_if",
       "upstream": "`missing_if`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 72,
       "cases": [
@@ -1113,6 +1171,8 @@
     {
       "group": "gap/catalog/missing_unless",
       "upstream": "`missing_unless`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 72,
       "cases": [
@@ -1193,6 +1253,8 @@
     {
       "group": "gap/catalog/missing_with",
       "upstream": "`missing_with`: Presence driven by whether other fields are present.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.requiredWith/requiredWithout/...` object-level refinements together with the conditional family.",
       "count": 32,
       "cases": [
@@ -1233,6 +1295,8 @@
     {
       "group": "gap/catalog/missing_with_all",
       "upstream": "`missing_with_all`: Presence driven by whether other fields are present.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.requiredWith/requiredWithout/...` object-level refinements together with the conditional family.",
       "count": 32,
       "cases": [
@@ -1273,6 +1337,8 @@
     {
       "group": "gap/catalog/present",
       "upstream": "`present`: Field-presence rule (key present/absent, blank or null).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add presence helpers (`rules.filled/present/missing/prohibited`) as object-level refinements, or document `.optional()`/`z.never()` equivalents.",
       "count": 43,
       "cases": [
@@ -1324,6 +1390,8 @@
     {
       "group": "gap/catalog/present_if",
       "upstream": "`present_if`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 72,
       "cases": [
@@ -1404,6 +1472,8 @@
     {
       "group": "gap/catalog/present_unless",
       "upstream": "`present_unless`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 72,
       "cases": [
@@ -1484,6 +1554,8 @@
     {
       "group": "gap/catalog/present_with",
       "upstream": "`present_with`: Presence driven by whether other fields are present.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.requiredWith/requiredWithout/...` object-level refinements together with the conditional family.",
       "count": 32,
       "cases": [
@@ -1524,6 +1596,8 @@
     {
       "group": "gap/catalog/present_with_all",
       "upstream": "`present_with_all`: Presence driven by whether other fields are present.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.requiredWith/requiredWithout/...` object-level refinements together with the conditional family.",
       "count": 32,
       "cases": [
@@ -1564,6 +1638,8 @@
     {
       "group": "gap/catalog/prohibited",
       "upstream": "`prohibited`: Field-presence rule (key present/absent, blank or null).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add presence helpers (`rules.filled/present/missing/prohibited`) as object-level refinements, or document `.optional()`/`z.never()` equivalents.",
       "count": 43,
       "cases": [
@@ -1615,6 +1691,8 @@
     {
       "group": "gap/catalog/prohibited_if",
       "upstream": "`prohibited_if`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 72,
       "cases": [
@@ -1695,6 +1773,8 @@
     {
       "group": "gap/catalog/prohibited_if_accepted",
       "upstream": "`prohibited_if_accepted`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 42,
       "cases": [
@@ -1745,6 +1825,8 @@
     {
       "group": "gap/catalog/prohibited_if_declined",
       "upstream": "`prohibited_if_declined`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 40,
       "cases": [
@@ -1793,6 +1875,8 @@
     {
       "group": "gap/catalog/prohibited_unless",
       "upstream": "`prohibited_unless`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 72,
       "cases": [
@@ -1873,6 +1957,8 @@
     {
       "group": "gap/catalog/prohibits",
       "upstream": "`prohibits`: Presence driven by whether other fields are present.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.requiredWith/requiredWithout/...` object-level refinements together with the conditional family.",
       "count": 32,
       "cases": [
@@ -1913,6 +1999,8 @@
     {
       "group": "gap/catalog/required_if",
       "upstream": "`required_if`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 72,
       "cases": [
@@ -1993,6 +2081,8 @@
     {
       "group": "gap/catalog/required_if_accepted",
       "upstream": "`required_if_accepted`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 43,
       "cases": [
@@ -2044,6 +2134,8 @@
     {
       "group": "gap/catalog/required_if_declined",
       "upstream": "`required_if_declined`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 40,
       "cases": [
@@ -2092,6 +2184,8 @@
     {
       "group": "gap/catalog/required_unless",
       "upstream": "`required_unless`: Conditional presence/acceptance driven by another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the conditional family as object-level refinements (`rules.requiredIf(other, value)` and siblings) in one change.",
       "count": 72,
       "cases": [
@@ -2172,6 +2266,8 @@
     {
       "group": "gap/catalog/required_with",
       "upstream": "`required_with`: Presence driven by whether other fields are present.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.requiredWith/requiredWithout/...` object-level refinements together with the conditional family.",
       "count": 32,
       "cases": [
@@ -2212,6 +2308,8 @@
     {
       "group": "gap/catalog/required_with_all",
       "upstream": "`required_with_all`: Presence driven by whether other fields are present.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.requiredWith/requiredWithout/...` object-level refinements together with the conditional family.",
       "count": 32,
       "cases": [
@@ -2252,6 +2350,8 @@
     {
       "group": "gap/catalog/required_without",
       "upstream": "`required_without`: Presence driven by whether other fields are present.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.requiredWith/requiredWithout/...` object-level refinements together with the conditional family.",
       "count": 32,
       "cases": [
@@ -2292,6 +2392,8 @@
     {
       "group": "gap/catalog/required_without_all",
       "upstream": "`required_without_all`: Presence driven by whether other fields are present.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.requiredWith/requiredWithout/...` object-level refinements together with the conditional family.",
       "count": 32,
       "cases": [
@@ -2332,6 +2434,8 @@
     {
       "group": "gap/catalog/starts_with",
       "upstream": "`starts_with`: String prefix/suffix allowlist or blocklist.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.startsWith/endsWith/doesntStartWith/doesntEndWith`.",
       "count": 27,
       "cases": [
@@ -2367,6 +2471,8 @@
     {
       "group": "gap/catalog/ulid",
       "upstream": "`ulid`: Network or identifier format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.ip/ipv4/ipv6/macAddress/ulid` (Zod has `z.ipv4()`, `z.ipv6()`, `z.ulid()` with different edge cases and messages).",
       "count": 18,
       "cases": [
@@ -2393,6 +2499,8 @@
     {
       "group": "gap/catalog/uppercase",
       "upstream": "`uppercase`: String character-class or format rule.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add the string-format helper to `rules.*` with Laravel's message (small, independent rules).",
       "count": 21,
       "cases": [
@@ -2422,6 +2530,8 @@
     {
       "group": "gap/comparisons/gt",
       "upstream": "`gt`: Numeric comparison against another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.gt/gte/lt/lte(otherField, field)` object refinements next to `same`/`different`.",
       "count": 72,
       "cases": [
@@ -2502,6 +2612,8 @@
     {
       "group": "gap/comparisons/gte",
       "upstream": "`gte`: Numeric comparison against another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.gt/gte/lt/lte(otherField, field)` object refinements next to `same`/`different`.",
       "count": 72,
       "cases": [
@@ -2582,6 +2694,8 @@
     {
       "group": "gap/comparisons/lt",
       "upstream": "`lt`: Numeric comparison against another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.gt/gte/lt/lte(otherField, field)` object refinements next to `same`/`different`.",
       "count": 72,
       "cases": [
@@ -2662,6 +2776,8 @@
     {
       "group": "gap/comparisons/lte",
       "upstream": "`lte`: Numeric comparison against another field's value.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.gt/gte/lt/lte(otherField, field)` object refinements next to `same`/`different`.",
       "count": 72,
       "cases": [
@@ -2742,6 +2858,8 @@
     {
       "group": "gap/composition/conditional-presence",
       "upstream": "`required_if`, `required_with`, `prohibited_if` and their JSON/boolean/null reference forms.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet.",
       "recommendation": "See the conditional-presence rule groups; implement with the `requiredIf` family.",
       "count": 41,
       "cases": [
@@ -2791,6 +2909,8 @@
     {
       "group": "gap/dates/after",
       "upstream": "`after`: Date or timestamp comparison against another field (instants at nanosecond precision).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.after/before(otherField, field)` for `isoDate` and `rfc3339` values.",
       "count": 70,
       "cases": [
@@ -2869,6 +2989,8 @@
     {
       "group": "gap/dates/after_or_equal",
       "upstream": "`after_or_equal`: Date or timestamp comparison against another field (instants at nanosecond precision).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.after/before(otherField, field)` for `isoDate` and `rfc3339` values.",
       "count": 70,
       "cases": [
@@ -2947,6 +3069,8 @@
     {
       "group": "gap/dates/before",
       "upstream": "`before`: Date or timestamp comparison against another field (instants at nanosecond precision).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.after/before(otherField, field)` for `isoDate` and `rfc3339` values.",
       "count": 70,
       "cases": [
@@ -3025,6 +3149,8 @@
     {
       "group": "gap/dates/before_or_equal",
       "upstream": "`before_or_equal`: Date or timestamp comparison against another field (instants at nanosecond precision).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.after/before(otherField, field)` for `isoDate` and `rfc3339` values.",
       "count": 70,
       "cases": [
@@ -3103,6 +3229,8 @@
     {
       "group": "gap/datetime/after",
       "upstream": "`after`: Date or timestamp comparison against another field (instants at nanosecond precision).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.after/before(otherField, field)` for `isoDate` and `rfc3339` values.",
       "count": 22,
       "cases": [
@@ -3133,6 +3261,8 @@
     {
       "group": "gap/datetime/after_or_equal",
       "upstream": "`after_or_equal`: Date or timestamp comparison against another field (instants at nanosecond precision).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.after/before(otherField, field)` for `isoDate` and `rfc3339` values.",
       "count": 22,
       "cases": [
@@ -3163,6 +3293,8 @@
     {
       "group": "gap/datetime/before",
       "upstream": "`before`: Date or timestamp comparison against another field (instants at nanosecond precision).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.after/before(otherField, field)` for `isoDate` and `rfc3339` values.",
       "count": 22,
       "cases": [
@@ -3193,6 +3325,8 @@
     {
       "group": "gap/datetime/before_or_equal",
       "upstream": "`before_or_equal`: Date or timestamp comparison against another field (instants at nanosecond precision).",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.after/before(otherField, field)` for `isoDate` and `rfc3339` values.",
       "count": 22,
       "cases": [
@@ -3223,6 +3357,8 @@
     {
       "group": "gap/datetime/timestamp-range",
       "upstream": "Instants after `9999-12-30T22:00:00Z` are rejected (Rust's Jiff range, mirrored in Go).",
+      "laravelTs": "`rules.rfc3339` validates the text only and accepts `9999-12-31T23:59:59Z`.",
+      "reason": "Both official frameworks cap the instant; laravel-ts has no equivalent cap.",
       "recommendation": "Decide whether TS adopts the cap (compute the UTC instant from date, time and offset), or drop it as Rust/Go-specific.",
       "count": 2,
       "cases": [
@@ -3233,6 +3369,8 @@
     {
       "group": "gap/decimals/decimal-range",
       "upstream": "`decimal:min,max` accepts a range of decimal places.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet.",
       "recommendation": "Add `rules.decimalBetween(min, max)` (or a `{ min, max }` form of `rules.decimal`).",
       "count": 42,
       "cases": [
@@ -3283,6 +3421,8 @@
     {
       "group": "gap/decimals/lexical-forms",
       "upstream": "`decimal` accepts a leading sign, a bare fraction and a trailing dot (`+12.50`, `-.50`, `.5`, `12.`).",
+      "laravelTs": "`Decimal.fromString` accepts only `-?digits(.digits)?`.",
+      "reason": "Rust and Go agree on the lexical grammar; laravel-ts parses a stricter subset.",
       "recommendation": "Accept `[+-]?(\\d+\\.?\\d*|\\.\\d+)` in `rules.decimal` before normalizing, keeping the place count check.",
       "count": 3,
       "cases": [
@@ -3294,6 +3434,8 @@
     {
       "group": "gap/decimals/multiple_of",
       "upstream": "`multiple_of`: Exact decimal divisibility (`multiple_of`), including zero and negative divisors.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.multipleOf(divisor)` using `Decimal` arithmetic (no floats).",
       "count": 145,
       "cases": [
@@ -3447,6 +3589,8 @@
     {
       "group": "gap/default-messages",
       "upstream": "Laravel's default message template for a rule laravel-ts does not have.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet.",
       "recommendation": "Add each template together with its rule (see the rule's own gap group).",
       "count": 88,
       "cases": [
@@ -3543,6 +3687,8 @@
     {
       "group": "gap/membership/contains",
       "upstream": "`contains`: A list must (not) contain given values, strict JSON comparison.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.contains(values)` / `doesntContain(values)` array refinements.",
       "count": 150,
       "cases": [
@@ -3701,6 +3847,8 @@
     {
       "group": "gap/membership/doesnt_contain",
       "upstream": "`doesnt_contain`: A list must (not) contain given values, strict JSON comparison.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.contains(values)` / `doesntContain(values)` array refinements.",
       "count": 150,
       "cases": [
@@ -3859,6 +4007,8 @@
     {
       "group": "gap/messages/conditional-labels",
       "upstream": "Default messages for conditional rules using friendly attribute and reference labels.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet.",
       "recommendation": "Ships with the conditional family (`rules.requiredIf` messages with `:other` labels).",
       "count": 2,
       "cases": [
@@ -3869,6 +4019,8 @@
     {
       "group": "gap/nested/conditional-and-sparse",
       "upstream": "Nested request: recursive `required`, conditional and `confirmed` rules scoped per list entry, with sparse list keys.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet.",
       "recommendation": "Re-run after the conditional family lands; entry scoping already follows Zod object nesting.",
       "count": 13,
       "cases": [
@@ -3890,6 +4042,8 @@
     {
       "group": "gap/patterns/not_regex",
       "upstream": "`not_regex`: the value must not match the pattern.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet.",
       "recommendation": "Add `rules.notRegex(pattern)`.",
       "count": 25,
       "cases": [
@@ -3921,121 +4075,25 @@
       ]
     },
     {
-      "group": "gap/patterns/regex",
-      "upstream": "`regex` with a pattern the JavaScript engine cannot compile.",
-      "recommendation": "Add `rules.regex()` that translates `\\A`/`\\z` and reports invalid patterns.",
-      "count": 3,
+      "group": "gap/patterns/regex-syntax",
+      "upstream": "Patterns use Rust/PCRE syntax: `\\A` and `\\z` anchors and `\\p{L}` classes.",
+      "laravelTs": "`z.string().regex(new RegExp(pattern))`: `\\A` and `\\z` are not JavaScript anchors and `\\p{..}` needs the `u` flag.",
+      "reason": "No `rules.regex()` helper to translate Laravel-style patterns.",
+      "recommendation": "Add `rules.regex(pattern)` / `rules.notRegex(pattern)` that map `\\A`/`\\z` and compile with the `u` flag.",
+      "count": 5,
       "cases": [
         "patterns:1774f96d18",
         "patterns:219a9a936c",
-        "patterns:d8bfa7d68e"
-      ]
-    },
-    {
-      "group": "gap/patterns/regex-syntax",
-      "upstream": "Patterns use Rust/PCRE syntax: `\\A` and `\\z` anchors and `\\p{L}` classes.",
-      "recommendation": "Add `rules.regex(pattern)` / `rules.notRegex(pattern)` that map `\\A`/`\\z` and compile with the `u` flag.",
-      "count": 2,
-      "cases": [
         "patterns:868425e048",
-        "patterns:a495cc3a82"
-      ]
-    },
-    {
-      "group": "gap/patterns/uuid-version",
-      "upstream": "`uuid:N` restricts to one RFC 9562 version and variant.",
-      "recommendation": "Add `rules.uuid(field, { version })` (Zod's `z.uuid({ version })` exists).",
-      "count": 84,
-      "cases": [
-        "patterns:0497325a27",
-        "patterns:0620994527",
-        "patterns:0b2f9b2eb0",
-        "patterns:0b9a241704",
-        "patterns:0e11da0957",
-        "patterns:0f1bd13478",
-        "patterns:10b4b359f0",
-        "patterns:10c92779ca",
-        "patterns:1133b90872",
-        "patterns:11d0c16320",
-        "patterns:132f91b075",
-        "patterns:1545ce6d25",
-        "patterns:1868608d50",
-        "patterns:1a679b96ec",
-        "patterns:1aa35b5ab2",
-        "patterns:1cc6c0f9e0",
-        "patterns:22bf27c32b",
-        "patterns:240cf7f83d",
-        "patterns:2780a0f236",
-        "patterns:279bb6403d",
-        "patterns:27c7ff799b",
-        "patterns:304a01a90b",
-        "patterns:30cfd45b30",
-        "patterns:37d1e9c88b",
-        "patterns:3acc2b5bcd",
-        "patterns:3bf427c6af",
-        "patterns:3e4edeeea3",
-        "patterns:3e6027a562",
-        "patterns:3eeb3295b2",
-        "patterns:43af65d791",
-        "patterns:475290ce79",
-        "patterns:4ad63d7e7f",
-        "patterns:4c6c26d75a",
-        "patterns:4e7efcf4d1",
-        "patterns:4ef18ef460",
-        "patterns:5051f0e28a",
-        "patterns:5a00314a21",
-        "patterns:5d2a26fff5",
-        "patterns:606a9214f5",
-        "patterns:6455c3ed5e",
-        "patterns:65396de99d",
-        "patterns:6a40669e0e",
-        "patterns:6aaa691a55",
-        "patterns:6fd3e951e9",
-        "patterns:733b6c7710",
-        "patterns:74db4c6d5d",
-        "patterns:74e1111a14",
-        "patterns:75409ec05f",
-        "patterns:76f104f164",
-        "patterns:77d11457dd",
-        "patterns:7987ae46c8",
-        "patterns:7d77e619de",
-        "patterns:82e1dcc645",
-        "patterns:84af2f966e",
-        "patterns:86ef75b618",
-        "patterns:8aecedaa33",
-        "patterns:8c14c713ca",
-        "patterns:91a6c7d8c2",
-        "patterns:94f8c76568",
-        "patterns:9c6af41638",
-        "patterns:a572ec7ee1",
-        "patterns:a5de87fbd7",
-        "patterns:a5ee1876f4",
-        "patterns:a620a07853",
-        "patterns:aff4496d53",
-        "patterns:b2b34d217c",
-        "patterns:b3088a2c1d",
-        "patterns:bddad35966",
-        "patterns:be1d6636b8",
-        "patterns:c0deac1ea9",
-        "patterns:c270706207",
-        "patterns:c793775cc5",
-        "patterns:c800a21da2",
-        "patterns:c98780950e",
-        "patterns:d1bc763524",
-        "patterns:dc811b0570",
-        "patterns:e4a0479543",
-        "patterns:e4f4c031b1",
-        "patterns:e8075cfb73",
-        "patterns:e8c742734e",
-        "patterns:e99114a717",
-        "patterns:f08a73731e",
-        "patterns:f97527eb37",
-        "patterns:f9e8973c33"
+        "patterns:a495cc3a82",
+        "patterns:d8bfa7d68e"
       ]
     },
     {
       "group": "gap/shapes/allowed_keys",
       "upstream": "`allowed_keys`: Collection shape: canonical list, allowed or required map keys, with `:unexpected` messages.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.list()`, `rules.allowedKeys(keys)`, `rules.requiredKeys(keys)` or map them to `z.array`/`z.strictObject` with Laravel messages.",
       "count": 175,
       "cases": [
@@ -4219,6 +4277,8 @@
     {
       "group": "gap/shapes/list",
       "upstream": "`list`: Collection shape: canonical list, allowed or required map keys, with `:unexpected` messages.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.list()`, `rules.allowedKeys(keys)`, `rules.requiredKeys(keys)` or map them to `z.array`/`z.strictObject` with Laravel messages.",
       "count": 35,
       "cases": [
@@ -4262,6 +4322,8 @@
     {
       "group": "gap/shapes/required_keys",
       "upstream": "`required_keys`: Collection shape: canonical list, allowed or required map keys, with `:unexpected` messages.",
+      "laravelTs": "No rule or helper.",
+      "reason": "laravel-ts has no equivalent yet; the rule exists in both the Rust and the Go framework.",
       "recommendation": "Add `rules.list()`, `rules.allowedKeys(keys)`, `rules.requiredKeys(keys)` or map them to `z.array`/`z.strictObject` with Laravel messages.",
       "count": 175,
       "cases": [
@@ -4445,6 +4507,8 @@
     {
       "group": "gap/validation/php-trim-blank",
       "upstream": "`required` treats PHP's `trim()` set (space, `\\t\\n\\r`, NUL, VT) as blank; NBSP and form feed are not blank (Rust fixture, captured from Classic). Go uses Unicode `TrimSpace`.",
+      "laravelTs": "`requiredString` uses JavaScript `trim()`: NBSP and form feed count as blank, NUL does not.",
+      "reason": "Rust (Classic) and Go disagree on this edge, so it is not adopted automatically.",
       "recommendation": "Decide between Classic's trim set and JS `trim()`; if Classic, use `/^[ \\t\\n\\r\\0\\x0B]*$/` in `requiredString`.",
       "count": 3,
       "cases": [
