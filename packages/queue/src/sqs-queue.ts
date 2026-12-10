@@ -12,7 +12,13 @@ import {
   type QueueDispatchOptions,
   type QueueStep,
 } from "@laravel-ts/core";
-import type { BatchTrackerState, QueuedJobEnvelope, SerializedQueueStep } from "./envelope";
+import { availableAtSeconds, type BatchTrackerState, type QueuedJobEnvelope, type SerializedQueueStep } from "./envelope";
+
+/** SQS caps `DelaySeconds` at 15 minutes; longer delays are carried in the envelope and served in hops. */
+export const SQS_MAX_DELAY_SECONDS = 900;
+
+/** Most early messages sent on again within one `workOnce()` before it reports an empty poll. */
+const MAX_EARLY_HOPS_PER_POLL = 10;
 
 export interface SqsMessage {
   readonly messageId: string;
@@ -44,7 +50,7 @@ export class FetchSqsClient implements SqsClientLike {
       QueueUrl: this.options.queueUrl,
       MessageBody: body,
       ...(opts.delaySeconds && opts.delaySeconds > 0
-        ? { DelaySeconds: Math.min(900, Math.floor(opts.delaySeconds)) }
+        ? { DelaySeconds: Math.min(SQS_MAX_DELAY_SECONDS, Math.ceil(opts.delaySeconds)) }
         : {}),
     });
     return res.MessageId ?? randomHex(8);
@@ -157,8 +163,8 @@ export class SqsQueueDriver implements QueueBus {
     const first = steps[0]!;
     const rest: SerializedQueueStep[] = steps.slice(1).map((s) => ({ jobName: s.job.name, payload: s.payload }));
     const run = () =>
-      this.options.client.sendMessage(
-        JSON.stringify({
+      this.send(
+        {
           uuid: randomHex(16),
           jobName: first.job.name,
           queue: dispatchOptions.queue ?? first.job.queue ?? "sqs",
@@ -166,10 +172,8 @@ export class SqsQueueDriver implements QueueBus {
           tries: first.job.tries ?? 3,
           attempt: 0,
           chain: rest,
-        } satisfies QueuedJobEnvelope),
-        dispatchOptions.delay
-          ? { delaySeconds: Math.max(0, Math.floor(dispatchOptions.delay.milliseconds / 1_000)) }
-          : undefined,
+        },
+        dispatchOptions.delay?.milliseconds,
       );
 
     if (dispatchOptions.afterCommit && this.transactionDepth > 0) {
@@ -197,17 +201,15 @@ export class SqsQueueDriver implements QueueBus {
         options: batchOptions,
       });
       for (const step of steps) {
-        await this.options.client.sendMessage(
-          JSON.stringify({
-            uuid: randomHex(16),
-            jobName: step.job.name,
-            queue: batchOptions.queue ?? step.job.queue ?? "sqs",
-            payload: step.payload,
-            tries: step.job.tries ?? 3,
-            attempt: 0,
-            batchId,
-          } satisfies QueuedJobEnvelope),
-        );
+        await this.send({
+          uuid: randomHex(16),
+          jobName: step.job.name,
+          queue: batchOptions.queue ?? step.job.queue ?? "sqs",
+          payload: step.payload,
+          tries: step.job.tries ?? 3,
+          attempt: 0,
+          batchId,
+        });
       }
     };
     if (batchOptions.afterCommit && this.transactionDepth > 0) {
@@ -219,11 +221,23 @@ export class SqsQueueDriver implements QueueBus {
   }
 
   async workOnce(): Promise<boolean> {
-    const msgs = await this.options.client.receiveMessages({ maxNumberOfMessages: 1 });
-    const msg = msgs[0];
-    if (!msg) return false;
+    let msg: SqsMessage | undefined;
+    let envelope!: QueuedJobEnvelope;
+    for (let hops = 0; ; hops++) {
+      msg = (await this.options.client.receiveMessages({ maxNumberOfMessages: 1 }))[0];
+      if (!msg) return false;
 
-    const envelope = JSON.parse(msg.body) as QueuedJobEnvelope;
+      envelope = JSON.parse(msg.body) as QueuedJobEnvelope;
+      const waitMs = this.remainingWaitMs(envelope);
+      if (waitMs === 0) break;
+
+      // Delayed past SQS's 15 minute limit and received early: send it on with the time that is left, then drop
+      // this copy. Sending first means a failure in between leaves the message to reappear, never lose it.
+      await this.send(envelope, waitMs);
+      await this.options.client.deleteMessage(msg.receiptHandle);
+      if (hops + 1 >= MAX_EARLY_HOPS_PER_POLL) return false;
+    }
+
     const job = this.registry.get(envelope.jobName);
     if (!job) {
       this.failed.push({
@@ -247,17 +261,15 @@ export class SqsQueueDriver implements QueueBus {
         const [nextStep, ...rest] = envelope.chain;
         if (nextStep) {
           const nextJob = this.registry.get(nextStep.jobName);
-          await this.options.client.sendMessage(
-            JSON.stringify({
-              uuid: randomHex(16),
-              jobName: nextStep.jobName,
-              queue: nextJob?.queue ?? envelope.queue,
-              payload: nextStep.payload,
-              tries: nextJob?.tries ?? 3,
-              attempt: 0,
-              chain: rest,
-            } satisfies QueuedJobEnvelope),
-          );
+          await this.send({
+            uuid: randomHex(16),
+            jobName: nextStep.jobName,
+            queue: nextJob?.queue ?? envelope.queue,
+            payload: nextStep.payload,
+            tries: nextJob?.tries ?? 3,
+            attempt: 0,
+            chain: rest,
+          });
         }
       }
 
@@ -276,7 +288,7 @@ export class SqsQueueDriver implements QueueBus {
       const maxTries = Math.max(1, envelope.tries ?? job.tries ?? 1);
       await this.options.client.deleteMessage(msg.receiptHandle);
       if (attempt < maxTries) {
-        await this.options.client.sendMessage(JSON.stringify({ ...envelope, attempt }));
+        await this.send({ ...envelope, attempt });
       } else {
         this.failed.push({
           envelope: { ...envelope, attempt },
@@ -315,18 +327,39 @@ export class SqsQueueDriver implements QueueBus {
       );
       if (!ok) return;
     }
-    await this.options.client.sendMessage(
-      JSON.stringify({
+    await this.send(
+      {
         uuid: randomHex(16),
         jobName: job.name,
         queue: dispatchOptions.queue ?? job.queue ?? "sqs",
         payload,
         tries: job.tries ?? 3,
         attempt: 0,
-      } satisfies QueuedJobEnvelope),
-      dispatchOptions.delay
-        ? { delaySeconds: Math.max(0, Math.floor(dispatchOptions.delay.milliseconds / 1_000)) }
-        : undefined,
+      },
+      dispatchOptions.delay?.milliseconds,
     );
+  }
+
+  /**
+   * Sends `envelope`, hidden for `delayMs`. SQS delays whole seconds and at most 15 minutes, so the delay is rounded
+   * up (never early), and a longer one is capped with the intended `availableAt` stored in the envelope; an envelope
+   * that already has one keeps it through every hop.
+   */
+  private async send(envelope: QueuedJobEnvelope, delayMs = 0): Promise<void> {
+    const seconds = delayMs > 0 ? Math.ceil(delayMs / 1_000) : 0;
+    const body =
+      seconds > SQS_MAX_DELAY_SECONDS && !envelope.availableAt
+        ? { ...envelope, availableAt: availableAtSeconds(this.options.clock.now().getTime(), delayMs) }
+        : envelope;
+    await this.options.client.sendMessage(
+      JSON.stringify(body),
+      seconds > 0 ? { delaySeconds: Math.min(seconds, SQS_MAX_DELAY_SECONDS) } : undefined,
+    );
+  }
+
+  /** Milliseconds until the envelope's `availableAt`, or `0` when it has none or it has passed. */
+  private remainingWaitMs(envelope: QueuedJobEnvelope): number {
+    if (!envelope.availableAt || envelope.availableAt <= 0) return 0;
+    return Math.max(0, envelope.availableAt * 1_000 - this.options.clock.now().getTime());
   }
 }

@@ -239,7 +239,7 @@ export class CloudflareQueueDriver implements QueueBus {
   ): Promise<void> {
     await this.queueBinding.send(
       { jobName: job.name, payload },
-      options.delay ? { delaySeconds: Math.max(0, Math.floor(options.delay.milliseconds / 1_000)) } : undefined,
+      options.delay ? { delaySeconds: Math.max(0, Math.ceil(options.delay.milliseconds / 1_000)) } : undefined,
     );
   }
 
@@ -249,7 +249,7 @@ export class CloudflareQueueDriver implements QueueBus {
     const rest = steps.slice(1).map((s) => ({ jobName: s.job.name, payload: s.payload }));
     await this.queueBinding.send(
       { jobName: first.job.name, payload: first.payload, chain: rest },
-      options.delay ? { delaySeconds: Math.max(0, Math.floor(options.delay.milliseconds / 1_000)) } : undefined,
+      options.delay ? { delaySeconds: Math.max(0, Math.ceil(options.delay.milliseconds / 1_000)) } : undefined,
     );
   }
 

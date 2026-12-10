@@ -14,11 +14,12 @@ import {
 } from "@laravel-ts/core";
 import { laravelSqliteTables } from "@laravel-ts/db";
 import { and, asc, eq, isNull, lte } from "drizzle-orm";
-import type {
-  BatchTrackerState,
-  FailedJobRecord,
-  QueuedJobEnvelope,
-  SerializedQueueStep,
+import {
+  availableAtSeconds,
+  type BatchTrackerState,
+  type FailedJobRecord,
+  type QueuedJobEnvelope,
+  type SerializedQueueStep,
 } from "./envelope";
 
 const defaultTables = laravelSqliteTables();
@@ -290,7 +291,7 @@ export class DatabaseQueueDriver implements QueueBus {
       const maxTries = Math.max(1, envelope.tries ?? job.tries ?? 1);
       if (attempt < maxTries) {
         const backoffMs = resolveJobBackoffMs(job, attempt);
-        const nextAvailableAt = Math.floor((this.clock.now().getTime() + backoffMs) / 1_000);
+        const nextAvailableAt = availableAtSeconds(this.clock.now().getTime(), backoffMs);
         const updatedEnvelope: QueuedJobEnvelope = { ...envelope, attempt };
         await this.db
           .update(this.jobsTable)
@@ -398,7 +399,7 @@ export class DatabaseQueueDriver implements QueueBus {
     const nowMs = this.clock.now().getTime();
     const nowSec = Math.floor(nowMs / 1_000);
     const delayMs = options.delay?.milliseconds ?? 0;
-    const availableAt = Math.floor((nowMs + Math.max(0, delayMs)) / 1_000);
+    const availableAt = availableAtSeconds(nowMs, delayMs);
 
     await this.db.insert(this.jobsTable).values({
       queue: envelope.queue,
