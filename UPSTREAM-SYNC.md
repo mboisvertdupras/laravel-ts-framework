@@ -12,13 +12,13 @@ You run with no memory of earlier runs and no one to answer questions. Everythin
 
 | What | Where |
 | --- | --- |
-| Framework | `~/Projects/laravel-ts-framework` (origin default branch `0.x`) |
-| Starter | `~/Projects/laravel-ts` (origin default branch `0.x`) |
+| Framework | `~/Projects/laravel-ts-framework` (base branch: origin default branch, read with `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`; `main` as of run 1) |
+| Starter | `~/Projects/laravel-ts` (base branch: origin default branch, read the same way; `0.x` as of run 1) |
 | Porting kit | `~/Projects/laravel-porting-kit` (local git repo, no remote, default branch `main`) |
 | Upstream clones | `~/.cache/laravel-ts-upstream/{rust-framework,go-framework,rust,go}`; builds in `~/.cache/laravel-ts-upstream/build/` |
 
 - Tools: `git`, `gh`, `bun`. The HTTP harness also needs `cargo`, `go` and Docker or OrbStack.
-- Work in git worktrees that are siblings of the repos, never in the user's checkouts: `git -C ~/Projects/laravel-ts-framework worktree add ../laravel-ts-framework-sync -B upstream-sync origin/0.x`, likewise `../laravel-ts-sync`. Run `git worktree list` first and reuse a worktree that already has `upstream-sync`. Do not switch the user's checkouts.
+- Work in git worktrees that are siblings of the repos, never in the user's checkouts: `git -C ~/Projects/laravel-ts-framework worktree add ../laravel-ts-framework-sync -B upstream-sync origin/<base>`, likewise `../laravel-ts-sync`. Run `git worktree list` first and reuse a worktree that already has `upstream-sync`. Do not switch the user's checkouts.
 - The starter's dependencies are not on npm. To build or test it against the framework branch run `bun run scripts/use-local-framework.ts <framework worktree>` and `bun install`, then afterwards `bun run scripts/use-local-framework.ts --restore <version in package.json>` (default `0.3.0`) and delete the untracked `bun.lock`. `git status` must show only your commits.
 
 ## Procedure
@@ -29,7 +29,7 @@ You run with no memory of earlier runs and no one to answer questions. Everythin
 
 3. **Do not overlap.** The branch is `upstream-sync` in all three repos. In each repo with a remote, run `gh pr list --head upstream-sync --state open`:
    - an open PR: check out that branch, add commits to it and update the PR description; do not open a new PR;
-   - the previous PR merged or closed: delete a stale local `upstream-sync`, start a fresh one from `origin/0.x`.
+   - the previous PR merged or closed: delete a stale local `upstream-sync`, start a fresh one from `origin/<base>`.
 
    The porting kit has no remote; its `upstream-sync` branch is reused while it is unmerged into `main`.
 
@@ -57,7 +57,7 @@ You run with no memory of earlier runs and no one to answer questions. Everythin
    - If verification cannot pass, do not advance the SHAs for the failing part (leave that row of the table alone) and report why.
    - Also update the verification table and the backlog in UPSTREAM.md.
 
-9. **Output: one PR per repo against `0.x` from `upstream-sync`** (push the branch; `gh pr create --base 0.x --head upstream-sync`, or `gh pr edit` for an open one). Description order: deferred decisions at the top, then the run's ledger, the fixture pass count against the previous run, the harness trace differences, then the verification result lines (exact output lines). For the porting kit, which has no remote, report its branch and commits instead. "Leave the PRs open for me to review": never merge. Never cut a version, push a tag or publish to npm in a sync run.
+9. **Output: one PR per repo against `<base>` from `upstream-sync`** (push the branch; `gh pr create --base <base> --head upstream-sync`, or `gh pr edit` for an open one). Description order: deferred decisions at the top, then the run's ledger, the fixture pass count against the previous run, the harness trace differences, then the verification result lines (exact output lines). For the porting kit, which has no remote, report its branch and commits instead. "Leave the PRs open for me to review": never merge. Never cut a version, push a tag or publish to npm in a sync run.
 
 ## Ledger completeness check
 

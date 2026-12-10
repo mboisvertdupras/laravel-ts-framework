@@ -24,7 +24,7 @@ Run history (bases of each run; no `laravel/` prefix so the table above stays th
 
 How the bases of run 1 were chosen: laravel-ts 0.3.0 (tag `v0.3.0`, 2026-12-09 02:28 UTC) was released hours after the four upstream `v0.3.0` tags (2026-12-08) and was ported against them, so the first run covers everything after the upstream `v0.3.0` tags. Later runs start at the SHAs in the first table.
 
-Workspaces of run 1 (branch `upstream-sync` in each): framework code up to `5721291` (the one commit after it adds this file and UPSTREAM-SYNC.md), on `origin/0.x` `37056b0`; starter HEAD `d11941e`, on `origin/0.x` `1d7eb61`; porting kit commit `c4c11d4`, on `ecd8eca` (no remote).
+Workspaces of run 1 (branch `upstream-sync` in each): framework code up to `5721291` (the one commit after it adds this file and UPSTREAM-SYNC.md), on `origin/main` (`37056b0` plus the user's `07c35cb` "Release from main and drop the 0.x branch", merged as `a22d45f`); starter HEAD `d11941e`, on `origin/0.x` `1d7eb61`; porting kit commit `c4c11d4`, on `ecd8eca` (no remote).
 
 ## Verification per run
 
