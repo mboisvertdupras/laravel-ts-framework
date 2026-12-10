@@ -1,6 +1,6 @@
 import type { Clock } from "./clock";
 
-const CROCKFORD_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const CROCKFORD_ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz";
 
 export const Str = {
   slug(value: string, separator = "-"): string {
@@ -142,6 +142,7 @@ export const Str = {
     return crypto.randomUUID();
   },
 
+  /** A lowercase ULID (Crockford base32, as Laravel's `HasUlids` writes it): 10 characters of time, 16 random. */
   ulid(clock?: Clock): string {
     let ts = clock ? clock.now().getTime() : Date.now();
     let timePart = "";
