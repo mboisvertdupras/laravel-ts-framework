@@ -267,4 +267,65 @@ describe("Suite 8: Inertia v3 & Vite Plus Protocol", () => {
       expect(matchesHostPattern("*", "anything.test")).toBe(false);
     });
   });
+
+  // go TestServerSideRenderingKeepsTheServersTitle: the server's title wins and the SSR head still contributes
+  // everything else.
+  describe("SSR title", () => {
+    const variants: Array<[name: string, title: string]> = [
+      ["empty key", '<title data-inertia="">SSR title</title>'],
+      ["different key", '<title data-inertia="client-title">SSR title</title>'],
+      ["matching key", '<title data-inertia="title">SSR title</title>'],
+      ["without key", "<title>SSR title</title>"],
+      ["uppercase", '<TITLE data-inertia="">SSR title</TITLE>'],
+      ["leading whitespace", "\n  <title inertia>SSR title</title>"],
+    ];
+
+    for (const [name, ssrTitle] of variants) {
+      test(`${name}: one <title>, the server's, and the other head elements stay`, async () => {
+        const req = new Request("http://localhost/");
+        const res = await resolveInertiaResponse({
+          payload: inertia.render("Welcome", {}),
+          request: req,
+          url: new URL(req.url),
+          config: {
+            title: "Home · Acme",
+            async ssr() {
+              return {
+                head: [
+                  ssrTitle,
+                  '<meta data-inertia="description" name="description" content="SSR description">',
+                  '<meta data-inertia="client-extra" name="client-extra" content="Keep me">',
+                  '<link rel="preconnect" href="https://example.com">',
+                  "<titles-like>not a title</titles-like>",
+                ],
+                body: '<div id="app">Welcome</div>',
+              };
+            },
+          },
+        });
+        const html = await res.text();
+        expect(html.match(/<title[\s>]/gi)).toHaveLength(1);
+        expect(html).toContain("<title>Home · Acme</title>");
+        expect(html).not.toContain("SSR title");
+        expect(html).toContain('<meta data-inertia="description" name="description" content="SSR description">');
+        expect(html).toContain('<meta data-inertia="client-extra" name="client-extra" content="Keep me">');
+        expect(html).toContain('<link rel="preconnect" href="https://example.com">');
+        expect(html).toContain("<titles-like>not a title</titles-like>");
+        expect(html).toContain('<body><div id="app">Welcome</div></body>');
+      });
+    }
+
+    test("an SSR head without a title is unchanged", async () => {
+      const req = new Request("http://localhost/");
+      const res = await resolveInertiaResponse({
+        payload: inertia.render("Welcome", {}),
+        request: req,
+        url: new URL(req.url),
+        config: { async ssr() { return { head: ['<meta name="x" content="y">'], body: "<p>hi</p>" }; } },
+      });
+      expect(await res.text()).toBe(
+        '<!doctype html><html><head><meta charset="utf-8"><title>Laravel TS</title><meta name="x" content="y"></head><body><p>hi</p></body></html>',
+      );
+    });
+  });
 });

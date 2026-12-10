@@ -220,6 +220,13 @@ export function renderViteTags(vite?: ViteAssetConfig): string {
   return "";
 }
 
+/**
+ * An SSR head element that is a `<title>`, whatever its `data-inertia` key or case. The server renders the page's
+ * title, so a title coming back from SSR would be a second `<title>` that browsers ignore; every other SSR head
+ * element is kept.
+ */
+const TITLE_ELEMENT = /^\s*<title(?:\s|>)/i;
+
 export interface ResolveInertiaOptions {
   readonly payload: InertiaResponsePayload<Record<string, unknown>>;
   readonly request: Request;
@@ -394,7 +401,8 @@ export async function resolveInertiaResponse(options: ResolveInertiaOptions): Pr
   if (config?.ssr) {
     const ssrResult = await config.ssr(pageObject);
     if (ssrResult) {
-      const htmlBody = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>${ssrResult.head.join("")}${viteTags}</head><body>${ssrResult.body}</body></html>`;
+      const ssrHead = ssrResult.head.filter((element) => !TITLE_ELEMENT.test(element)).join("");
+      const htmlBody = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>${ssrHead}${viteTags}</head><body>${ssrResult.body}</body></html>`;
       return new Response(htmlBody, {
         status: payload.status,
         headers: {
