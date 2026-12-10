@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { json, redirect } from "../src";
+import { corsMiddleware, json, redirect, securityHeadersMiddleware } from "../src";
 import { RadixRouter } from "../src/radix-router";
 import { call, makeApp } from "./helpers";
 
@@ -23,6 +23,12 @@ describe("routing per method (rust each_method_matches_its_own_paths)", () => {
     expect(await post.text()).toBe("saved basics");
 
     expect((await call(app, "HEAD", "/onboarding/basics")).status).toBe(200);
+
+    // rust each_method_matches_its_own_paths: OPTIONS answers with the same Allow list.
+    const options = await call(app, "OPTIONS", "/onboarding/basics");
+    expect(options.status).toBe(200);
+    expect(options.headers.get("allow")).toBe("GET, HEAD, POST");
+    expect(await options.text()).toBe("");
 
     const del = await call(app, "DELETE", "/onboarding/basics");
     expect(del.status).toBe(405);
@@ -170,5 +176,71 @@ describe("HEAD reaches the route GET reaches (rust head_reaches_the_route_that_g
     expect(allowed("/submit")).toEqual(["POST"]);
     expect(allowed("/read")).toEqual(["GET", "HEAD"]);
     expect(allowed("/probe")).toEqual(["HEAD"]);
+  });
+});
+
+// H-03: OPTIONS on a path that exists for other methods is answered with its Allow list, not a 405.
+describe("OPTIONS on an existing path", () => {
+  const routes = {
+    web(web: any) {
+      web.get("/posts", () => new Response("list"));
+      web.post("/posts", () => new Response("created"));
+      web.delete("/posts/:id", () => new Response("deleted"));
+    },
+    api(api: any) {
+      api.get("/items", () => json({ items: [] }));
+      api.put("/items", () => json({ saved: true }));
+    },
+  };
+
+  test("web and api paths answer 200 with Allow and an empty body", async () => {
+    const app = await makeApp(routes);
+    const web = await call(app, "OPTIONS", "/posts");
+    expect(web.status).toBe(200);
+    expect(web.headers.get("allow")).toBe("GET, HEAD, POST");
+    expect(await web.text()).toBe("");
+
+    const param = await call(app, "OPTIONS", "/posts/7");
+    expect(param.status).toBe(200);
+    expect(param.headers.get("allow")).toBe("DELETE");
+
+    const api = await call(app, "OPTIONS", "/api/items");
+    expect(api.status).toBe(200);
+    expect(api.headers.get("allow")).toBe("GET, HEAD, PUT");
+    expect(await api.text()).toBe("");
+  });
+
+  test("an unknown path is still a 404, and other wrong methods are still 405", async () => {
+    const app = await makeApp(routes);
+    expect((await call(app, "OPTIONS", "/nothing-here")).status).toBe(404);
+    expect((await call(app, "OPTIONS", "/api/nothing-here")).status).toBe(404);
+    const patch = await call(app, "PATCH", "/posts");
+    expect(patch.status).toBe(405);
+    expect(patch.headers.get("allow")).toBe("GET, HEAD, POST");
+  });
+
+  test("CORS middleware answers its group's preflight first", async () => {
+    const app = await makeApp(routes, {
+      definition: { middleware: { api: [corsMiddleware({ origins: "https://app.example.com" })] } } as never,
+    });
+    const preflight = await call(app, "OPTIONS", "/api/items", { headers: { origin: "https://app.example.com" } });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("access-control-allow-origin")).toBe("https://app.example.com");
+    expect(preflight.headers.get("allow")).toBeNull();
+    // The web group has no CORS middleware, so its OPTIONS reports the methods.
+    const web = await call(app, "OPTIONS", "/posts");
+    expect(web.status).toBe(200);
+    expect(web.headers.get("allow")).toBe("GET, HEAD, POST");
+  });
+
+  test("it carries the security headers of its group and needs no CSRF token", async () => {
+    const app = await makeApp(routes, {
+      definition: { middleware: { web: [securityHeadersMiddleware()] } } as never,
+      options: { skipCsrf: false },
+    });
+    const res = await call(app, "OPTIONS", "/posts");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
   });
 });

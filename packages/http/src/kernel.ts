@@ -297,6 +297,10 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
           isApiPath ||
           (request.headers.get("accept") ?? "").includes("application/json");
         const hooks = lookup.group === "api" ? apiHeaderHooks : webHeaderHooks;
+        if (request.method.toUpperCase() === "OPTIONS") {
+          // The path exists; `OPTIONS` asks which methods it takes (a CORS preflight was answered above).
+          return withHookHeaders(new Response(null, { status: 200, headers: { Allow: allow } }), hooks);
+        }
         if (wantsJson) {
           return withHookHeaders(
             new Response(JSON.stringify({ message: "Method Not Allowed" }), {
