@@ -118,7 +118,6 @@ const FAILURE_RULES: readonly FailureRule[] = [
     test: (c) => c.family === "default-messages",
   },
   { group: "gap/addresses/email-grammar", test: (c) => c.family === "addresses" && c.rule === "email" },
-  { group: "gap/addresses/url-default-schemes", test: (c) => c.family === "addresses" && c.rule === "url" },
   {
     group: "gap/datetime/timestamp-range",
     test: (c) => c.family === "datetime" && /^9999-/.test(String((c.raw.input as { event_time?: string }).event_time)),
@@ -245,12 +244,6 @@ const EXPLICIT: Record<string, Omit<GroupInfo, "kind">> = {
     reason: "laravel-ts delegates to Zod's email regex; both official frameworks follow Laravel's RFC-style validator.",
     recommendation: "Replace the Zod email regex with a small mailbox parser matching the Rust/Go addresses fixtures, or document Zod's grammar as a policy override.",
   },
-  "gap/addresses/url-default-schemes": {
-    upstream: "`url` defaults to `http` and `https` (Rust and Go agree; Classic accepts any scheme): `ftp://`, `file://` and `foo://` are invalid.",
-    laravelTs: "`rules.url()` accepts any scheme.",
-    reason: "Both official frameworks narrow the default; laravel-ts keeps Classic's permissive behaviour, so narrowing it is a breaking change.",
-    recommendation: "Add `rules.url({ schemes })` defaulting to http/https once the breaking change is accepted (see gap/addresses/url-schemes).",
-  },
   "gap/datetime/timestamp-range": {
     upstream: "Instants after `9999-12-30T22:00:00Z` are rejected (Rust's Jiff range, mirrored in Go).",
     laravelTs: "`rules.rfc3339` validates the text only and accepts `9999-12-31T23:59:59Z`.",
@@ -334,10 +327,6 @@ const THEMES: Array<{ rules: readonly string[]; upstream: string; recommendation
 ];
 
 const OTHER_GAPS: Record<string, { upstream: string; recommendation: string }> = {
-  "gap/addresses/url-schemes": {
-    upstream: "`url` restricted to explicit schemes (`https`, `ftp`, `foo`).",
-    recommendation: "Add `rules.url({ schemes })` (case-insensitive scheme allowlist).",
-  },
   "gap/patterns/not_regex": {
     upstream: "`not_regex`: the value must not match the pattern.",
     recommendation: "Add `rules.notRegex(pattern)`.",

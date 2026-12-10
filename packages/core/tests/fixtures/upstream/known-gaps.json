@@ -1,6 +1,6 @@
 {
   "description": "Upstream validation cases laravel-ts should pass but does not yet. A case listed here that now passes fails the conformance test: remove it (run `bun run conformance:validation --write`).",
-  "total": 3692,
+  "total": 3684,
   "groups": [
     {
       "group": "gap/addresses/email-grammar",
@@ -27,34 +27,6 @@
         "addresses:d46498f9be",
         "addresses:f024e36cc2",
         "addresses:f60ab75e74"
-      ]
-    },
-    {
-      "group": "gap/addresses/url-default-schemes",
-      "upstream": "`url` defaults to `http` and `https` (Rust and Go agree; Classic accepts any scheme): `ftp://`, `file://` and `foo://` are invalid.",
-      "laravelTs": "`rules.url()` accepts any scheme.",
-      "reason": "Both official frameworks narrow the default; laravel-ts keeps Classic's permissive behaviour, so narrowing it is a breaking change.",
-      "recommendation": "Add `rules.url({ schemes })` defaulting to http/https once the breaking change is accepted (see gap/addresses/url-schemes).",
-      "count": 3,
-      "cases": [
-        "addresses:44c3d07a9b",
-        "addresses:aaae93cbe5",
-        "addresses:e384fcc848"
-      ]
-    },
-    {
-      "group": "gap/addresses/url-schemes",
-      "upstream": "`url` restricted to explicit schemes (`https`, `ftp`, `foo`).",
-      "laravelTs": "No rule or helper.",
-      "reason": "laravel-ts has no equivalent yet.",
-      "recommendation": "Add `rules.url({ schemes })` (case-insensitive scheme allowlist).",
-      "count": 5,
-      "cases": [
-        "addresses:0905bc8279",
-        "addresses:3bdeda7ccd",
-        "addresses:3e8c1572c6",
-        "addresses:640b0599d9",
-        "addresses:9cea6c3f62"
       ]
     },
     {

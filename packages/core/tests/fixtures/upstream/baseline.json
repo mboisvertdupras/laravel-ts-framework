@@ -12,16 +12,16 @@
   "totalCases": 8890,
   "duplicateCases": 4312,
   "distinctCases": 4578,
-  "passing": 699,
+  "passing": 707,
   "policyOverrides": 117,
-  "knownGaps": 3692,
+  "knownGaps": 3684,
   "unmappable": 70,
   "families": {
     "addresses": {
       "distinct": 138,
-      "passing": 105,
+      "passing": 113,
       "policyOverrides": 8,
-      "knownGaps": 25,
+      "knownGaps": 17,
       "unmappable": 0
     },
     "bail": {
@@ -140,9 +140,9 @@
   "files": {
     "rust/validation-addresses.json": {
       "cases": 138,
-      "passing": 105,
+      "passing": 113,
       "overrides": 8,
-      "gaps": 25,
+      "gaps": 17,
       "unmappable": 0
     },
     "rust/validation-bail.json": {
@@ -259,9 +259,9 @@
     },
     "go/addresses.json": {
       "cases": 131,
-      "passing": 98,
+      "passing": 106,
       "overrides": 8,
-      "gaps": 25,
+      "gaps": 17,
       "unmappable": 0
     },
     "go/catalog.json": {

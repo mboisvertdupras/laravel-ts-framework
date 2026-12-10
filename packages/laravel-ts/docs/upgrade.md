@@ -21,6 +21,20 @@ exceptTrim: ["bio", "profile.bio", "*.bio"]   // top level, one path, any depth 
 
 Two related fixes: `password`, `password_confirmation` and `current_password` are now always left untouched, even when `exceptTrim` is given (before, passing `exceptTrim` replaced that built-in list and passwords were trimmed), and `ctx.validate` now normalizes a JSON body that is a list or a single string as well as an object (before, a list reached the schema untrimmed and a string body became `{}`).
 
+#### `rules.url()` only allows `http` and `https` by default
+
+**Likelihood Of Impact: Medium** (if you use `rules.url`)
+
+`rules.url()` used to accept any `scheme://host`, so `ftp://example.com`, `file://host/path` and `javascript://host/%0aalert(1)` passed. The default is now `http` and `https` (any case), as in Laravel for Rust and Go. Other schemes need an explicit list; an empty list means the default:
+
+```ts
+rules.url("Website");                                   // http, https
+rules.url("Mirror", { schemes: ["https"] });            // https only
+rules.url("Feed", { schemes: ["https", "ftp", "foo"] }); // exactly these
+```
+
+**What to search for:** `rules.url(`. A field that has to accept `ftp://`, `ws://` or an app scheme needs `schemes`.
+
 ### Behavioral Changes & Improvements
 
 - **A blank string is what `trim()` strips** (likelihood: low): Validation and input trimming now share one definition: `requiredString`, `defineInput`'s `""`-to-`null` conversion and the other rules' blank checks treat a string made only of ECMAScript whitespace and line terminators (tab, LF, VT, FF, CR, space, NBSP, U+1680, U+2000-U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF) as blank. Nothing changes if you did not rely on the edges: NUL (blank in PHP and Rust) and U+0085 (blank in Go) are not blank here, and U+FEFF (not blank in Go) is. This is a recorded policy difference, not a gap.

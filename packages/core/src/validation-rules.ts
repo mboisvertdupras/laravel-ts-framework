@@ -42,11 +42,12 @@ const URL_RE = new RegExp(
 );
 
 /**
- * A URL with an explicit `scheme://host`, no whitespace or control characters, only the characters
- * Laravel allows in its path, query and fragment, and a host the platform parser accepts.
+ * A URL with an explicit `scheme://host` whose scheme is allowed, no whitespace or control characters, only the
+ * characters Laravel allows in its path, query and fragment, and a host the platform parser accepts.
  */
-function isValidUrl(value: string): boolean {
+function isValidUrl(value: string, schemes: ReadonlySet<string>): boolean {
   if (!URL_RE.test(value)) return false;
+  if (!schemes.has(value.slice(0, value.indexOf("://")).toLowerCase())) return false;
   try {
     const host = new URL(value).hostname;
     const bare = host.endsWith(".") ? host.slice(0, -1) : host;
@@ -159,11 +160,16 @@ export const rules = {
     return z.email({ error: `The ${field} field must be a valid email address.` });
   },
 
-  url(field = "url") {
+  /**
+   * A URL with an explicit `scheme://host`. Only `http` and `https` are allowed unless `schemes` lists others
+   * (case-insensitive; an empty list means the default), as in Laravel for Rust and Go.
+   */
+  url(field = "url", options: { readonly schemes?: readonly string[] } = {}) {
     const message = `The ${field} field must be a valid URL.`;
+    const schemes = new Set((options.schemes?.length ? options.schemes : ["http", "https"]).map((s) => s.toLowerCase()));
     // A plain string schema: `z.url()` would hand later checks the WHATWG-normalized URL, hiding
     // whitespace, tabs and newlines that Laravel rejects.
-    return z.string({ error: message }).refine(isValidUrl, { message });
+    return z.string({ error: message }).refine((v) => isValidUrl(v, schemes), { message });
   },
 
   extensions(allowed: readonly string[], field = "file") {

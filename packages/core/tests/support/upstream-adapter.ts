@@ -86,8 +86,7 @@ function mapCase(testCase: UpstreamCase): Mapped | Unmapped {
       if (raw.rule === "email") {
         return { schema: single("contact", rules.email(label), nullable), mode: "exact" };
       }
-      if ((raw.schemes as string[]).length > 0) return unmapped("gap/addresses/url-schemes");
-      return { schema: single("contact", rules.url(label), nullable), mode: "exact" };
+      return { schema: single("contact", rules.url(label, { schemes: raw.schemes as string[] }), nullable), mode: "exact" };
     }
     case "patterns": {
       if (raw.rule === "uuid") {
