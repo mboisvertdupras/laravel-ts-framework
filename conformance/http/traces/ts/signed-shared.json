@@ -18,7 +18,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -45,7 +48,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -72,7 +78,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -99,7 +108,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -189,7 +201,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -304,7 +319,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -364,7 +382,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -391,7 +412,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -551,7 +575,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -581,7 +608,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -612,7 +642,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -643,7 +676,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -673,7 +709,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -704,7 +743,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -735,7 +777,10 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {

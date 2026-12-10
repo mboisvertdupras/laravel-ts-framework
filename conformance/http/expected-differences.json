@@ -135,10 +135,10 @@
       }
     },
     {
-      "id": "ts-session-cookie-only-when-a-handler-uses-the-session",
+      "id": "ts-session-cookie-not-sent-on-every-web-answer",
       "classification": "ts-gap",
       "impact": "client-visible",
-      "reason": "Rust and Go start a session and send `laravel_session` on every web-group answer that reaches the group: 404, a CSRF 403, and the 400 or 403 from /broadcasting/auth (not on 405, /up, /api or OPTIONS). TS sets the cookie only on responses from a handler that used the session (the welcome page). Its 404, CSRF 403, 401 and login redirects never carry one, so a visitor whose first request is a POST that fails CSRF gets no session from that answer.",
+      "reason": "Rust and Go start a session and send `laravel_session` on every web-group answer, whether or not the request carried one: 404, a CSRF 403, a signed-route 403, the 400 or 403 from /broadcasting/auth (not on 405, /up, /api or OPTIONS). Since H-04 TS hands an existing session cookie back with a fresh Max-Age on every answer of a matched web route (redirects, 401, CSRF 403 and 409 included), but it starts a session only when a handler uses it (the welcome page) and the 404 it builds itself never carries the cookie, even for a visitor who has a session. What is left: a first request that fails CSRF or hits a signed or overlay route gets no session, and unmatched routes (404) never renew it.",
       "match": {
         "path": "response.cookies.laravel_session",
         "partition": "go,rust|ts"
@@ -148,49 +148,29 @@
       }
     },
     {
-      "id": "ts-session-cookie-has-no-max-age",
-      "classification": "ts-gap",
-      "impact": "client-visible",
-      "reason": "Rust and Go send `laravel_session` with Max-Age (7200 seconds). TS sends it with neither Max-Age nor Expires, so it lasts until the browser session ends. The sealed TS payload (SessionPayload in packages/http/src/session.ts) carries no expiry either; only the database driver records last activity.",
-      "match": {
-        "path": "response.cookies.laravel_session.maxAge",
-        "partition": "go,rust|ts"
-      },
-      "values": {
-        "ts": "\"absent\""
-      }
-    },
-    {
-      "id": "ts-web-responses-lack-security-headers",
-      "classification": "ts-gap",
-      "impact": "security",
-      "reason": "Rust and Go send `X-Content-Type-Options: nosniff` and `X-Frame-Options: SAMEORIGIN` on every web-group answer. No TS web answer carries them, although the starter registers securityHeadersMiddleware() on the web group (src/app.ts). withResponseHeaders (packages/http/src/middleware.ts) only rewrites `Response` objects and `json` payloads, so Inertia and redirect payloads pass through unchanged, and error answers (404, 403 CSRF) never reach group middleware. Confirmed with curl on /, /login and /posts.",
+      "id": "ts-api-security-headers",
+      "classification": "ts-policy-override",
+      "impact": "cosmetic",
+      "reason": "TS sends `X-Content-Type-Options: nosniff` and `X-Frame-Options: SAMEORIGIN` on /up and /api/* answers, where Rust and Go send neither (they send both on web answers only; since H-01 TS web answers agree with them). The starter registers securityHeadersMiddleware() on the api group on purpose (src/app.ts), and TS registers /up in the api group (packages/http/src/kernel.ts).",
       "match": {
         "path": [
           "response.headers.x-content-type-options",
           "response.headers.x-frame-options"
         ],
-        "partition": [
-          "go,rust|ts",
-          "go,ts|rust",
-          "go|rust,ts"
-        ]
+        "partition": "go,rust|ts"
       },
       "values": {
-        "ts": "<absent>"
+        "rust": "<absent>",
+        "go": "<absent>"
       }
     },
     {
-      "id": "ts-api-security-headers",
+      "id": "ts-referrer-policy-on-every-answer",
       "classification": "ts-policy-override",
       "impact": "cosmetic",
-      "reason": "TS sends nosniff, SAMEORIGIN and `Referrer-Policy: strict-origin-when-cross-origin` on /up and /api/* answers, where Rust and Go send none of the three. The starter registers securityHeadersMiddleware() on the api group on purpose (src/app.ts), and TS registers /up in the api group (packages/http/src/kernel.ts).",
+      "reason": "TS sends `Referrer-Policy: strict-origin-when-cross-origin` on every answer of a group that registers securityHeadersMiddleware(): web and api. Rust and Go send no Referrer-Policy on any answer. The header is part of securityHeadersMiddleware() by design (packages/laravel-ts/docs/routing.md), the starter registers it on both groups (src/app.ts), and H-01 made it reach every web answer, which is why it now shows on web steps too.",
       "match": {
-        "path": [
-          "response.headers.x-content-type-options",
-          "response.headers.x-frame-options",
-          "response.headers.referrer-policy"
-        ],
+        "path": "response.headers.referrer-policy",
         "partition": "go,rust|ts"
       },
       "values": {
@@ -354,10 +334,29 @@
       }
     },
     {
+      "id": "ts-405-served-as-octet-stream",
+      "classification": "ts-gap",
+      "impact": "client-visible",
+      "ledger": "UPSTREAM.md backlog, client-visible, first item: regression from H-01 (cdbc148), fix before the next release.",
+      "reason": "The 405 TS builds for an HTML or Inertia client (`Method Not Allowed`, no explicit Content-Type) is served as `application/octet-stream` with `X-Content-Type-Options: nosniff`, where Rust and Go send `text/html; charset=utf-8`. Before H-01 TS sent `text/plain; charset=utf-8`. Cause: withMissingResponseHeaders (packages/http/src/middleware.ts) rebuilds the Response with `new Response(res.body, ...)`; on Bun the implicit text/plain of a string body is not in `res.headers`, so the rebuilt response loses it. Confirmed outside the harness (Bun 1.4.5): a web handler returning `new Response(\"hello\")` behind securityHeadersMiddleware() is served as `application/octet-stream`, while one that sets its own content-type keeps it. The H-01 tests call app.fetch directly and never see the serialised header.",
+      "match": {
+        "step": [
+          "method-post-home-html",
+          "inertia-405",
+          "method-not-allowed-fresh-jar"
+        ],
+        "path": "response.headers.content-type",
+        "partition": "go,rust|ts"
+      },
+      "values": {
+        "ts": "\"application/octet-stream\""
+      }
+    },
+    {
       "id": "ts-405-is-plain-text",
       "classification": "ts-gap",
       "impact": "cosmetic",
-      "reason": "A wrong method on a web route: Rust and Go render an HTML 405 page (`405 Method Not Allowed`); TS answers with a text/plain `Method Not Allowed` body (a JSON one for JSON clients, as routing.md documents).",
+      "reason": "A wrong method on a web route: Rust and Go render an HTML 405 page (`405 Method Not Allowed`); TS answers with a bare `Method Not Allowed` text body (a JSON one for JSON clients, as routing.md documents). Its Content-Type is wrong at the moment, see ts-405-served-as-octet-stream.",
       "match": {
         "step": [
           "method-post-home-html",
@@ -368,25 +367,6 @@
         "path": [
           "response.body",
           "response.headers.content-type"
-        ],
-        "partition": "go,rust|ts"
-      }
-    },
-    {
-      "id": "ts-options-is-405",
-      "classification": "ts-gap",
-      "impact": "client-visible",
-      "reason": "OPTIONS on a web route: Rust and Go answer 200 with an `Allow` header listing the route's methods (rust-framework crates/http/src/routing/router.rs documents this). TS answers 405 and a body. TS only answers OPTIONS when corsMiddleware is on the group, which the starter applies to api only.",
-      "match": {
-        "step": [
-          "method-options-home",
-          "method-options-post-only-route",
-          "options-fresh-jar"
-        ],
-        "path": [
-          "response.status",
-          "response.body",
-          "response.headers.*"
         ],
         "partition": "go,rust|ts"
       }
@@ -593,7 +573,7 @@
       "id": "ts-validation-failure-wording",
       "classification": "ts-gap",
       "impact": "client-visible",
-      "reason": "What a failed validation says. Rust and Go give Laravel's `message` (the first error, plus `(and N more errors)`) and Laravel's field messages (`The name field is required.`, `The age field must be between 18 and 99.`, `The age field must be an integer.`). TS answers `message: \"The given data was invalid.\"` (the default of ValidationError in packages/core/src/errors.ts) and takes each field message from the schema. The overlay uses what the framework offers: `rules.requiredString({ max: 5 })` and `rules.email()` carry Laravel's wording but report a missing value as `must be a string` or `must be a valid email address` instead of `is required`, and for the number field (`z.coerce.number().int().min(18).max(99)`, there is no `rules.*` helper for numbers) Zod's own text (`Too small: expected number to be >=18`, `Invalid input: expected number, received NaN`). The same messages reach the flashed errors a classic page shows.",
+      "reason": "What a failed validation says. Rust and Go give Laravel's `message` (the first error, plus `(and N more errors)`) and Laravel's field messages (`The name field is required.`, `The age field must be between 18 and 99.`, `The age field must be an integer.`). TS answers `message: \"The given data was invalid.\"` (the default of ValidationError in packages/core/src/errors.ts) and takes each field message from the schema. The overlay uses what the framework offers: `rules.requiredString({ max: 5 })` carries Laravel's wording and, since the validation-fixtures work, says `is required` for a missing or blank value, but `rules.email()` still reports a missing value as `must be a valid email address` instead of `is required`, and for the number field (`z.coerce.number().int().min(18).max(99)`, there is no `rules.*` helper for numbers) Zod's own text (`Too small: expected number to be >=18`, `Invalid input: expected number, received NaN`). The same messages reach the flashed errors a classic page shows.",
       "match": {
         "script": "validation",
         "path": [

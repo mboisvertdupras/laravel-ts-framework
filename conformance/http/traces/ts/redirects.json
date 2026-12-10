@@ -18,8 +18,11 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "vary": "x-inertia"
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {
           "laravel_session": {
@@ -29,7 +32,7 @@
             "httpOnly": true,
             "secure": false,
             "sameSite": "lax",
-            "maxAge": "absent",
+            "maxAge": "positive",
             "expires": "absent"
           }
         },
@@ -72,9 +75,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -99,9 +116,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -126,9 +157,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -153,9 +198,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -180,9 +239,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -207,9 +280,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -234,9 +321,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -262,9 +363,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -290,9 +405,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -318,9 +447,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -346,9 +489,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -379,9 +536,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -412,9 +583,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/_conformance/state",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -438,9 +623,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "https://example.com/away",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -464,9 +663,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "https://example.com/away",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -491,9 +704,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "https://example.com/away",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -519,9 +746,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "https://example.com/away",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -545,9 +786,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "https://example.com/away",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }

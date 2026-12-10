@@ -18,8 +18,11 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "vary": "x-inertia"
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {
           "laravel_session": {
@@ -29,7 +32,7 @@
             "httpOnly": true,
             "secure": false,
             "sameSite": "lax",
-            "maxAge": "absent",
+            "maxAge": "positive",
             "expires": "absent"
           }
         },
@@ -73,10 +76,24 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -103,10 +120,24 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -139,10 +170,24 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -175,10 +220,24 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -206,10 +265,24 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -237,10 +310,24 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -268,10 +355,24 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -303,10 +404,24 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -334,10 +449,24 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -364,7 +493,10 @@
         "headers": {
           "allow": "POST",
           "content-length": "<length>",
-          "content-type": "application/json"
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -393,7 +525,10 @@
         "headers": {
           "allow": "POST",
           "content-length": "<length>",
-          "content-type": "application/json"
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -422,7 +557,10 @@
         "headers": {
           "allow": "POST",
           "content-length": "<length>",
-          "content-type": "application/json"
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -452,9 +590,23 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -482,9 +634,23 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -512,9 +678,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/login",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -543,9 +723,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/login",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -574,9 +768,23 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -604,9 +812,23 @@
         "headers": {
           "content-length": "<length>",
           "location": "/login",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "empty"
         }
@@ -629,8 +851,11 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
@@ -657,8 +882,11 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "vary": "x-inertia"
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {
           "laravel_session": {
@@ -668,7 +896,7 @@
             "httpOnly": true,
             "secure": false,
             "sameSite": "lax",
-            "maxAge": "absent",
+            "maxAge": "positive",
             "expires": "absent"
           }
         },
@@ -713,10 +941,24 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -744,10 +986,24 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "x-csrf-error": "token-mismatch"
+          "x-content-type-options": "nosniff",
+          "x-csrf-error": "token-mismatch",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -774,8 +1030,11 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "strict-origin-when-cross-origin",
           "traceparent": "<masked>",
-          "vary": "x-inertia"
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {
           "laravel_session": {
@@ -785,7 +1044,7 @@
             "httpOnly": true,
             "secure": false,
             "sameSite": "lax",
-            "maxAge": "absent",
+            "maxAge": "positive",
             "expires": "absent"
           }
         },
@@ -829,9 +1088,23 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
@@ -859,9 +1132,23 @@
         "headers": {
           "content-length": "<length>",
           "content-type": "application/json",
-          "traceparent": "<masked>"
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
         },
-        "cookies": {},
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
         "body": {
           "kind": "json",
           "json": {
