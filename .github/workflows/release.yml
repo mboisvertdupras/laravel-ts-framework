@@ -1,82 +1,275 @@
-name: Release
+name: release
+
+# Modelled on laravel/framework's releases.yml: run it by hand on the release branch (0.x for 0.y.z).
+# It bumps the version, tags, creates the GitHub release, publishes to npm, and updates CHANGELOG.md.
+# If the tag already exists, nothing is bumped or tagged: that tag is published instead.
 
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version without leading v (e.g. 0.3.0)"
+        description: "Version to release, without a leading v (e.g. 0.4.0)"
         required: true
         type: string
+      dry_run:
+        description: "Do everything that changes nothing public: no push, tag, GitHub release or npm publish"
+        required: false
+        type: boolean
+        default: false
 
-permissions:
-  contents: write
-  id-token: write
+# npm trusted publishing validates this workflow's file name (release.yml) against each package's
+# trusted publisher settings, so do not rename or split this file.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
-    name: Verify, Release & Publish
+    name: Release ${{ inputs.version }}${{ inputs.dry_run && ' (dry run)' || '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: write # push the version commit, tag and CHANGELOG commit; create the GitHub release
+      id-token: write # npm trusted publishing (OIDC) and provenance
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.ref_name }}
+      DRY_RUN: ${{ inputs.dry_run }}
+
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: "22"
-          registry-url: "https://registry.npmjs.org"
+          # Full history and tags: the release date comes from the tag, and an existing tag is detected.
+          fetch-depth: 0
 
-      - uses: oven-sh/setup-bun@v2
+      - name: Resolve version and check the branch
+        id: meta
+        run: |
+          VERSION="${INPUT_VERSION#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::\"$INPUT_VERSION\" is not a valid version (expected X.Y.Z or X.Y.Z-prerelease)."
+            exit 1
+          fi
+
+          # A 0.y.z release comes from 0.x, a 1.y.z release from 1.x. A dry run may use any branch.
+          if [ "$DRY_RUN" != "true" ] && [ "$BRANCH" != "${VERSION%%.*}.x" ]; then
+            echo "::error::Release version $VERSION does not match branch $BRANCH (expected ${VERSION%%.*}.x). Did you select the correct branch?"
+            exit 1
+          fi
+
+          if git rev-parse --quiet --verify "refs/tags/v$VERSION" >/dev/null; then
+            TAG_EXISTS=true
+            ROOT=release-src
+          else
+            TAG_EXISTS=false
+            ROOT=.
+          fi
+
+          LATEST=false
+          if [ "$BRANCH" = "$DEFAULT_BRANCH" ] && [[ "$VERSION" != *-* ]]; then
+            LATEST=true
+          fi
+
+          {
+            echo "version=$VERSION"
+            echo "tag=v$VERSION"
+            echo "tag_exists=$TAG_EXISTS"
+            echo "root=$ROOT"
+            echo "latest=$LATEST"
+            echo "prerelease=$([[ "$VERSION" == *-* ]] && echo true || echo false)"
+          } >> "$GITHUB_OUTPUT"
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+
+      # The tag was released earlier (or by a run that failed half-way): publish exactly that tree,
+      # using the scripts from this branch.
+      - name: Check out the existing tag
+        if: steps.meta.outputs.tag_exists == 'true'
+        run: |
+          git worktree add release-src "refs/tags/$TAG"
+          TAGGED_VERSION=$(jq -r .version release-src/packages/laravel-ts/package.json)
+          if [ "$TAGGED_VERSION" != "$VERSION" ]; then
+            echo "::error::Tag $TAG contains version $TAGGED_VERSION, not $VERSION."
+            exit 1
+          fi
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+
+      # Trusted publishing needs npm >= 11.5.1 and Node >= 22.14.
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false # never use caching in release builds
+
+      - name: Check npm version
+        run: |
+          NPM_VERSION=$(npm --version)
+          echo "node $(node --version), npm $NPM_VERSION"
+          if [ "$(printf '%s\n%s\n' 11.5.1 "$NPM_VERSION" | sort -V | head -n 1)" != "11.5.1" ]; then
+            echo "::error::npm $NPM_VERSION is too old for trusted publishing (needs >= 11.5.1)."
+            exit 1
+          fi
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: latest
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+        working-directory: ${{ steps.meta.outputs.root }}
 
-      - name: Verify typecheck & tests (Bun + Node)
-        run: |
-          bun run typecheck
-          bun test
-          bun run test:node
+      - name: Typecheck
+        run: bun run typecheck
+        working-directory: ${{ steps.meta.outputs.root }}
 
-      - name: Resolve tag & version
-        id: meta
+      - name: Test (Bun)
+        run: bun test
+        working-directory: ${{ steps.meta.outputs.root }}
+
+      - name: Test (Node.js)
+        run: bun run test:node
+        working-directory: ${{ steps.meta.outputs.root }}
+
+      # Dry run: set the versions in the throwaway workspace, pack every package and run
+      # `npm publish --dry-run` on each tarball. Changes are reverted by the script.
+      - name: Pack and dry-run publish
+        if: inputs.dry_run
+        run: bun run scripts/release.ts "$VERSION" --dry-run --publish --root "$ROOT"
         env:
-          INPUT_VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          ROOT: ${{ steps.meta.outputs.root }}
+
+      - name: Set versions and commit
+        if: ${{ !inputs.dry_run && steps.meta.outputs.tag_exists == 'false' }}
         run: |
-          if [ -n "$INPUT_VERSION" ]; then
-            TAG="v${INPUT_VERSION#v}"
-          else
-            TAG="${GITHUB_REF_NAME}"
-          fi
-          VERSION="${TAG#v}"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Extract release notes from upgrade guide
-        run: bun run scripts/extract-release-notes.ts "${{ steps.meta.outputs.tag }}" > /tmp/release-notes.md
-
-      - name: Create or update GitHub Release
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bun run scripts/release.ts "$VERSION" --skip-verify
+          git push origin "HEAD:refs/heads/$BRANCH"
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.meta.outputs.version }}
+
+      - name: Tag
+        if: ${{ !inputs.dry_run && steps.meta.outputs.tag_exists == 'false' }}
         run: |
-          TAG="${{ steps.meta.outputs.tag }}"
+          git tag -a "$TAG" -m "$TAG"
+          git push origin "refs/tags/$TAG"
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+
+      # The target commitish only matters for a tag that does not exist yet (dry run).
+      - name: Generate release notes
+        id: notes
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+            --method POST \
+            --field tag_name="$TAG" \
+            --field target_commitish="$BRANCH" \
+            --jq .body > "$RUNNER_TEMP/generated-notes.md"
+          bun run scripts/clean-release-notes.ts < "$RUNNER_TEMP/generated-notes.md" > "$RUNNER_TEMP/release-notes.md"
+
+          echo "::group::Release notes for $TAG"
+          cat "$RUNNER_TEMP/release-notes.md"
+          echo "::endgroup::"
+
+          DELIMITER="NOTES_$(openssl rand -hex 8)"
+          {
+            echo "notes<<$DELIMITER"
+            cat "$RUNNER_TEMP/release-notes.md"
+            echo
+            echo "$DELIMITER"
+          } >> "$GITHUB_OUTPUT"
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+
+      - name: Create GitHub release
+        if: ${{ !inputs.dry_run }}
+        run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "Laravel TS Framework $TAG" --notes-file /tmp/release-notes.md
+            if [ -z "$(gh release view "$TAG" --json body --jq .body | tr -d '[:space:]')" ]; then
+              echo "Release $TAG exists with empty notes; filling them in."
+              gh release edit "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+            else
+              echo "Release $TAG already exists; leaving it as is."
+            fi
           else
-            gh release create "$TAG" --title "Laravel TS Framework $TAG" --notes-file /tmp/release-notes.md --generate-notes
+            ARGS=(--verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md" --target "$BRANCH" "--latest=$LATEST")
+            if [ "$PRERELEASE" = "true" ]; then ARGS+=(--prerelease); fi
+            gh release create "$TAG" "${ARGS[@]}"
           fi
-
-      - name: Publish packages to npm (when NPM_TOKEN is configured)
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          LATEST: ${{ steps.meta.outputs.latest }}
+          PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+
+      # Packages that already have a trusted publisher on npm authenticate through OIDC (no token).
+      # NPM_TOKEN is only needed for the first publish of a package name npm has never seen, because a
+      # trusted publisher can only be configured on an existing package. Delete the secret afterwards.
+      - name: Publish to npm
+        if: ${{ !inputs.dry_run }}
         run: |
-          if [ -z "$NPM_TOKEN" ]; then
-            echo "NPM_TOKEN secret is not set; skipping npm publish."
-            echo "Add NPM_TOKEN in GitHub repository secrets and re-run this workflow to publish all 17 packages."
-            exit 0
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "NPM_TOKEN is set: using it instead of trusted publishing."
+            printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$RUNNER_TEMP/npmrc"
+            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmrc"
           fi
-          printf "//registry.npmjs.org/:_authToken=%s\n" "$NPM_TOKEN" > ~/.npmrc
-          bun run scripts/release.ts "${{ steps.meta.outputs.version }}" --publish --skip-git
+          bun run scripts/release.ts "$VERSION" --publish --skip-git --skip-verify --root "$ROOT"
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          ROOT: ${{ steps.meta.outputs.root }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Check whether CHANGELOG.md already has this version
+        id: changelog-check
+        run: |
+          if grep -q "^## \[$TAG\]" CHANGELOG.md; then
+            echo "CHANGELOG.md already contains $TAG; leaving it as is."
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+
+      - name: Extract release date
+        id: release-date
+        if: steps.changelog-check.outputs.needed == 'true'
+        run: |
+          # The date of the tagged commit, in UTC. A dry run has no tag yet, so it uses today.
+          TIMESTAMP=$(git log -1 --format=%ct "refs/tags/$TAG" 2>/dev/null || date +%s)
+          echo "date=$(date -u -d "@$TIMESTAMP" +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+
+      - name: Update CHANGELOG.md
+        if: steps.changelog-check.outputs.needed == 'true'
+        uses: stefanzweifel/changelog-updater-action@f7c43fed0c8760b25199be6eae5c28fc22830ec6 # v1.13.3
+        with:
+          release-date: ${{ steps.release-date.outputs.date }}
+          release-notes: ${{ steps.notes.outputs.notes }}
+          latest-version: ${{ steps.meta.outputs.tag }}
+          compare-url-target-revision: ${{ github.ref_name }}
+          parse-github-usernames: true
+
+      - name: Show the CHANGELOG.md diff (dry run)
+        if: ${{ inputs.dry_run && steps.changelog-check.outputs.needed == 'true' }}
+        run: |
+          git diff --stat CHANGELOG.md
+          git diff CHANGELOG.md
+          git checkout -- CHANGELOG.md
+
+      - name: Commit CHANGELOG.md
+        if: ${{ !inputs.dry_run && steps.changelog-check.outputs.needed == 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md
+          git commit --message "Update CHANGELOG"
+          git push origin "HEAD:refs/heads/$BRANCH"

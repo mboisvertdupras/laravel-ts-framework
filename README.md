@@ -23,20 +23,24 @@ Laravel for TypeScript is a first-principles, multi-runtime TypeScript web frame
 - CLI + `LTS001`–`LTS007` AST guardrails: `@laravel-ts/cli`
 - Runtime adapters: `@laravel-ts/runtime-bun`, `@laravel-ts/runtime-cloudflare`, `@laravel-ts/runtime-node`
 
-## Development & Release
+## Development
 
 ```sh
 bun install
 bun run typecheck
 bun test
 bun run test:node
-
-# Dry-run topological publish graph and release validation
-bun run scripts/release.ts 0.3.0 --dry-run
-
-# Bump versions, verify, commit, tag, and publish packages to npm in topological order
-bun run scripts/release.ts 0.3.0 --tag --publish
 ```
+
+## Releasing
+
+Releases are cut from the release branch (`0.x` for every `0.y.z`) the way `laravel/framework` is released. Open **Actions → release → Run workflow**, pick the branch, and enter the version (for example `0.4.0`), or run `gh workflow run release.yml --ref 0.x -f version=0.4.0`. Tick `dry_run` (or pass `-f dry_run=true`) to run every step that changes nothing public: no push, tag, GitHub release or npm publish.
+
+The workflow tests the code, sets every package to the new version, commits "Update version to vX.Y.Z", tags `vX.Y.Z`, creates the GitHub release from the merged pull requests, publishes `laravel-ts` and every `@laravel-ts/*` package to npm in dependency order with provenance, and prepends the release to [CHANGELOG.md](./CHANGELOG.md). If the tag already exists, it publishes that tag instead of bumping. Rerunning a failed release skips versions already on npm. A minor release (`X.Y.0`) needs a `## vX.Y.0` section in the [upgrade guide](./packages/laravel-ts/docs/upgrade.md); patch releases do not.
+
+Laravel splits `laravel/framework` into `illuminate/*` repositories only because Packagist maps one package to one git repository. npm publishes each directory under `packages/` directly, so this repository is not split. `scripts/release.ts` does the version, pack and publish work and can be run locally (`bun run scripts/release.ts 0.4.0 --dry-run --publish`).
+
+npm authentication uses [trusted publishing](https://docs.npmjs.com/trusted-publishers): each package must list this repository and `release.yml` as its trusted publisher. A package name that has never been published cannot have one yet, so its first version needs a one-time `NPM_TOKEN` repository secret (or a local publish).
 
 ## License
 
