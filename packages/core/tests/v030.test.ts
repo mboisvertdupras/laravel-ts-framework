@@ -48,7 +48,9 @@ describe("@laravel-ts/core v0.3.0 Parity", () => {
     expect(rules.url().safeParse("https://laravel.ts/docs").success).toBe(true);
     expect(rules.url().safeParse("https://example..com").success).toBe(false);
     expect(rules.url().safeParse("https://.example.com").success).toBe(false);
-    expect(rules.url().safeParse("https://example.com.").success).toBe(false);
+    // A single trailing dot is a valid absolute host (rust-framework validation-addresses.json, #759: errors {}).
+    expect(rules.url().safeParse("https://example.com.").success).toBe(true);
+    expect(rules.url().safeParse("https://example.com..").success).toBe(false);
 
     // rules.extensions strips leading dots and rejects empty config/ext
     const imgRule = rules.extensions([".PNG", "jpg"]);

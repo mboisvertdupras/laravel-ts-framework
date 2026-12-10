@@ -1,0 +1,331 @@
+{
+  "upstream": {
+    "rust": {
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4"
+    },
+    "go": {
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762"
+    }
+  },
+  "totalCases": 8890,
+  "duplicateCases": 4312,
+  "distinctCases": 4578,
+  "passing": 699,
+  "policyOverrides": 114,
+  "knownGaps": 3695,
+  "unmappable": 70,
+  "families": {
+    "addresses": {
+      "distinct": 138,
+      "passing": 105,
+      "policyOverrides": 8,
+      "knownGaps": 25,
+      "unmappable": 0
+    },
+    "bail": {
+      "distinct": 17,
+      "passing": 14,
+      "policyOverrides": 1,
+      "knownGaps": 0,
+      "unmappable": 2
+    },
+    "catalog": {
+      "distinct": 2116,
+      "passing": 139,
+      "policyOverrides": 16,
+      "knownGaps": 1960,
+      "unmappable": 1
+    },
+    "comparisons": {
+      "distinct": 288,
+      "passing": 0,
+      "policyOverrides": 0,
+      "knownGaps": 288,
+      "unmappable": 0
+    },
+    "composition": {
+      "distinct": 65,
+      "passing": 23,
+      "policyOverrides": 1,
+      "knownGaps": 41,
+      "unmappable": 0
+    },
+    "dates": {
+      "distinct": 326,
+      "passing": 44,
+      "policyOverrides": 2,
+      "knownGaps": 280,
+      "unmappable": 0
+    },
+    "datetime": {
+      "distinct": 148,
+      "passing": 54,
+      "policyOverrides": 4,
+      "knownGaps": 90,
+      "unmappable": 0
+    },
+    "decimals": {
+      "distinct": 288,
+      "passing": 72,
+      "policyOverrides": 26,
+      "knownGaps": 190,
+      "unmappable": 0
+    },
+    "default-messages": {
+      "distinct": 105,
+      "passing": 14,
+      "policyOverrides": 3,
+      "knownGaps": 88,
+      "unmappable": 0
+    },
+    "membership": {
+      "distinct": 300,
+      "passing": 0,
+      "policyOverrides": 0,
+      "knownGaps": 300,
+      "unmappable": 0
+    },
+    "messages": {
+      "distinct": 20,
+      "passing": 2,
+      "policyOverrides": 0,
+      "knownGaps": 2,
+      "unmappable": 16
+    },
+    "nested": {
+      "distinct": 13,
+      "passing": 0,
+      "policyOverrides": 0,
+      "knownGaps": 13,
+      "unmappable": 0
+    },
+    "numeric": {
+      "distinct": 176,
+      "passing": 108,
+      "policyOverrides": 40,
+      "knownGaps": 0,
+      "unmappable": 28
+    },
+    "patterns": {
+      "distinct": 142,
+      "passing": 99,
+      "policyOverrides": 13,
+      "knownGaps": 30,
+      "unmappable": 0
+    },
+    "rules": {
+      "distinct": 19,
+      "passing": 2,
+      "policyOverrides": 0,
+      "knownGaps": 0,
+      "unmappable": 17
+    },
+    "shapes": {
+      "distinct": 385,
+      "passing": 0,
+      "policyOverrides": 0,
+      "knownGaps": 385,
+      "unmappable": 0
+    },
+    "validation": {
+      "distinct": 32,
+      "passing": 23,
+      "policyOverrides": 0,
+      "knownGaps": 3,
+      "unmappable": 6
+    }
+  },
+  "files": {
+    "rust/validation-addresses.json": {
+      "cases": 138,
+      "passing": 105,
+      "overrides": 8,
+      "gaps": 25,
+      "unmappable": 0
+    },
+    "rust/validation-bail.json": {
+      "cases": 17,
+      "passing": 14,
+      "overrides": 1,
+      "gaps": 0,
+      "unmappable": 2
+    },
+    "rust/validation-catalog.json": {
+      "cases": 2146,
+      "passing": 151,
+      "overrides": 14,
+      "gaps": 1980,
+      "unmappable": 1
+    },
+    "rust/validation-comparisons.json": {
+      "cases": 300,
+      "passing": 0,
+      "overrides": 0,
+      "gaps": 300,
+      "unmappable": 0
+    },
+    "rust/validation-composition.json": {
+      "cases": 65,
+      "passing": 23,
+      "overrides": 1,
+      "gaps": 41,
+      "unmappable": 0
+    },
+    "rust/validation-dates.json": {
+      "cases": 250,
+      "passing": 44,
+      "overrides": 2,
+      "gaps": 204,
+      "unmappable": 0
+    },
+    "rust/validation-datetime.json": {
+      "cases": 148,
+      "passing": 54,
+      "overrides": 4,
+      "gaps": 90,
+      "unmappable": 0
+    },
+    "rust/validation-decimals.json": {
+      "cases": 308,
+      "passing": 81,
+      "overrides": 28,
+      "gaps": 199,
+      "unmappable": 0
+    },
+    "rust/validation-default-messages.json": {
+      "cases": 105,
+      "passing": 14,
+      "overrides": 3,
+      "gaps": 88,
+      "unmappable": 0
+    },
+    "rust/validation-membership.json": {
+      "cases": 310,
+      "passing": 0,
+      "overrides": 0,
+      "gaps": 310,
+      "unmappable": 0
+    },
+    "rust/validation-messages.json": {
+      "cases": 20,
+      "passing": 2,
+      "overrides": 0,
+      "gaps": 2,
+      "unmappable": 16
+    },
+    "rust/validation-nested.json": {
+      "cases": 13,
+      "passing": 0,
+      "overrides": 0,
+      "gaps": 13,
+      "unmappable": 0
+    },
+    "rust/validation-numeric.json": {
+      "cases": 176,
+      "passing": 108,
+      "overrides": 40,
+      "gaps": 0,
+      "unmappable": 28
+    },
+    "rust/validation-patterns.json": {
+      "cases": 142,
+      "passing": 99,
+      "overrides": 13,
+      "gaps": 30,
+      "unmappable": 0
+    },
+    "rust/validation-rules.json": {
+      "cases": 19,
+      "passing": 2,
+      "overrides": 0,
+      "gaps": 0,
+      "unmappable": 17
+    },
+    "rust/validation-shapes.json": {
+      "cases": 395,
+      "passing": 0,
+      "overrides": 0,
+      "gaps": 395,
+      "unmappable": 0
+    },
+    "rust/validation.json": {
+      "cases": 32,
+      "passing": 23,
+      "overrides": 0,
+      "gaps": 3,
+      "unmappable": 6
+    },
+    "go/addresses.json": {
+      "cases": 131,
+      "passing": 98,
+      "overrides": 8,
+      "gaps": 25,
+      "unmappable": 0
+    },
+    "go/catalog.json": {
+      "cases": 2146,
+      "passing": 149,
+      "overrides": 16,
+      "gaps": 1980,
+      "unmappable": 1
+    },
+    "go/comparisons.json": {
+      "cases": 300,
+      "passing": 0,
+      "overrides": 0,
+      "gaps": 300,
+      "unmappable": 0
+    },
+    "go/dates.json": {
+      "cases": 250,
+      "passing": 44,
+      "overrides": 2,
+      "gaps": 204,
+      "unmappable": 0
+    },
+    "go/datetime.json": {
+      "cases": 148,
+      "passing": 54,
+      "overrides": 4,
+      "gaps": 90,
+      "unmappable": 0
+    },
+    "go/decimals.json": {
+      "cases": 308,
+      "passing": 81,
+      "overrides": 28,
+      "gaps": 199,
+      "unmappable": 0
+    },
+    "go/membership.json": {
+      "cases": 310,
+      "passing": 0,
+      "overrides": 0,
+      "gaps": 310,
+      "unmappable": 0
+    },
+    "go/numeric.json": {
+      "cases": 176,
+      "passing": 108,
+      "overrides": 40,
+      "gaps": 0,
+      "unmappable": 28
+    },
+    "go/patterns.json": {
+      "cases": 142,
+      "passing": 99,
+      "overrides": 13,
+      "gaps": 30,
+      "unmappable": 0
+    },
+    "go/shapes.json": {
+      "cases": 395,
+      "passing": 0,
+      "overrides": 0,
+      "gaps": 395,
+      "unmappable": 0
+    }
+  }
+}
