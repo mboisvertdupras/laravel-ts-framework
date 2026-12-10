@@ -33,6 +33,7 @@ import {
 } from "@laravel-ts/inertia";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 import { parseCookieHeader, sealCookieValue, serializeCookie, unsealCookieValue } from "./cookies";
+import { RequestBodyTimeoutError, readRequestBody, resolveBodyTimeoutMs } from "./body";
 import { createCsrfToken, verifyCsrfRequest } from "./csrf";
 import {
   resolveBuiltInMiddleware,
@@ -214,6 +215,7 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
       : "production";
   const errorHooks =
     options.errors ?? ((booted.definition as { errors?: HttpErrorOptions }).errors);
+  const bodyTimeoutMs = resolveBodyTimeoutMs(booted.env);
 
   const getLoginUrl = (): string => {
     try {
@@ -308,20 +310,35 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
         (upperMethod === "POST" || upperMethod === "PUT" || upperMethod === "PATCH" || upperMethod === "DELETE") &&
         request.body
       ) {
-        if (contentType.includes("multipart/form-data")) {
-          const form = await request.formData();
-          multipartFields = {};
-          for (const [key, val] of form.entries()) {
-            if (typeof val === "string") {
-              multipartFields[key] = val;
-            } else {
-              const list = uploadedFiles.get(key) ?? [];
-              list.push(new UploadedFile(val as File));
-              uploadedFiles.set(key, list);
+        try {
+          const bytes = await readRequestBody(request, bodyTimeoutMs);
+          if (contentType.includes("multipart/form-data")) {
+            const form = await new Response(bytes, { headers: { "content-type": contentType } }).formData();
+            multipartFields = {};
+            for (const [key, val] of form.entries()) {
+              if (typeof val === "string") {
+                multipartFields[key] = val;
+              } else {
+                const list = uploadedFiles.get(key) ?? [];
+                list.push(new UploadedFile(val as File));
+                uploadedFiles.set(key, list);
+              }
             }
+          } else {
+            rawBodyText = new TextDecoder().decode(bytes);
           }
-        } else {
-          rawBodyText = await request.text();
+        } catch (error) {
+          if (!(error instanceof RequestBodyTimeoutError)) throw error;
+          return renderError(
+            new HttpAbortError(408, error.message, { connection: "close" }),
+            request,
+            null,
+            getLoginUrl,
+            inertiaCfg,
+            entry.group,
+            undefined,
+            errorHooks,
+          );
         }
       }
 

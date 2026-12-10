@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { FakeClock, bootApp, defineApp, minutes } from "@laravel-ts/core";
+import { FakeClock, bootApp, defineApp, defineInput, minutes } from "@laravel-ts/core";
 import { createHttpApplication, json } from "@laravel-ts/http";
 import {
   NodeLocalStorageDisk,
@@ -106,6 +108,76 @@ describe("@laravel-ts/runtime-node Adapter", () => {
       expect(JSON.parse(resBody)).toEqual({ runtime: "node", app: "Laravel Node" });
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  test("a request body streams into the kernel, and a stalled one gets a 408 (SERVER_BODY_TIMEOUT)", async () => {
+    const Echo = defineInput({
+      authorize: "anyone",
+      schema: {
+        "~standard": {
+          version: 1 as const,
+          vendor: "test",
+          types: undefined as unknown as { input: unknown; output: unknown },
+          validate: (value: unknown) => ({ value }),
+        },
+      },
+    });
+    const appDef = defineApp({
+      env: {
+        "~standard": {
+          version: 1 as const,
+          vendor: "test",
+          types: undefined as unknown as { input: Record<string, unknown>; output: Record<string, unknown> },
+          validate: (v: unknown) => ({ value: (v && typeof v === "object" ? v : {}) as Record<string, unknown> }),
+        },
+      },
+      schema: {},
+      services: () => ({}),
+      routes: {
+        api(api) {
+          api.post("/echo", async (ctx) => json({ body: await ctx.validate(Echo) }));
+        },
+      },
+    });
+    const booted = await bootApp(appDef, { name: "node", env: { SERVER_BODY_TIMEOUT: "0.1" }, db: {} });
+    const server = http.createServer(createNodeRequestListener(createHttpApplication(booted, { skipCsrf: true })));
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address() as AddressInfo;
+
+    const send = (writeBody: (req: http.ClientRequest) => void) =>
+      new Promise<{ status: number; body: string; connection: string | undefined }>((resolve, reject) => {
+        const req = http.request(
+          { host: "127.0.0.1", port, path: "/api/echo", method: "POST", headers: { "content-type": "application/json", "transfer-encoding": "chunked" } },
+          (res) => {
+            let body = "";
+            res.setEncoding("utf8");
+            res.on("data", (chunk) => (body += chunk));
+            res.on("end", () => resolve({ status: res.statusCode ?? 0, body, connection: res.headers.connection }));
+          },
+        );
+        req.on("error", reject);
+        writeBody(req);
+      });
+
+    try {
+      const ok = await send((req) => {
+        req.write('{"a":');
+        req.end("1}");
+      });
+      expect(ok.status).toBe(200);
+      expect(JSON.parse(ok.body)).toEqual({ body: { a: 1 } });
+
+      const stalled = await send((req) => {
+        req.write('{"a":');
+        // Never ends the body.
+      });
+      expect(stalled.status).toBe(408);
+      expect(JSON.parse(stalled.body)).toEqual({ message: "The request body took too long to arrive." });
+      expect(stalled.connection).toBe("close");
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });
 });
