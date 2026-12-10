@@ -196,6 +196,8 @@ async function runStep(
   const sentCookieNames = [...new Set([...(spec.noJar ? [] : jar.names()), ...Object.keys(explicitCookies)])].sort();
 
   let pathAndQuery = sub(spec.path);
+  // A link the app handed out (a signed URL) is absolute for some apps and relative for others; request it the same way.
+  if (pathAndQuery.startsWith(`${origin}/`)) pathAndQuery = pathAndQuery.slice(origin.length);
   if (spec.sign) pathAndQuery = await signUrl(app, origin, pathAndQuery, spec.sign);
   const method = spec.method.toUpperCase();
   const body = buildBody(spec, headers, sub);

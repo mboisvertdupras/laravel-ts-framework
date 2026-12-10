@@ -7,7 +7,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { ALLOWLIST_FILE, APP_NAMES, DEFAULT_UPSTREAM_DIR, POSTGRES, type AppName } from "./src/config";
 import { classify, loadAllowlist } from "./src/allowlist";
-import { busyPorts, describePortHolders, prepareTsApp, restoreAfterInterruptedRun, startGo, startRust, startTs, stopApps, type RunningApp } from "./src/apps";
+import { busyPorts, describePortHolders, prepareTsApp, prepareTsRunDir, restoreAfterInterruptedRun, startGo, startRust, startTs, stopApps, type RunningApp } from "./src/apps";
 import { diffAgainstPrevious, diffTraces, type Difference, type TraceChange } from "./src/diff";
 import { loadScripts, runScript, type LoadedScript } from "./src/engine";
 import { ensureDocker, startPostgres } from "./src/postgres";
@@ -93,7 +93,7 @@ async function collectLive(options: Options): Promise<Collected> {
     const starters: Array<Promise<RunningApp>> = [];
     if (rustBuild) starters.push(startRust({ upstreamDir, shas, binary: rustBuild.binary }, log));
     if (goBuild) starters.push(startGo({ upstreamDir, shas, binary: goBuild.binary }, log));
-    if (apps.includes("ts")) starters.push(startTs(tsDir));
+    if (apps.includes("ts")) starters.push(prepareTsRunDir(tsDir, upstreamDir).then(startTs));
     running.push(...(await Promise.all(starters)));
 
     for (const app of apps) {

@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { UPSTREAM_REPOS, type UpstreamRepo } from "./config";
+import { applyOverlayPatches, copyOverlayFiles, loadOverlay, removeOverlayFiles, type Overlay } from "./overlay";
 import { run, runOrThrow } from "./proc";
 
 export type UpstreamShas = Record<UpstreamRepo, string>;
@@ -98,7 +99,12 @@ export async function extractRunDir(upstreamDir: string, repo: "rust" | "go", sh
 interface Marker {
   starterSha: string;
   frameworkSha: string;
+  /** Empty until the build has finished, so that an interrupted build is never taken for a cached one. */
   binary: string;
+  /** Hash of the conformance overlay the build contains. */
+  overlayHash?: string;
+  /** What the overlay added, so that a changed overlay can take it away again. */
+  overlayFiles?: string[];
 }
 
 function readMarker(dir: string): Marker | null {
@@ -109,11 +115,65 @@ function readMarker(dir: string): Marker | null {
   }
 }
 
-function cacheHit(dir: string, starterSha: string, frameworkSha: string): Marker | null {
+function cacheHit(dir: string, starterSha: string, frameworkSha: string, overlay: Overlay): Marker | null {
   const marker = readMarker(dir);
   if (!marker) return null;
   if (marker.starterSha !== starterSha || marker.frameworkSha !== frameworkSha) return null;
-  return existsSync(marker.binary) ? marker : null;
+  if (marker.overlayHash !== overlay.hash) return null;
+  return marker.binary && existsSync(marker.binary) ? marker : null;
+}
+
+/**
+ * Put the build directory in the state a build starts from: the starter and framework at their SHAs, and the overlay on
+ * top. A directory built for the same SHAs is reused, so a changed overlay only recompiles the app and not its
+ * dependencies: the starter's own files are extracted over it again (which undoes the earlier patches), what the earlier
+ * overlay added is removed, and `target/` and the module cache stay.
+ */
+async function prepareBuildDir(options: {
+  dir: string;
+  starterClone: string;
+  frameworkClone: string;
+  starterSha: string;
+  frameworkSha: string;
+  overlay: Overlay;
+  /** Start from nothing, including the compiled dependencies (`--rebuild`). */
+  fresh: boolean;
+}): Promise<{ appDir: string; frameworkDir: string }> {
+  const { dir, overlay } = options;
+  const appDir = path.join(dir, "app");
+  const frameworkDir = path.join(dir, "framework");
+  const marker = readMarker(dir);
+  const reusable =
+    !options.fresh &&
+    marker !== null &&
+    marker.starterSha === options.starterSha &&
+    marker.frameworkSha === options.frameworkSha &&
+    existsSync(appDir) &&
+    existsSync(frameworkDir);
+
+  if (reusable) {
+    removeOverlayFiles(marker.overlayFiles ?? [], appDir);
+    await extract(options.starterClone, options.starterSha, appDir);
+  } else {
+    rmSync(dir, { recursive: true, force: true });
+    await extract(options.starterClone, options.starterSha, appDir);
+    await extract(options.frameworkClone, options.frameworkSha, frameworkDir);
+  }
+
+  copyOverlayFiles(overlay, appDir);
+  applyOverlayPatches(overlay, appDir);
+  writeFileSync(
+    path.join(dir, ".built.json"),
+    `${JSON.stringify({ starterSha: options.starterSha, frameworkSha: options.frameworkSha, binary: "", overlayHash: overlay.hash, overlayFiles: overlay.files } satisfies Marker, null, 2)}\n`,
+  );
+  return { appDir, frameworkDir };
+}
+
+function finishBuild(dir: string, shas: { starterSha: string; frameworkSha: string }, binary: string, overlay: Overlay): void {
+  writeFileSync(
+    path.join(dir, ".built.json"),
+    `${JSON.stringify({ ...shas, binary, overlayHash: overlay.hash, overlayFiles: overlay.files } satisfies Marker, null, 2)}\n`,
+  );
 }
 
 export async function buildRust(
@@ -123,16 +183,21 @@ export async function buildRust(
   log: (line: string) => void,
 ): Promise<BuiltApp> {
   const dir = path.join(upstreamDir, "build", "rust", `${short(shas.rust)}-${short(shas["rust-framework"])}`);
-  const hit = options.rebuild ? null : cacheHit(dir, shas.rust, shas["rust-framework"]);
+  const overlay = loadOverlay("rust");
+  const hit = options.rebuild ? null : cacheHit(dir, shas.rust, shas["rust-framework"], overlay);
   if (hit) return { starterSha: shas.rust, binary: hit.binary, fromCache: true, seconds: 0 };
 
   const started = Date.now();
-  log(`Building laravel/rust ${short(shas.rust)} against rust-framework ${short(shas["rust-framework"])}…`);
-  rmSync(dir, { recursive: true, force: true });
-  const appDir = path.join(dir, "app");
-  const frameworkDir = path.join(dir, "framework");
-  await extract(path.join(upstreamDir, "rust"), shas.rust, appDir);
-  await extract(path.join(upstreamDir, "rust-framework"), shas["rust-framework"], frameworkDir);
+  log(`Building laravel/rust ${short(shas.rust)} against rust-framework ${short(shas["rust-framework"])} with the conformance overlay ${overlay.hash}…`);
+  const { appDir, frameworkDir } = await prepareBuildDir({
+    dir,
+    fresh: options.rebuild,
+    starterClone: path.join(upstreamDir, "rust"),
+    frameworkClone: path.join(upstreamDir, "rust-framework"),
+    starterSha: shas.rust,
+    frameworkSha: shas["rust-framework"],
+    overlay,
+  });
 
   // Start from the framework's own lockfile so the dependency graph the framework was tested with is reused
   // and a weekly rebuild does not drift to whatever crates.io published since.
@@ -150,7 +215,7 @@ export async function buildRust(
 
   const binary = path.join(appDir, "target", "debug", crateName);
   if (!existsSync(binary)) throw new Error(`cargo build finished but ${binary} does not exist.`);
-  writeFileSync(path.join(dir, ".built.json"), `${JSON.stringify({ starterSha: shas.rust, frameworkSha: shas["rust-framework"], binary } satisfies Marker, null, 2)}\n`);
+  finishBuild(dir, { starterSha: shas.rust, frameworkSha: shas["rust-framework"] }, binary, overlay);
   return { starterSha: shas.rust, binary, fromCache: false, seconds: (Date.now() - started) / 1000 };
 }
 
@@ -161,16 +226,21 @@ export async function buildGo(
   log: (line: string) => void,
 ): Promise<BuiltApp> {
   const dir = path.join(upstreamDir, "build", "go", `${short(shas.go)}-${short(shas["go-framework"])}`);
-  const hit = options.rebuild ? null : cacheHit(dir, shas.go, shas["go-framework"]);
+  const overlay = loadOverlay("go");
+  const hit = options.rebuild ? null : cacheHit(dir, shas.go, shas["go-framework"], overlay);
   if (hit) return { starterSha: shas.go, binary: hit.binary, fromCache: true, seconds: 0 };
 
   const started = Date.now();
-  log(`Building laravel/go ${short(shas.go)} against go-framework ${short(shas["go-framework"])}…`);
-  rmSync(dir, { recursive: true, force: true });
-  const appDir = path.join(dir, "app");
-  const frameworkDir = path.join(dir, "framework");
-  await extract(path.join(upstreamDir, "go"), shas.go, appDir);
-  await extract(path.join(upstreamDir, "go-framework"), shas["go-framework"], frameworkDir);
+  log(`Building laravel/go ${short(shas.go)} against go-framework ${short(shas["go-framework"])} with the conformance overlay ${overlay.hash}…`);
+  const { appDir, frameworkDir } = await prepareBuildDir({
+    dir,
+    fresh: options.rebuild,
+    starterClone: path.join(upstreamDir, "go"),
+    frameworkClone: path.join(upstreamDir, "go-framework"),
+    starterSha: shas.go,
+    frameworkSha: shas["go-framework"],
+    overlay,
+  });
 
   const frameworkModule = /^module\s+(\S+)/m.exec(readFileSync(path.join(frameworkDir, "go.mod"), "utf8"))?.[1];
   if (!frameworkModule) throw new Error("Could not read the module path from go-framework/go.mod.");
@@ -179,6 +249,6 @@ export async function buildGo(
   await runOrThrow(["go", "mod", "edit", `-replace=${frameworkModule}=../framework`], { cwd: appDir, env });
   const binary = path.join(dir, "app-bin");
   await runOrThrow(["go", "build", "-o", binary, "."], { cwd: appDir, env });
-  writeFileSync(path.join(dir, ".built.json"), `${JSON.stringify({ starterSha: shas.go, frameworkSha: shas["go-framework"], binary } satisfies Marker, null, 2)}\n`);
+  finishBuild(dir, { starterSha: shas.go, frameworkSha: shas["go-framework"] }, binary, overlay);
   return { starterSha: shas.go, binary, fromCache: false, seconds: (Date.now() - started) / 1000 };
 }

@@ -71,10 +71,13 @@ function normalizeInertiaPage(page: Record<string, unknown>): unknown {
   return canonical(copy);
 }
 
+/** Decode the entities an HTML escaper may use for the same character: named, decimal (`&#34;`) or hex (`&#x22;`). */
 function unescapeHtml(value: string): string {
   return value
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(Number.parseInt(code, 16)))
     .replace(/&quot;/g, '"')
-    .replace(/&#0*39;|&#x0*27;|&apos;/gi, "'")
+    .replace(/&apos;/gi, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
@@ -116,6 +119,15 @@ function visibleText(html: string): string {
     .trim();
 }
 
+/** The text of every element that carries `data-probe="name"`, for pages written for the harness (see the overlays). */
+function readProbes(html: string): Record<string, string> | null {
+  const found: Record<string, string> = {};
+  for (const match of html.matchAll(/<(\w+)[^>]*\bdata-probe="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g)) {
+    found[match[2] ?? ""] = maskText(unescapeHtml((match[3] ?? "").replace(/<[^>]+>/g, "")).trim());
+  }
+  return Object.keys(found).length > 0 ? Object.fromEntries(Object.entries(found).sort(([a], [b]) => a.localeCompare(b))) : null;
+}
+
 function normalizeBody(response: RawResponse): NormalizedBody {
   const contentType = (response.headers.find(([key]) => key === "content-type")?.[1] ?? "").toLowerCase();
   const text = response.bodyText;
@@ -132,11 +144,14 @@ function normalizeBody(response: RawResponse): NormalizedBody {
   if (contentType.includes("html")) {
     const page = readInertiaPage(response);
     const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(text)?.[1];
+    const probes = readProbes(text);
     return {
       kind: "html",
       title: title === undefined ? null : maskText(unescapeHtml(title).trim()),
       inertia: page ? normalizeInertiaPage(page) : null,
-      text: page ? "" : maskText(visibleText(text)).slice(0, 300),
+      // A page that marks values with `data-probe` is compared value by value, so a difference in one of them does not hide inside the page's text.
+      text: page || probes ? "" : maskText(visibleText(text)).slice(0, 300),
+      ...(probes ? { probes } : {}),
     };
   }
   if (contentType.startsWith("text/")) return { kind: "text", text: maskText(text.trim().slice(0, 300)) };

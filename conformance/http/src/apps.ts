@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { APP_KEY, APP_NAME, FRAMEWORK_ROOT, OUT_DIR, PORTS, POSTGRES, type AppName } from "./config";
+import { applyOverlayPatches, copyOverlayFiles, loadOverlay } from "./overlay";
 import { onCleanup, minimalEnv, run, runOrThrow, spawnManaged, waitForHttp, type ManagedProcess } from "./proc";
 import { postgresUrl, recreateDatabase } from "./postgres";
 import { extractRunDir, type UpstreamShas } from "./upstream";
@@ -61,6 +62,8 @@ async function startUpstream(
   const starterSha = options.shas[name];
   const runDir = path.join(options.upstreamDir, "build", "run", name);
   await extractRunDir(options.upstreamDir, name, starterSha, runDir);
+  // The overlay's files go into the run directory too: the Rust app reads its views from `resources/views` at runtime.
+  copyOverlayFiles(loadOverlay(name), runDir);
   if (name === "go") {
     // Data for the one signed route the Go starter has (a private-disk download); see scripts/signed-urls.json.
     mkdirSync(path.join(runDir, "storage", "app", "private"), { recursive: true });
@@ -220,13 +223,45 @@ export async function prepareTsApp(
   return { appDir, linked: alreadyLinked ? "already-linked" : "linked-by-harness" };
 }
 
+/**
+ * The directory the TS app runs from: a copy of the starter's files as they are in the checkout (tracked files and
+ * untracked ones that are not ignored, so uncommitted work is tested, but no `.env` file), with the conformance overlay
+ * laid over it. `node_modules` is a link to the checkout's, so that the app and the overlay load the same framework
+ * packages. The checkout itself is only read.
+ */
+export async function prepareTsRunDir(starterDir: string, upstreamDir: string): Promise<string> {
+  const runDir = path.join(upstreamDir, "build", "run", "ts");
+  // `rm -r` does not follow a link, but the checkout's node_modules is not worth any risk: unlink it first.
+  const link = path.join(runDir, "node_modules");
+  if (existsSync(link) && lstatSync(link).isSymbolicLink()) unlinkSync(link);
+  rmSync(runDir, { recursive: true, force: true });
+  mkdirSync(runDir, { recursive: true });
+
+  const listed = await runOrThrow(["git", "-C", starterDir, "ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
+  for (const file of new Set(listed.stdout.split("\0").filter(Boolean))) {
+    const source = path.join(starterDir, file);
+    if (!existsSync(source) || !statSync(source).isFile()) continue;
+    const target = path.join(runDir, file);
+    mkdirSync(path.dirname(target), { recursive: true });
+    copyFileSync(source, target);
+  }
+
+  const modules = path.join(starterDir, "node_modules");
+  if (!existsSync(modules)) throw new Error(`${starterDir} has no node_modules; the TS app was not installed.`);
+  symlinkSync(modules, link, "dir");
+
+  const overlay = loadOverlay("ts");
+  copyOverlayFiles(overlay, runDir);
+  applyOverlayPatches(overlay, runDir);
+  return runDir;
+}
+
 export async function startTs(appDir: string): Promise<RunningApp> {
   const env = minimalEnv({
     PORT: String(PORTS.ts),
     APP_NAME,
     APP_ENV: "local",
     APP_KEY,
-    // Explicit values win over any `.env` file the starter directory may carry.
     DB_FILE: ":memory:",
     STRIPE_KEY: "sk_test_stub",
     SERVER_IDLE_TIMEOUT: "75",

@@ -78,7 +78,7 @@ export interface CookieInfo {
 export type NormalizedBody =
   | { kind: "empty" }
   | { kind: "json"; json: unknown }
-  | { kind: "html"; title: string | null; inertia: unknown | null; text: string }
+  | { kind: "html"; title: string | null; inertia: unknown | null; text: string; probes?: Record<string, string> }
   | { kind: "text"; text: string }
   | { kind: "other"; contentType: string };
 

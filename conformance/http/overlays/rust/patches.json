@@ -1,0 +1,12 @@
+[
+  {
+    "file": "src/routes/mod.rs",
+    "find": "pub mod channels;\n",
+    "replace": "pub mod channels;\npub mod conformance;\n"
+  },
+  {
+    "file": "src/routes/web.rs",
+    "find": "    route.get(\"/\", welcome::show);\n",
+    "replace": "    route.get(\"/\", welcome::show);\n\n    super::conformance::routes(route);\n"
+  }
+]
