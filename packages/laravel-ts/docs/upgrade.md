@@ -4,6 +4,23 @@
 
 ### Breaking API Changes
 
+#### `exceptTrim` matches dot paths, not bare field names
+
+**Likelihood Of Impact: Medium** (only if you pass `exceptTrim` to `defineInput`)
+
+`defineInput({ exceptTrim })` used to compare each entry with the bare key of a field at any depth, so `exceptTrim: ["bio"]` also protected `profile.bio` and `users.0.bio`. Entries now match the full dot path of the value (object keys as written, list items by index), and `*` matches any characters, as in Laravel's `Str::is`. `["bio"]` now matches only a top-level `bio`.
+
+**What to search for:** `exceptTrim`.
+
+```ts
+// Before: matched a `bio` field anywhere.
+exceptTrim: ["bio"]
+// After: spell out where it is, or use a wildcard.
+exceptTrim: ["bio", "profile.bio", "*.bio"]   // top level, one path, any depth beyond the top level
+```
+
+Two related fixes: `password`, `password_confirmation` and `current_password` are now always left untouched, even when `exceptTrim` is given (before, passing `exceptTrim` replaced that built-in list and passwords were trimmed), and `ctx.validate` now normalizes a JSON body that is a list or a single string as well as an object (before, a list reached the schema untrimmed and a string body became `{}`).
+
 ### Behavioral Changes & Improvements
 
 - **`redirect.back()` ignores more unsafe referers** (likelihood: low): Besides cross-origin referers (since 0.3), `redirect.back()`, Inertia back redirects and validation redirects now ignore a `Referer` that contains a backslash, tab, CR or LF (`/\evil.example`, `/<TAB>/evil.example`, `http://app.test\@evil.example`), which browsers can read as another host. Such requests go to the redirect's fallback. Real browsers never send these characters, so only tests that fake the header can notice.

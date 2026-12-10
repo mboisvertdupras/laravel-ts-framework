@@ -574,13 +574,13 @@ function stripTokenField(fields: Record<string, unknown>): Record<string, unknow
   return out;
 }
 
-function parseRequestBody(request: Request, rawBodyText: string | null): Record<string, unknown> {
+/** The decoded body: an object for forms and JSON objects, and whatever a JSON body holds otherwise (a list, a string). */
+function parseRequestBody(request: Request, rawBodyText: string | null): unknown {
   if (!rawBodyText) return {};
   const contentType = request.headers.get("content-type") ?? "";
   if (contentType.includes("application/json")) {
     try {
-      const parsed = JSON.parse(rawBodyText);
-      return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
+      return JSON.parse(rawBodyText) as unknown;
     } catch {
       return {};
     }

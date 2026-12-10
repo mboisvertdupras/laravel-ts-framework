@@ -2,7 +2,9 @@
 
 Never parse `request.json()`, `request.formData()`, or `url.searchParams` directly in handlers (`LTS003`).
 
-- **Body validation (`defineInput`):** Requires an explicit `authorize` policy (`"anyone"`, `"authenticated"`, or `(ctx, target) => Access`) at the TypeScript type level (`LTS005`). Trims strings and converts `""` to `null` automatically (skipping `password`, `password_confirmation`, `current_password`).
+- **Body validation (`defineInput`):** Requires an explicit `authorize` policy (`"anyone"`, `"authenticated"`, or `(ctx, target) => Access`) at the TypeScript type level (`LTS005`). Trims strings and converts `""` to `null` automatically (skipping `password`, `password_confirmation`, `current_password` at any depth). Blank means what `String.prototype.trim()` strips (ECMAScript whitespace and line terminators; not NUL).
+  - The JSON body may be an object, a list or a single string: each string is identified by its dot path (`profile.bio`, `tags.0`, and `0.sku` for the `sku` of the first item of a list body; a single string body is path `0`).
+  - `exceptTrim: ["profile.bio", "*.sku"]` leaves those paths exactly as submitted (not trimmed, `""` stays `""`). An entry matches the whole path, and `*` matches any characters including dots (as in Laravel's `Str::is`): `*.sku` matches `0.sku` and `a.b.sku` but not `0.note` or a top-level `sku`; `a*b*c` does not match `ac`. A bare name such as `bio` only matches the top-level field `bio`.
 - **Query validation (`defineQuery`):** Strictly separated from body input and uses lenient defaults on invalid query values.
 - **Tri-state `PATCH` (`sometimes`):** `sometimes(schema)` returns `{ kind: "missing" } | { kind: "null" } | { kind: "value", value: T }`.
 - **Laravel Rule Helpers (`rules`):** `rules.requiredString({ min, max })` (Unicode codepoint length), `rules.isoDate()`, `rules.rfc3339()`, `rules.decimal(scale)`, `rules.inList()`, `rules.notInList()`, `rules.distinct()`, `rules.confirmed()`, `rules.email()`, `rules.url()`, `rules.uuid()`.
