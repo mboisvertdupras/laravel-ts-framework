@@ -597,8 +597,16 @@ function parseRequestBody(request: Request, rawBodyText: string | null): Record<
   return {};
 }
 
+/**
+ * Where `redirect.back()` and failed validation go: the request's `Referer` when it is a path on this host or a URL
+ * on this request's origin, else `fallback`. Browsers read `//evil.example` and `/\evil.example` as another host
+ * and drop tabs and newlines first (so `/<TAB>/evil.example` is one too), and no browser sends a backslash, tab,
+ * CR or LF in a `Referer`, so any referer containing one is ignored.
+ */
 export function safeRedirectBack(request: Request, fallback = "/"): string {
-  const referer = request.headers.get("referer")?.trim();
+  const raw = request.headers.get("referer") ?? "";
+  if (/[\\\t\r\n]/.test(raw)) return fallback;
+  const referer = raw.trim();
   if (!referer) return fallback;
   if (referer.startsWith("/") && !referer.startsWith("//")) {
     return referer;

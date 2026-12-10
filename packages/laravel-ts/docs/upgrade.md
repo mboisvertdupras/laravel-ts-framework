@@ -6,6 +6,7 @@
 
 ### Behavioral Changes & Improvements
 
+- **`redirect.back()` ignores more unsafe referers** (likelihood: low): Besides cross-origin referers (since 0.3), `redirect.back()`, Inertia back redirects and validation redirects now ignore a `Referer` that contains a backslash, tab, CR or LF (`/\evil.example`, `/<TAB>/evil.example`, `http://app.test\@evil.example`), which browsers can read as another host. Such requests go to the redirect's fallback. Real browsers never send these characters, so only tests that fake the header can notice.
 - **Routes match per HTTP method** (likelihood: medium): A static route for one method no longer shadows a parameter route for another, so `GET /onboarding/:step` now answers `GET /onboarding/basics` when `POST /onboarding/basics` is also registered (before, the request returned `405`). `HEAD` resolves to a route's explicit `HEAD` handler, else its `GET` handler, at each candidate, and `Allow` on a `405` is the union across every route matching the path. Routes that differ only by method can now also name the same position differently (`GET /posts/:post`, `DELETE /posts/:id`); each handler sees its own name in `ctx.params`. **What to search for:** `405` assertions in tests for paths that have both a static and a parameter route, and `Allow` header assertions.
 
 ## v0.3.0

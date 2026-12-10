@@ -1,30 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { FakeClock, bootApp, defineApp } from "@laravel-ts/core";
-import { createHttpApplication, json, redirect, type RouteGroup } from "../src";
+import { json, redirect } from "../src";
 import { RadixRouter } from "../src/radix-router";
-
-const envSchema = {
-  "~standard": {
-    version: 1 as const,
-    vendor: "test",
-    types: undefined as unknown as { input: Record<string, unknown>; output: Record<string, unknown> },
-    validate: (v: unknown) => ({ value: (v && typeof v === "object" ? v : {}) as Record<string, unknown> }),
-  },
-};
-
-async function makeApp(routes: { web?: (web: RouteGroup<any>) => void; api?: (api: RouteGroup<any>) => void }) {
-  const def = defineApp({
-    env: envSchema,
-    schema: {},
-    services: () => ({}),
-    routes: { web: routes.web ?? (() => {}), api: routes.api ?? (() => {}) },
-  });
-  const booted = await bootApp(def, { name: "test", env: {}, db: {}, clock: new FakeClock(new Date("2026-12-10T00:00:00Z")) });
-  return createHttpApplication(booted, { skipCsrf: true });
-}
-
-const call = (app: Awaited<ReturnType<typeof makeApp>>, method: string, path: string) =>
-  app.fetch(new Request(`http://localhost${path}`, { method }));
+import { call, makeApp } from "./helpers";
 
 describe("routing per method (rust each_method_matches_its_own_paths)", () => {
   test("a static route for one method does not shadow a parameter route for another", async () => {
