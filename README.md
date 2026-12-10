@@ -34,7 +34,7 @@ bun run test:node
 
 ## Releasing
 
-Releases are cut from the release branch (`0.x` for every `0.y.z`) the way `laravel/framework` is released. Open **Actions → release → Run workflow**, pick the branch, and enter the version (for example `0.4.0`), or run `gh workflow run release.yml --ref 0.x -f version=0.4.0`. Tick `dry_run` (or pass `-f dry_run=true`) to run every step that changes nothing public: no push, tag, GitHub release or npm publish.
+Releases are cut from `main`. Open **Actions → release → Run workflow** and enter the version (for example `0.4.0`), or run `gh workflow run release.yml --ref main -f version=0.4.0`. Tick `dry_run` (or pass `-f dry_run=true`) to run every step that changes nothing public: no push, tag, GitHub release or npm publish.
 
 The workflow tests the code, sets every package to the new version, commits "Update version to vX.Y.Z", tags `vX.Y.Z`, creates the GitHub release from the merged pull requests, publishes `laravel-ts` and every `@laravel-ts/*` package to npm in dependency order with provenance, and prepends the release to [CHANGELOG.md](./CHANGELOG.md). If the tag already exists, it publishes that tag instead of bumping. Rerunning a failed release skips versions already on npm. A minor release (`X.Y.0`) needs a `## vX.Y.0` section in the [upgrade guide](./packages/laravel-ts/docs/upgrade.md); patch releases do not.
 

@@ -1,6 +1,6 @@
 name: release
 
-# Modelled on laravel/framework's releases.yml: run it by hand on the release branch (0.x for 0.y.z).
+# Modelled on laravel/framework's releases.yml: run it by hand on main.
 # It bumps the version, tags, creates the GitHub release, publishes to npm, and updates CHANGELOG.md.
 # If the tag already exists, nothing is bumped or tagged: that tag is published instead.
 
@@ -54,9 +54,9 @@ jobs:
             exit 1
           fi
 
-          # A 0.y.z release comes from 0.x, a 1.y.z release from 1.x. A dry run may use any branch.
-          if [ "$DRY_RUN" != "true" ] && [ "$BRANCH" != "${VERSION%%.*}.x" ]; then
-            echo "::error::Release version $VERSION does not match branch $BRANCH (expected ${VERSION%%.*}.x). Did you select the correct branch?"
+          # Releases come from main. A dry run may use any branch.
+          if [ "$DRY_RUN" != "true" ] && [ "$BRANCH" != "main" ]; then
+            echo "::error::Releases run on main, not $BRANCH. Did you select the correct branch?"
             exit 1
           fi
 
