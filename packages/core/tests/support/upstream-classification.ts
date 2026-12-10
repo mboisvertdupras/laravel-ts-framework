@@ -123,7 +123,7 @@ const FAILURE_RULES: readonly FailureRule[] = [
     group: "gap/datetime/timestamp-range",
     test: (c) => c.family === "datetime" && /^9999-/.test(String((c.raw.input as { event_time?: string }).event_time)),
   },
-  { group: "gap/validation/php-trim-blank", test: (c) => c.family === "validation" },
+  { group: "override/blank-set-is-js-trim", test: (c) => c.family === "validation" },
   { group: "gap/patterns/regex-syntax", test: (c) => c.family === "patterns" && c.rule === "regex" },
 ];
 
@@ -185,6 +185,11 @@ const EXPLICIT: Record<string, Omit<GroupInfo, "kind">> = {
     upstream: "Laravel's default templates for `date`, `datetime` and `decimal`.",
     laravelTs: "Own wording: `must be a valid ISO date (YYYY-MM-DD)`, `... RFC 3339 timestamp with offset`, `... valid decimal with up to N decimal places`.",
     reason: "Wording is part of the stricter date/decimal policy and is documented in validation-default-messages.json (`iso_date`, `rfc3339`, `decimal`). The behaviour of these rules is compared separately (error keys), so only the wording is excluded.",
+  },
+  "override/blank-set-is-js-trim": {
+    upstream: "Rust (captured from Classic) treats PHP's `trim()` set as blank: space, `\\t`, `\\n`, `\\r`, NUL and VT. NBSP and form feed are not blank. Go treats Unicode White_Space as blank (`strings.TrimSpace`).",
+    laravelTs: "Blank means exactly what `String.prototype.trim()` strips: ECMAScript WhiteSpace and LineTerminator (TAB, LF, VT, FF, CR, space, NBSP, U+1680, U+2000-U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF). `requiredString`, the rule helpers' blank checks and `defineInput`'s trimming use that one set.",
+    reason: "User decision V-3: one definition of blank across validation and input trimming, with no hand-maintained character list. Against Rust it differs both ways: NUL is not blank here, while NBSP, form feed and the Unicode spaces (U+1680, U+2000-U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF) are. Against Go it differs at two code points only: U+0085 (NEL) is blank in Go and not in ECMAScript, and U+FEFF (BOM) is blank in ECMAScript and not in Go.",
   },
   // Unmappable ---------------------------------------------------------------------------------
   "unmappable/validation/untyped-required": {
@@ -251,12 +256,6 @@ const EXPLICIT: Record<string, Omit<GroupInfo, "kind">> = {
     laravelTs: "`rules.rfc3339` validates the text only and accepts `9999-12-31T23:59:59Z`.",
     reason: "Both official frameworks cap the instant; laravel-ts has no equivalent cap.",
     recommendation: "Decide whether TS adopts the cap (compute the UTC instant from date, time and offset), or drop it as Rust/Go-specific.",
-  },
-  "gap/validation/php-trim-blank": {
-    upstream: "`required` treats PHP's `trim()` set (space, `\\t\\n\\r`, NUL, VT) as blank; NBSP and form feed are not blank (Rust fixture, captured from Classic). Go uses Unicode `TrimSpace`.",
-    laravelTs: "`requiredString` uses JavaScript `trim()`: NBSP and form feed count as blank, NUL does not.",
-    reason: "Rust (Classic) and Go disagree on this edge, so it is not adopted automatically.",
-    recommendation: "Decide between Classic's trim set and JS `trim()`; if Classic, use `/^[ \\t\\n\\r\\0\\x0B]*$/` in `requiredString`.",
   },
   "gap/patterns/regex-syntax": {
     upstream: "Patterns use Rust/PCRE syntax: `\\A` and `\\z` anchors and `\\p{L}` classes.",

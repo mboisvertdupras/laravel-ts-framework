@@ -1,7 +1,20 @@
 {
   "description": "Upstream validation cases that differ from laravel-ts by intent (override) or test something laravel-ts has no concept of (unmappable). See POLICY-OVERRIDES.md.",
-  "total": 184,
+  "total": 187,
   "groups": [
+    {
+      "group": "override/blank-set-is-js-trim",
+      "kind": "override",
+      "upstream": "Rust (captured from Classic) treats PHP's `trim()` set as blank: space, `\\t`, `\\n`, `\\r`, NUL and VT. NBSP and form feed are not blank. Go treats Unicode White_Space as blank (`strings.TrimSpace`).",
+      "laravelTs": "Blank means exactly what `String.prototype.trim()` strips: ECMAScript WhiteSpace and LineTerminator (TAB, LF, VT, FF, CR, space, NBSP, U+1680, U+2000-U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF). `requiredString`, the rule helpers' blank checks and `defineInput`'s trimming use that one set.",
+      "reason": "User decision V-3: one definition of blank across validation and input trimming, with no hand-maintained character list. Against Rust it differs both ways: NUL is not blank here, while NBSP, form feed and the Unicode spaces (U+1680, U+2000-U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF) are. Against Go it differs at two code points only: U+0085 (NEL) is blank in Go and not in ECMAScript, and U+FEFF (BOM) is blank in ECMAScript and not in Go.",
+      "count": 3,
+      "cases": [
+        "validation:17a29ad01d",
+        "validation:4517f72f35",
+        "validation:c9aa1007ea"
+      ]
+    },
     {
       "group": "override/blank-string-skipped",
       "kind": "override",

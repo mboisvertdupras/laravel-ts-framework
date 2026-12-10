@@ -13,8 +13,8 @@
   "duplicateCases": 4312,
   "distinctCases": 4578,
   "passing": 699,
-  "policyOverrides": 114,
-  "knownGaps": 3695,
+  "policyOverrides": 117,
+  "knownGaps": 3692,
   "unmappable": 70,
   "families": {
     "addresses": {
@@ -132,8 +132,8 @@
     "validation": {
       "distinct": 32,
       "passing": 23,
-      "policyOverrides": 0,
-      "knownGaps": 3,
+      "policyOverrides": 3,
+      "knownGaps": 0,
       "unmappable": 6
     }
   },
@@ -253,8 +253,8 @@
     "rust/validation.json": {
       "cases": 32,
       "passing": 23,
-      "overrides": 0,
-      "gaps": 3,
+      "overrides": 3,
+      "gaps": 0,
       "unmappable": 6
     },
     "go/addresses.json": {

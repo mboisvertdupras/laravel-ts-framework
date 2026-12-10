@@ -1,6 +1,6 @@
 {
   "description": "Upstream validation cases laravel-ts should pass but does not yet. A case listed here that now passes fails the conformance test: remove it (run `bun run conformance:validation --write`).",
-  "total": 3695,
+  "total": 3692,
   "groups": [
     {
       "group": "gap/addresses/email-grammar",
@@ -4502,19 +4502,6 @@
         "shapes:fe3ab5237a",
         "shapes:fe8439c06a",
         "shapes:fe915c85f0"
-      ]
-    },
-    {
-      "group": "gap/validation/php-trim-blank",
-      "upstream": "`required` treats PHP's `trim()` set (space, `\\t\\n\\r`, NUL, VT) as blank; NBSP and form feed are not blank (Rust fixture, captured from Classic). Go uses Unicode `TrimSpace`.",
-      "laravelTs": "`requiredString` uses JavaScript `trim()`: NBSP and form feed count as blank, NUL does not.",
-      "reason": "Rust (Classic) and Go disagree on this edge, so it is not adopted automatically.",
-      "recommendation": "Decide between Classic's trim set and JS `trim()`; if Classic, use `/^[ \\t\\n\\r\\0\\x0B]*$/` in `requiredString`.",
-      "count": 3,
-      "cases": [
-        "validation:17a29ad01d",
-        "validation:4517f72f35",
-        "validation:c9aa1007ea"
       ]
     }
   ]

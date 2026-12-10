@@ -24,6 +24,10 @@ function isBlankInput(value: unknown): boolean {
   );
 }
 
+/**
+ * Blank means what `String.prototype.trim()` strips (ECMAScript WhiteSpace and LineTerminator), the same set
+ * `defineInput` trims and `rules.requiredString` rejects.
+ */
 function isBlankString(value: unknown): boolean {
   return typeof value === "string" && value.trim().length === 0;
 }
