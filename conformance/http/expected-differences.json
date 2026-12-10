@@ -334,29 +334,10 @@
       }
     },
     {
-      "id": "ts-405-served-as-octet-stream",
-      "classification": "ts-gap",
-      "impact": "client-visible",
-      "ledger": "UPSTREAM.md backlog, client-visible, first item: regression from H-01 (cdbc148), fix before the next release.",
-      "reason": "The 405 TS builds for an HTML or Inertia client (`Method Not Allowed`, no explicit Content-Type) is served as `application/octet-stream` with `X-Content-Type-Options: nosniff`, where Rust and Go send `text/html; charset=utf-8`. Before H-01 TS sent `text/plain; charset=utf-8`. Cause: withMissingResponseHeaders (packages/http/src/middleware.ts) rebuilds the Response with `new Response(res.body, ...)`; on Bun the implicit text/plain of a string body is not in `res.headers`, so the rebuilt response loses it. Confirmed outside the harness (Bun 1.4.5): a web handler returning `new Response(\"hello\")` behind securityHeadersMiddleware() is served as `application/octet-stream`, while one that sets its own content-type keeps it. The H-01 tests call app.fetch directly and never see the serialised header.",
-      "match": {
-        "step": [
-          "method-post-home-html",
-          "inertia-405",
-          "method-not-allowed-fresh-jar"
-        ],
-        "path": "response.headers.content-type",
-        "partition": "go,rust|ts"
-      },
-      "values": {
-        "ts": "\"application/octet-stream\""
-      }
-    },
-    {
       "id": "ts-405-is-plain-text",
       "classification": "ts-gap",
       "impact": "cosmetic",
-      "reason": "A wrong method on a web route: Rust and Go render an HTML 405 page (`405 Method Not Allowed`); TS answers with a bare `Method Not Allowed` text body (a JSON one for JSON clients, as routing.md documents). Its Content-Type is wrong at the moment, see ts-405-served-as-octet-stream.",
+      "reason": "A wrong method on a web route: Rust and Go render an HTML 405 page (`405 Method Not Allowed`); TS answers with a bare `Method Not Allowed` text body (a JSON one for JSON clients, as routing.md documents). Its Content-Type is `text/plain; charset=utf-8` where Rust and Go send `text/html; charset=utf-8`.",
       "match": {
         "step": [
           "method-post-home-html",

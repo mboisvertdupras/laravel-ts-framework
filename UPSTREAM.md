@@ -42,7 +42,7 @@ HTTP harness (`bun run conformance:http -- --ts-app <starter worktree>`, 9 scrip
 | run | expected differences | ts-policy-override | ts-gap | rust-go-divergence | unexpected | allowlist entries |
 | --- | --- | --- | --- | --- | --- | --- |
 | first trace (before H-01..H-04, L-01/L-02) | 1650 | 589 | 994 | 67 | 0 | 46 |
-| 1 | 1350 | 761 | 521 | 68 | 0 | 45 |
+| 1 | 1350 | 761 | 521 | 68 | 0 | 44 |
 
 Source-of-truth files:
 
@@ -81,7 +81,6 @@ No harness difference is classified `security` any more: the only one, missing s
 
 | id | item | source |
 | --- | --- | --- |
-| B-02 | **Regression from H-01 (`cdbc148`): fix before the next release.** `withMissingResponseHeaders` rebuilds the `Response` from `res.body`; on Bun a string body then loses its implicit `text/plain`, so the 405 and any `new Response("text")` without its own Content-Type behind `securityHeadersMiddleware()` is served as `application/octet-stream`. The H-01 tests call `app.fetch` directly and cannot see it. Fix: keep or set the content type of string bodies and test through `Bun.serve`. | allowlist `ts-405-served-as-octet-stream` (3) |
 | B-03 | The session cookie is renewed only on answers of matched web routes (H-04). Rust and Go send it on every web answer, including a first request, 404s and CSRF 403s. | `ts-session-cookie-not-sent-on-every-web-answer` (38) |
 | B-04 | No `XSRF-TOKEN` cookie, so a browser client cannot echo `X-XSRF-TOKEN` unless the page embeds the token. | `ts-no-xsrf-cookie` (136) |
 | B-05 | Inertia page objects lack `head` and `sharedProps`, so pages cannot set head tags from the server. | `ts-inertia-page-lacks-head-and-shared-props` (71) |
@@ -176,12 +175,12 @@ From the differential HTTP harness (`5190586`, `20b286d`, `8f785e3`, merged in `
 
 | id | finding | decision | TS change |
 | --- | --- | --- | --- |
-| H-01 | `securityHeadersMiddleware()` skipped Inertia pages, redirects and kernel answers (404, 405, CSRF 403) | adapt | `cdbc148`. Introduced B-02 |
+| H-01 | `securityHeadersMiddleware()` skipped Inertia pages, redirects and kernel answers (404, 405, CSRF 403) | adapt | `cdbc148`. It served a plain-text answer as `application/octet-stream` on Bun (the former B-02); fixed in `1adf692` |
 | H-02 | HMAC signature compared on decoded bytes, so a non-canonical encoding verified | adapt | `f838193` (`hmacVerify` accepts the canonical encoding only) |
 | H-03 | `OPTIONS` on an existing path answered 405; Rust and Go answer 200 with `Allow` | adapt | `6ea4d0f` |
 | H-04 | Session cookie had no `Max-Age`; Rust and Go use `SESSION_LIFETIME` minutes | adapt | `89dd17a` (`SESSION_LIFETIME`, `SESSION_EXPIRE_ON_CLOSE`, renewed on matched web routes) |
 
-Allowlist changes of this run (`5721291`): removed `ts-web-responses-lack-security-headers`, `ts-session-cookie-has-no-max-age`, `ts-options-is-405`; reclassified `ts-session-cookie-only-when-a-handler-uses-the-session` to `ts-session-cookie-not-sent-on-every-web-answer`, `ts-api-security-headers` split from the new policy override `ts-referrer-policy-on-every-answer`; added the gap `ts-405-served-as-octet-stream` (B-02).
+Allowlist changes of this run (`5721291`): removed `ts-web-responses-lack-security-headers`, `ts-session-cookie-has-no-max-age`, `ts-options-is-405`; reclassified `ts-session-cookie-only-when-a-handler-uses-the-session` to `ts-session-cookie-not-sent-on-every-web-answer`, `ts-api-security-headers` split from the new policy override `ts-referrer-policy-on-every-answer`; added the gap `ts-405-served-as-octet-stream`, which `1adf692` closed and removed again (44 entries left).
 
 ### Starter
 

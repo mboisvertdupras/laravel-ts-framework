@@ -372,15 +372,15 @@
         "headers": {
           "allow": "GET, HEAD",
           "content-length": "<length>",
-          "content-type": "application/octet-stream",
+          "content-type": "text/plain; charset=utf-8",
           "referrer-policy": "strict-origin-when-cross-origin",
           "x-content-type-options": "nosniff",
           "x-frame-options": "SAMEORIGIN"
         },
         "cookies": {},
         "body": {
-          "kind": "other",
-          "contentType": "application/octet-stream"
+          "kind": "text",
+          "text": "Method Not Allowed"
         }
       }
     },
