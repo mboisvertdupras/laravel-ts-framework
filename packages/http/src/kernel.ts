@@ -38,6 +38,7 @@ import { createCsrfToken, verifyCsrfRequest } from "./csrf";
 import {
   resolveBuiltInMiddleware,
   runMiddlewarePipeline,
+  editResponseHeaders,
   withMissingResponseHeaders,
   type MiddlewareConfig,
   type MiddlewareFn,
@@ -898,15 +899,8 @@ async function renderError(
 
 function attachTraceHeader(response: Response, traceparent: string): Response {
   if (!traceparent) return response;
-  const headers = new Headers(response.headers);
-  if (!headers.has("traceparent")) {
-    headers.set("traceparent", traceparent);
-  }
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+  if (response.headers.has("traceparent")) return response;
+  return editResponseHeaders(response, (headers) => headers.set("traceparent", traceparent));
 }
 
 async function attachCookies(
@@ -926,12 +920,11 @@ async function attachCookies(
     return response;
   }
 
-  const headers = new Headers(response.headers);
+  const cookies: string[] = [];
   if (writeSession) {
-    headers.append("set-cookie", await session.toSetCookieHeader(appKey, nowUnixSeconds, sessionCookie.maxAge));
+    cookies.push(await session.toSetCookieHeader(appKey, nowUnixSeconds, sessionCookie.maxAge));
   } else if (renewSession) {
-    headers.append(
-      "set-cookie",
+    cookies.push(
       serializeCookie(SESSION_COOKIE_NAME, sessionCookie.incoming!, {
         httpOnly: true,
         sameSite: "Lax",
@@ -939,13 +932,9 @@ async function attachCookies(
       }),
     );
   }
-  for (const cookie of extraCookies) {
-    headers.append("set-cookie", cookie);
-  }
+  cookies.push(...extraCookies);
 
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
+  return editResponseHeaders(response, (headers) => {
+    for (const cookie of cookies) headers.append("set-cookie", cookie);
   });
 }

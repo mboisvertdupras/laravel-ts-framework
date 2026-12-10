@@ -33,11 +33,7 @@ export interface MiddlewareConfig<TCtx = any> {
 export function withResponseHeaders(res: HandlerResponse, extra: Record<string, string>): HandlerResponse {
   if (Object.keys(extra).length === 0) return res;
   if (res instanceof Response) {
-    const headers = new Headers(res.headers);
-    for (const [k, v] of Object.entries(extra)) {
-      headers.set(k, v);
-    }
-    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+    return setResponseHeaders(res, Object.entries(extra));
   }
   if (res.kind === "json") {
     return {
@@ -55,9 +51,34 @@ export function withResponseHeaders(res: HandlerResponse, extra: Record<string, 
 export function withMissingResponseHeaders(res: Response, extra: Record<string, string>): Response {
   const missing = Object.entries(extra).filter(([name]) => !res.headers.has(name));
   if (missing.length === 0) return res;
-  const headers = new Headers(res.headers);
-  for (const [name, value] of missing) headers.set(name, value);
-  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+  return setResponseHeaders(res, missing);
+}
+
+/**
+ * Applies `edit` to the headers of `res` and returns the response to serve.
+ *
+ * The headers are edited on the response itself where they are mutable. Rebuilding it from its body would lose
+ * what the runtime derives from the original body type: Bun adds `Content-Type: text/plain;charset=utf-8` to
+ * `new Response("text")` only when it serializes it, `headers.get("content-type")` is `null` before that, and a
+ * Response rebuilt from the stream is served as `application/octet-stream`. Only a response with immutable
+ * headers (`fetch()` results, `Response.redirect()`) is rebuilt; those carry their content-type explicitly.
+ */
+export function editResponseHeaders(res: Response, edit: (headers: Headers) => void): Response {
+  try {
+    edit(res.headers);
+    return res;
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    const headers = new Headers(res.headers);
+    edit(headers);
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+  }
+}
+
+function setResponseHeaders(res: Response, entries: readonly (readonly [string, string])[]): Response {
+  return editResponseHeaders(res, (headers) => {
+    for (const [name, value] of entries) headers.set(name, value);
+  });
 }
 
 export interface CorsOptions {

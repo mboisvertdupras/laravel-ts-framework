@@ -143,3 +143,73 @@ describe("securityHeadersMiddleware() covers every web response", () => {
     expect(web.headers.get("x-content-type-options")).toBeNull();
   });
 });
+
+// Bun gives `new Response("text")` an implicit `Content-Type` when it serializes the response; the Headers object
+// never shows it. A middleware that rebuilds the Response from its body therefore turns text/plain into
+// application/octet-stream on the wire, which `app.fetch` alone cannot reveal. These tests go through Bun.serve.
+describe("securityHeadersMiddleware() keeps the content-type the response would have had on the wire", () => {
+  async function serve(app: Awaited<ReturnType<typeof makeApp>>) {
+    const server = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: (request) => app.fetch(request) });
+    return { url: `http://127.0.0.1:${server.port}`, stop: () => server.stop(true) };
+  }
+
+  async function wireApp() {
+    return makeApp(
+      {
+        web(web) {
+          web.get("/text", () => new Response("hello"));
+          web.get("/explicit", () => new Response("hello", { headers: { "content-type": "text/csv", "x-own": "1" } }));
+          web.get("/ok", () => json({ ok: true }));
+        },
+        api(api) {
+          api.get("/text", () => new Response("hello"));
+        },
+      },
+      { definition: { middleware: { web: [securityHeadersMiddleware()], api: [securityHeadersMiddleware()] } } as never },
+    );
+  }
+
+  test("a plain text Response and a 405 keep text/plain and a 404 keeps its JSON type, all with the headers", async () => {
+    const server = await serve(await wireApp());
+    try {
+      const text = await fetch(`${server.url}/text`);
+      expect(text.status).toBe(200);
+      expect(text.headers.get("content-type")).toBe("text/plain;charset=utf-8");
+      expect(await text.text()).toBe("hello");
+      expectHeaders(text);
+
+      const apiText = await fetch(`${server.url}/api/text`);
+      expect(apiText.headers.get("content-type")).toBe("text/plain;charset=utf-8");
+      expectHeaders(apiText);
+
+      const wrongMethod = await fetch(`${server.url}/text`, { method: "DELETE" });
+      expect(wrongMethod.status).toBe(405);
+      expect(wrongMethod.headers.get("allow")).toContain("GET");
+      expect(wrongMethod.headers.get("content-type")).toBe("text/plain;charset=utf-8");
+      expectHeaders(wrongMethod);
+
+      const missing = await fetch(`${server.url}/nope`);
+      expect(missing.status).toBe(404);
+      expect(missing.headers.get("content-type")).toContain("application/json");
+      expectHeaders(missing);
+    } finally {
+      server.stop();
+    }
+  });
+
+  test("an explicit content-type and the handler's own headers are untouched", async () => {
+    const server = await serve(await wireApp());
+    try {
+      const explicit = await fetch(`${server.url}/explicit`);
+      expect(explicit.headers.get("content-type")).toBe("text/csv");
+      expect(explicit.headers.get("x-own")).toBe("1");
+      expectHeaders(explicit);
+
+      const ok = await fetch(`${server.url}/ok`);
+      expect(ok.headers.get("content-type")).toContain("application/json");
+      expectHeaders(ok);
+    } finally {
+      server.stop();
+    }
+  });
+});
