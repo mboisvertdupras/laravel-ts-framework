@@ -12,8 +12,8 @@
   "totalCases": 8890,
   "duplicateCases": 4312,
   "distinctCases": 4578,
-  "passing": 707,
-  "policyOverrides": 117,
+  "passing": 726,
+  "policyOverrides": 98,
   "knownGaps": 3684,
   "unmappable": 70,
   "families": {
@@ -68,15 +68,15 @@
     },
     "decimals": {
       "distinct": 288,
-      "passing": 72,
-      "policyOverrides": 26,
+      "passing": 90,
+      "policyOverrides": 8,
       "knownGaps": 190,
       "unmappable": 0
     },
     "default-messages": {
       "distinct": 105,
-      "passing": 14,
-      "policyOverrides": 3,
+      "passing": 15,
+      "policyOverrides": 2,
       "knownGaps": 88,
       "unmappable": 0
     },
@@ -189,15 +189,15 @@
     },
     "rust/validation-decimals.json": {
       "cases": 308,
-      "passing": 81,
-      "overrides": 28,
+      "passing": 100,
+      "overrides": 9,
       "gaps": 199,
       "unmappable": 0
     },
     "rust/validation-default-messages.json": {
       "cases": 105,
-      "passing": 14,
-      "overrides": 3,
+      "passing": 15,
+      "overrides": 2,
       "gaps": 88,
       "unmappable": 0
     },
@@ -294,8 +294,8 @@
     },
     "go/decimals.json": {
       "cases": 308,
-      "passing": 81,
-      "overrides": 28,
+      "passing": 100,
+      "overrides": 9,
       "gaps": 199,
       "unmappable": 0
     },

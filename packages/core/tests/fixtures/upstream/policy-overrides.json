@@ -1,6 +1,6 @@
 {
   "description": "Upstream validation cases that differ from laravel-ts by intent (override) or test something laravel-ts has no concept of (unmappable). See POLICY-OVERRIDES.md.",
-  "total": 187,
+  "total": 168,
   "groups": [
     {
       "group": "override/blank-set-is-js-trim",
@@ -80,34 +80,6 @@
       ]
     },
     {
-      "group": "override/decimal-up-to-scale",
-      "kind": "override",
-      "upstream": "`decimal:N` requires exactly N decimal places (`\"12\"` and `\"12.5\"` fail `decimal:2`).",
-      "laravelTs": "`rules.decimal(N)` accepts up to N places and normalizes to exactly N (`\"12.5\"` parses as `12.50`); more than N fails.",
-      "reason": "Documented wording and behaviour: `decimal: \"... a valid decimal with at most :scale decimal places\"` (validation-default-messages.json).",
-      "count": 18,
-      "cases": [
-        "decimals:0030756f2b",
-        "decimals:02690462cc",
-        "decimals:2b737e1019",
-        "decimals:3114dbc1fb",
-        "decimals:38a6d165fc",
-        "decimals:3ce9e3e547",
-        "decimals:3e2a73bc98",
-        "decimals:4c6ed01de1",
-        "decimals:6e73931802",
-        "decimals:8e6f4d7207",
-        "decimals:9fe164a87e",
-        "decimals:aaa1aa9105",
-        "decimals:b83865e3b0",
-        "decimals:c7026c9c9a",
-        "decimals:d30b801b5e",
-        "decimals:eacedbba73",
-        "decimals:ed7745f636",
-        "decimals:fba41294a4"
-      ]
-    },
-    {
       "group": "override/lists-are-arrays",
       "kind": "override",
       "upstream": "A list is a PHP array: a JSON object with numeric keys (`{\"7\":\"a\",\"42\":\"b\"}`) is counted and validated like a list, and sparse keys are preserved in error paths.",
@@ -121,14 +93,13 @@
     {
       "group": "override/message-wording",
       "kind": "override",
-      "upstream": "Laravel's default templates for `date`, `datetime` and `decimal`.",
-      "laravelTs": "Own wording: `must be a valid ISO date (YYYY-MM-DD)`, `... RFC 3339 timestamp with offset`, `... valid decimal with up to N decimal places`.",
-      "reason": "Wording is part of the stricter date/decimal policy and is documented in validation-default-messages.json (`iso_date`, `rfc3339`, `decimal`). The behaviour of these rules is compared separately (error keys), so only the wording is excluded.",
-      "count": 3,
+      "upstream": "Laravel's default templates for `date` and `datetime`.",
+      "laravelTs": "Own wording: `must be a valid ISO date (YYYY-MM-DD)` and `... RFC 3339 timestamp with offset`.",
+      "reason": "Wording is part of the stricter date policy and is documented in validation-default-messages.json (`iso_date`, `rfc3339`). The behaviour of these rules is compared separately (error keys), so only the wording is excluded.",
+      "count": 2,
       "cases": [
         "default-messages:date",
-        "default-messages:datetime",
-        "default-messages:decimal"
+        "default-messages:datetime"
       ]
     },
     {

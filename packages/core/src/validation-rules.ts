@@ -140,16 +140,19 @@ export const rules = {
 
   /**
    * Exact fixed-scale Decimal string parser — avoids IEEE-754 float drift for monetary values.
+   * The string must have exactly `scale` decimal places (`"12.50"` for scale 2; `"12"` and `"12.5"` are rejected).
    */
   decimal(scale = 2, field = "amount") {
     return z.string({ error: `The ${field} field must be a decimal string.` }).transform((v, ctx) => {
       try {
         if (v !== v.trim()) throw new Error("Decimal strings are not trimmed");
+        const places = v.includes(".") ? v.length - v.indexOf(".") - 1 : 0;
+        if (places !== scale) throw new Error(`Decimal "${v}" does not have ${scale} decimal places`);
         return Decimal.fromString(v, scale);
       } catch {
         ctx.addIssue({
           code: "custom",
-          message: `The ${field} field must be a valid decimal with up to ${scale} decimal places.`,
+          message: `The ${field} field must have ${scale} decimal places.`,
         });
         return z.NEVER;
       }

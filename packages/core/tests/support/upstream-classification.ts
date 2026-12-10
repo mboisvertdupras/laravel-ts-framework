@@ -50,8 +50,6 @@ interface FailureRule {
   readonly test: (testCase: UpstreamCase, actual: ErrorMap, expected: ErrorMap) => boolean;
 }
 
-const decimalPlaces = (text: string): number => (text.includes(".") ? text.length - text.indexOf(".") - 1 : 0);
-
 const FAILURE_RULES: readonly FailureRule[] = [
   {
     group: "override/blank-string-skipped",
@@ -79,21 +77,6 @@ const FAILURE_RULES: readonly FailureRule[] = [
         typeof value === "string" &&
         /^[+-]?(\d+\.?\d*|\.\d+)$/.test(value) &&
         !/^-?\d+(\.\d+)?$/.test(value)
-      );
-    },
-  },
-  {
-    group: "override/decimal-up-to-scale",
-    test: (c, actual, expected) => {
-      if (c.family !== "decimals" || c.rule !== "decimal") return false;
-      const value = fieldValue(c);
-      const scale = (c.raw.args as number[])[0] ?? 0;
-      return (
-        isValid(actual) &&
-        !isValid(expected) &&
-        typeof value === "string" &&
-        /^-?\d+(\.\d+)?$/.test(value) &&
-        decimalPlaces(value) < scale
       );
     },
   },
@@ -160,11 +143,6 @@ const EXPLICIT: Record<string, Omit<GroupInfo, "kind">> = {
     laravelTs: "`rules.decimal(scale)` accepts only strings. JavaScript numbers lose their spelling (`12.50` becomes `12.5`) and floating-point money is forbidden.",
     reason: "LTS006: monetary values are decimal strings parsed into `Decimal`, never `number`.",
   },
-  "override/decimal-up-to-scale": {
-    upstream: "`decimal:N` requires exactly N decimal places (`\"12\"` and `\"12.5\"` fail `decimal:2`).",
-    laravelTs: "`rules.decimal(N)` accepts up to N places and normalizes to exactly N (`\"12.5\"` parses as `12.50`); more than N fails.",
-    reason: "Documented wording and behaviour: `decimal: \"... a valid decimal with at most :scale decimal places\"` (validation-default-messages.json).",
-  },
   "override/lists-are-arrays": {
     upstream: "A list is a PHP array: a JSON object with numeric keys (`{\"7\":\"a\",\"42\":\"b\"}`) is counted and validated like a list, and sparse keys are preserved in error paths.",
     laravelTs: "A list is a JavaScript array (`z.array`). An object with numeric keys is an object, not a list.",
@@ -181,9 +159,9 @@ const EXPLICIT: Record<string, Omit<GroupInfo, "kind">> = {
     reason: "JSON objects have no meaningful key order in JavaScript; matches `rules.distinct` canonical equality.",
   },
   "override/message-wording": {
-    upstream: "Laravel's default templates for `date`, `datetime` and `decimal`.",
-    laravelTs: "Own wording: `must be a valid ISO date (YYYY-MM-DD)`, `... RFC 3339 timestamp with offset`, `... valid decimal with up to N decimal places`.",
-    reason: "Wording is part of the stricter date/decimal policy and is documented in validation-default-messages.json (`iso_date`, `rfc3339`, `decimal`). The behaviour of these rules is compared separately (error keys), so only the wording is excluded.",
+    upstream: "Laravel's default templates for `date` and `datetime`.",
+    laravelTs: "Own wording: `must be a valid ISO date (YYYY-MM-DD)` and `... RFC 3339 timestamp with offset`.",
+    reason: "Wording is part of the stricter date policy and is documented in validation-default-messages.json (`iso_date`, `rfc3339`). The behaviour of these rules is compared separately (error keys), so only the wording is excluded.",
   },
   "override/blank-set-is-js-trim": {
     upstream: "Rust (captured from Classic) treats PHP's `trim()` set as blank: space, `\\t`, `\\n`, `\\r`, NUL and VT. NBSP and form feed are not blank. Go treats Unicode White_Space as blank (`strings.TrimSpace`).",

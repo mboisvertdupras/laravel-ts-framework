@@ -21,6 +21,14 @@ exceptTrim: ["bio", "profile.bio", "*.bio"]   // top level, one path, any depth 
 
 Two related fixes: `password`, `password_confirmation` and `current_password` are now always left untouched, even when `exceptTrim` is given (before, passing `exceptTrim` replaced that built-in list and passwords were trimmed), and `ctx.validate` now normalizes a JSON body that is a list or a single string as well as an object (before, a list reached the schema untrimmed and a string body became `{}`).
 
+#### `rules.decimal(n)` requires exactly `n` decimal places
+
+**Likelihood Of Impact: Medium** (if you use `rules.decimal`)
+
+`rules.decimal(2)` used to accept up to two places and normalize them (`"12"` and `"12.5"` parsed as `12.00` and `12.50`). It now requires exactly `n` places, as `decimal:N` does in Laravel and in Laravel for Rust and Go: `"12.50"` passes, `"12"`, `"12.5"` and `"12.505"` fail. The default message is now `The Amount field must have 2 decimal places.` (it was `must be a valid decimal with up to 2 decimal places`).
+
+**What to search for:** `rules.decimal(`. Clients that send `"12"` or `"12.5"` for a money field must send `"12.00"` or `"12.50"`; if you want to keep the old leniency, normalize the string before validation (`Decimal.fromString(value, 2).toString()`).
+
 #### `rules.url()` only allows `http` and `https` by default
 
 **Likelihood Of Impact: Medium** (if you use `rules.url`)
