@@ -1,0 +1,1029 @@
+{
+  "script": "redirects",
+  "app": "rust",
+  "steps": [
+    {
+      "id": "visit-form",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/form",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<new>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<new>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel",
+          "inertia": {
+            "component": "Conformance/Form",
+            "props": {
+              "errors": {},
+              "head": [
+                "<title data-inertia=\"title\">Laravel</title>"
+              ],
+              "name": "Laravel",
+              "status": null
+            },
+            "sharedProps": [
+              "errors",
+              "head",
+              "name",
+              "status"
+            ],
+            "url": "/_conformance/form",
+            "version": "<empty>"
+          },
+          "text": ""
+        }
+      },
+      "extracted": {
+        "csrfHeader": "<csrfHeader#1>"
+      }
+    },
+    {
+      "id": "post-html",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "put-html",
+      "request": {
+        "method": "PUT",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "patch-html",
+      "request": {
+        "method": "PATCH",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "delete-html",
+      "request": {
+        "method": "DELETE",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "post-json",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "put-json",
+      "request": {
+        "method": "PUT",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "delete-json",
+      "request": {
+        "method": "DELETE",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "post-inertia",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "put-inertia",
+      "request": {
+        "method": "PUT",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "patch-inertia",
+      "request": {
+        "method": "PATCH",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "delete-inertia",
+      "request": {
+        "method": "DELETE",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "put-inertia-json-body",
+      "request": {
+        "method": "PUT",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "title": "x"
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "put-spoofed-inertia",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "form": {
+            "_method": "PUT"
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "away-html",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/away",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "content-length": "<length>",
+          "location": "https://example.com/away",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "away-json",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/away",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "content-length": "<length>",
+          "location": "https://example.com/away",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "away-inertia",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/away",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-length": "<length>",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-inertia-location": "https://example.com/away",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "away-inertia-with-version",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/away",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-inertia-version": "stale-version"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-length": "<length>",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-inertia-location": "/_conformance/away",
+          "x-inertia-version": "<empty>",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "away-head",
+      "request": {
+        "method": "HEAD",
+        "path": "/_conformance/away",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "content-length": "<length>",
+          "location": "https://example.com/away",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    }
+  ]
+}

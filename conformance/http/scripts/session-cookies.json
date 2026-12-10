@@ -1,0 +1,42 @@
+{
+  "description": "Session and cookie behaviour: which responses start a session, which cookies are set and with what attributes, whether the session id and CSRF token stay the same across requests, and what a damaged cookie does. Masked values say 'same' or 'new' (`<laravel_session#1>` twice is one session).",
+  "steps": [
+    { "id": "first-visit", "request": { "method": "GET", "path": "/", "headers": { "accept": "text/html" } } },
+    { "id": "second-visit", "note": "Same jar: the session id must not change.", "request": { "method": "GET", "path": "/", "headers": { "accept": "text/html" } } },
+    { "id": "inertia-visit", "request": { "method": "GET", "path": "/", "headers": { "x-inertia": "true" } } },
+    { "id": "not-found-visit", "request": { "method": "GET", "path": "/nope", "headers": { "accept": "application/json" } } },
+    { "id": "csrf-failure-visit", "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json" } } },
+    { "id": "after-failure-visit", "request": { "method": "GET", "path": "/", "headers": { "accept": "text/html" } } },
+
+    { "id": "head-fresh-jar", "request": { "method": "HEAD", "path": "/", "jar": "head" } },
+    { "id": "not-found-fresh-jar", "note": "Does a 404 start a session?", "request": { "method": "GET", "path": "/nope", "jar": "notfound", "headers": { "accept": "text/html" } } },
+    { "id": "method-not-allowed-fresh-jar", "request": { "method": "POST", "path": "/", "jar": "mna", "headers": { "accept": "text/html" } } },
+    { "id": "csrf-failure-fresh-jar", "note": "A rejected POST with no cookies.", "request": { "method": "POST", "path": "/broadcasting/auth", "jar": "csrf", "headers": { "accept": "application/json" } } },
+    { "id": "up-fresh-jar", "request": { "method": "GET", "path": "/up", "jar": "up", "headers": { "accept": "application/json" } } },
+    { "id": "api-fresh-jar", "request": { "method": "GET", "path": "/api/nope", "jar": "api", "headers": { "accept": "application/json" } } },
+    { "id": "options-fresh-jar", "request": { "method": "OPTIONS", "path": "/", "jar": "options" } },
+
+    {
+      "id": "garbage-session-cookie",
+      "note": "An undecryptable session cookie must be replaced, not rejected.",
+      "request": { "method": "GET", "path": "/", "noJar": true, "cookies": { "laravel_session": "garbage" }, "headers": { "accept": "text/html" } }
+    },
+    {
+      "id": "garbage-xsrf-cookie",
+      "request": { "method": "GET", "path": "/", "noJar": true, "cookies": { "XSRF-TOKEN": "garbage" }, "headers": { "accept": "text/html" } }
+    },
+    {
+      "id": "garbage-session-then-post",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "noJar": true, "cookies": { "laravel_session": "garbage" }, "headers": { "accept": "application/json", "x-xsrf-token": "garbage" } }
+    },
+    {
+      "id": "empty-session-cookie",
+      "request": { "method": "GET", "path": "/", "noJar": true, "cookies": { "laravel_session": "" }, "headers": { "accept": "text/html" } }
+    },
+    {
+      "id": "unrelated-cookie",
+      "note": "Cookies the app does not own are ignored and not echoed back.",
+      "request": { "method": "GET", "path": "/", "noJar": true, "cookies": { "theme": "dark" }, "headers": { "accept": "text/html" } }
+    }
+  ]
+}

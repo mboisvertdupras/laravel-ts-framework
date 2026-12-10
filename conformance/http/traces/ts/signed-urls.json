@@ -1,0 +1,407 @@
+{
+  "script": "signed-urls",
+  "app": "ts",
+  "steps": [
+    {
+      "id": "unsigned",
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "signature-garbage",
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping?expires=4102444800&signature=deadbeef",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "valid-no-expiry",
+      "compare": false,
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "at": "<timestamp>",
+            "signed": true
+          }
+        }
+      }
+    },
+    {
+      "id": "valid-temporary",
+      "compare": false,
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "at": "<timestamp>",
+            "signed": true
+          }
+        }
+      }
+    },
+    {
+      "id": "valid-temporary-head",
+      "compare": false,
+      "request": {
+        "method": "HEAD",
+        "path": "/api/signed-ping",
+        "headers": {},
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "expired",
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": -3600
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "expired-html",
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": -3600
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-signature",
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-signature-html",
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-added-query",
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "query"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-dropped-expires",
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "drop-expires"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-extended-expiry",
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping?expires=4102444800&signature=00",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-path",
+      "compare": false,
+      "request": {
+        "method": "GET",
+        "path": "/api/signed-ping",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "path"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    }
+  ]
+}

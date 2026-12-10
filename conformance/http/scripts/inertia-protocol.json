@@ -1,0 +1,109 @@
+{
+  "description": "Inertia protocol on GET / (the one Inertia route all three starters share): page object in HTML and as JSON, Vary, asset version mismatch (409 + X-Inertia-Location), partial reloads, and how 404/405 answer an Inertia request. Redirects after PUT/PATCH/DELETE (303) and the external redirect (409) need routes the starters do not share; scripts/redirects.json covers them with the conformance overlay.",
+  "steps": [
+    {
+      "id": "html-visit",
+      "request": { "method": "GET", "path": "/", "headers": { "accept": "text/html" } },
+      "extract": { "version": { "from": "inertia", "path": "version" } }
+    },
+    {
+      "id": "inertia-visit",
+      "note": "A matching version returns the page object as JSON with X-Inertia and Vary.",
+      "request": { "method": "GET", "path": "/", "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true", "x-inertia-version": "{{version}}" } }
+    },
+    { "id": "inertia-visit-no-version", "request": { "method": "GET", "path": "/", "headers": { "x-inertia": "true" } } },
+    {
+      "id": "inertia-visit-head",
+      "request": { "method": "HEAD", "path": "/", "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}" } }
+    },
+    {
+      "id": "inertia-version-mismatch",
+      "note": "A stale asset version on GET answers 409 with X-Inertia-Location so the client reloads the page.",
+      "request": { "method": "GET", "path": "/", "headers": { "x-inertia": "true", "x-inertia-version": "stale-version" } }
+    },
+    {
+      "id": "inertia-version-mismatch-query",
+      "request": { "method": "GET", "path": "/?page=2", "headers": { "x-inertia": "true", "x-inertia-version": "stale-version" } }
+    },
+    {
+      "id": "inertia-version-mismatch-no-inertia-header",
+      "note": "Without X-Inertia the version header means nothing.",
+      "request": { "method": "GET", "path": "/", "headers": { "accept": "text/html", "x-inertia-version": "stale-version" } }
+    },
+    {
+      "id": "partial-shared-prop",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}", "x-inertia-partial-component": "Welcome", "x-inertia-partial-data": "name" }
+      }
+    },
+    {
+      "id": "partial-page-prop",
+      "note": "The page prop differs by starter: laravelVersion on Rust and Go, appName on TS.",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}", "x-inertia-partial-component": "Welcome", "x-inertia-partial-data": "laravelVersion" }
+      },
+      "perApp": { "ts": { "headers": { "x-inertia-partial-data": "appName" } } }
+    },
+    {
+      "id": "partial-except",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}", "x-inertia-partial-component": "Welcome", "x-inertia-partial-except": "name" }
+      }
+    },
+    {
+      "id": "partial-unknown-prop",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}", "x-inertia-partial-component": "Welcome", "x-inertia-partial-data": "doesNotExist" }
+      }
+    },
+    {
+      "id": "partial-other-component",
+      "note": "A partial request for another component returns every prop.",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}", "x-inertia-partial-component": "Other", "x-inertia-partial-data": "name" }
+      }
+    },
+    {
+      "id": "partial-empty-data",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}", "x-inertia-partial-component": "Welcome", "x-inertia-partial-data": "" }
+      }
+    },
+    {
+      "id": "partial-without-component",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}", "x-inertia-partial-data": "name" }
+      }
+    },
+    {
+      "id": "partial-version-mismatch",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": { "x-inertia": "true", "x-inertia-version": "stale-version", "x-inertia-partial-component": "Welcome", "x-inertia-partial-data": "name" }
+      }
+    },
+    { "id": "xhr-not-inertia", "request": { "method": "GET", "path": "/", "headers": { "accept": "application/json", "x-requested-with": "XMLHttpRequest" } } },
+
+    { "id": "inertia-404", "note": "Rust and Go render their Error page component; the starter's own 404 handling decides the rest.", "request": { "method": "GET", "path": "/nope", "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}" } } },
+    { "id": "inertia-404-version-mismatch", "request": { "method": "GET", "path": "/nope", "headers": { "x-inertia": "true", "x-inertia-version": "stale-version" } } },
+    { "id": "inertia-405", "request": { "method": "POST", "path": "/", "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}" } } },
+    { "id": "inertia-up", "note": "The health route sits outside the web group, so Inertia does not touch it.", "request": { "method": "GET", "path": "/up", "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}" } } },
+    { "id": "inertia-api-404", "request": { "method": "GET", "path": "/api/nope", "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}" } } },
+    { "id": "inertia-csrf-failure", "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "x-inertia": "true", "x-inertia-version": "{{version}}" } } }
+  ]
+}

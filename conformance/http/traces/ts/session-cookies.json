@@ -1,0 +1,709 @@
+{
+  "script": "session-cookies",
+  "app": "ts",
+  "steps": [
+    {
+      "id": "first-visit",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "traceparent": "<masked>",
+          "vary": "x-inertia"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<new>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel TS",
+          "inertia": {
+            "component": "Welcome",
+            "props": {
+              "appName": "Laravel",
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/",
+            "version": "<version>"
+          },
+          "text": ""
+        }
+      }
+    },
+    {
+      "id": "second-visit",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "traceparent": "<masked>",
+          "vary": "x-inertia"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel TS",
+          "inertia": {
+            "component": "Welcome",
+            "props": {
+              "appName": "Laravel",
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/",
+            "version": "<version>"
+          },
+          "text": ""
+        }
+      }
+    },
+    {
+      "id": "inertia-visit",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "x-inertia": "true"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>",
+          "vary": "x-inertia",
+          "x-inertia": "true"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "component": "Welcome",
+            "props": {
+              "appName": "Laravel",
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/",
+            "version": "<version>"
+          }
+        }
+      }
+    },
+    {
+      "id": "not-found-visit",
+      "request": {
+        "method": "GET",
+        "path": "/nope",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Route not found."
+          }
+        }
+      }
+    },
+    {
+      "id": "csrf-failure-visit",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>",
+          "x-csrf-error": "token-mismatch"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "CSRF token mismatch."
+          }
+        }
+      }
+    },
+    {
+      "id": "after-failure-visit",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "traceparent": "<masked>",
+          "vary": "x-inertia"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel TS",
+          "inertia": {
+            "component": "Welcome",
+            "props": {
+              "appName": "Laravel",
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/",
+            "version": "<version>"
+          },
+          "text": ""
+        }
+      }
+    },
+    {
+      "id": "head-fresh-jar",
+      "request": {
+        "method": "HEAD",
+        "path": "/",
+        "headers": {},
+        "cookies": [],
+        "jar": "head"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "traceparent": "<masked>",
+          "vary": "x-inertia"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<new>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "not-found-fresh-jar",
+      "request": {
+        "method": "GET",
+        "path": "/nope",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "notfound"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Route not found."
+          }
+        }
+      }
+    },
+    {
+      "id": "method-not-allowed-fresh-jar",
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "mna"
+      },
+      "response": {
+        "status": 405,
+        "headers": {
+          "allow": "GET, HEAD",
+          "content-length": "<length>",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "text",
+          "text": "Method Not Allowed"
+        }
+      }
+    },
+    {
+      "id": "csrf-failure-fresh-jar",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "csrf"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>",
+          "x-csrf-error": "token-mismatch"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "CSRF token mismatch."
+          }
+        }
+      }
+    },
+    {
+      "id": "up-fresh-jar",
+      "request": {
+        "method": "GET",
+        "path": "/up",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "up"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "status": "ok"
+          }
+        }
+      }
+    },
+    {
+      "id": "api-fresh-jar",
+      "request": {
+        "method": "GET",
+        "path": "/api/nope",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "api"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "access-control-allow-origin": "*",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    },
+    {
+      "id": "options-fresh-jar",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/",
+        "headers": {},
+        "cookies": [],
+        "jar": "options"
+      },
+      "response": {
+        "status": 405,
+        "headers": {
+          "allow": "GET, HEAD",
+          "content-length": "<length>",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "text",
+          "text": "Method Not Allowed"
+        }
+      }
+    },
+    {
+      "id": "garbage-session-cookie",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "traceparent": "<masked>",
+          "vary": "x-inertia"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<new>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel TS",
+          "inertia": {
+            "component": "Welcome",
+            "props": {
+              "appName": "Laravel",
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/",
+            "version": "<version>"
+          },
+          "text": ""
+        }
+      }
+    },
+    {
+      "id": "garbage-xsrf-cookie",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "XSRF-TOKEN"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "traceparent": "<masked>",
+          "vary": "x-inertia"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<changed>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel TS",
+          "inertia": {
+            "component": "Welcome",
+            "props": {
+              "appName": "Laravel",
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/",
+            "version": "<version>"
+          },
+          "text": ""
+        }
+      }
+    },
+    {
+      "id": "garbage-session-then-post",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "garbage"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>",
+          "x-csrf-error": "token-mismatch"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<changed>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "CSRF token mismatch."
+          }
+        }
+      }
+    },
+    {
+      "id": "empty-session-cookie",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "traceparent": "<masked>",
+          "vary": "x-inertia"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<changed>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel TS",
+          "inertia": {
+            "component": "Welcome",
+            "props": {
+              "appName": "Laravel",
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/",
+            "version": "<version>"
+          },
+          "text": ""
+        }
+      }
+    },
+    {
+      "id": "unrelated-cookie",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "theme"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "traceparent": "<masked>",
+          "vary": "x-inertia"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<changed>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel TS",
+          "inertia": {
+            "component": "Welcome",
+            "props": {
+              "appName": "Laravel",
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/",
+            "version": "<version>"
+          },
+          "text": ""
+        }
+      }
+    }
+  ]
+}

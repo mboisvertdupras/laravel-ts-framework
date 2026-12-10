@@ -10,6 +10,8 @@
     "test:node": "bun build packages/runtime-node/src/index.ts --target=node --external=drizzle-orm/node-postgres --outfile /tmp/laravel-node-smoke.mjs && node --input-type=module -e \"import * as m from '/tmp/laravel-node-smoke.mjs'; if (typeof m.serveNode !== 'function') process.exit(1); console.log('Node runtime OK:', process.version);\"",
     "conformance:validation": "bun run scripts/conformance-validation.ts",
     "sync:upstream-fixtures": "bun run scripts/sync-upstream-fixtures.ts",
+    "conformance:http": "bun run conformance/http/run.ts",
+    "conformance:http:typecheck": "tsc --noEmit -p conformance/http/tsconfig.json",
     "release": "bun run scripts/release.ts"
   },
   "devDependencies": {

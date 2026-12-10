@@ -1,0 +1,309 @@
+{
+  "description": "Signed URLs on GET /_conformance/signed, a route the harness adds to each app (the `signed` middleware: ValidateSignature in Rust and Go, \"signed\" in TS), so every app answers the same request. Links come from two places: the app signs one itself with its own API and APP_KEY (GET /_conformance/sign/{permanent,temporary,expired}, the link is requested as given), and the harness signs one with each app's documented algorithm (see src/signers.ts), valid or deliberately broken. scripts/signed-urls.json covers the signed routes each starter has of its own.",
+  "steps": [
+    {
+      "id": "unsigned-json",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "unsigned-html",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "text/html"
+        }
+      }
+    },
+    {
+      "id": "signature-garbage",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed?signature=deadbeef",
+        "headers": {
+          "accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "expires-without-signature",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed?expires=4102444800",
+        "headers": {
+          "accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "app-signs-permanent",
+      "note": "The link as the app writes it: Rust and Go return an absolute URL, TS a path.",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/sign/permanent",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "extract": {
+        "permanentUrl": {
+          "from": "json",
+          "path": "url"
+        }
+      }
+    },
+    {
+      "id": "app-permanent-valid",
+      "request": {
+        "method": "GET",
+        "path": "{{permanentUrl}}",
+        "headers": {
+          "accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "app-permanent-extra-query",
+      "note": "A parameter added after signing.",
+      "request": {
+        "method": "GET",
+        "path": "{{permanentUrl}}&added=1",
+        "headers": {
+          "accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "app-signs-temporary",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/sign/temporary",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "extract": {
+        "temporaryUrl": {
+          "from": "json",
+          "path": "url"
+        }
+      }
+    },
+    {
+      "id": "app-temporary-valid",
+      "request": {
+        "method": "GET",
+        "path": "{{temporaryUrl}}",
+        "headers": {
+          "accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "app-temporary-valid-head",
+      "request": {
+        "method": "HEAD",
+        "path": "{{temporaryUrl}}"
+      }
+    },
+    {
+      "id": "app-temporary-extra-query",
+      "request": {
+        "method": "GET",
+        "path": "{{temporaryUrl}}&added=1",
+        "headers": {
+          "accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "app-signs-expired",
+      "note": "A link the app signed with an expiry an hour in the past.",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/sign/expired",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "extract": {
+        "expiredUrl": {
+          "from": "json",
+          "path": "url"
+        }
+      }
+    },
+    {
+      "id": "app-expired-json",
+      "request": {
+        "method": "GET",
+        "path": "{{expiredUrl}}",
+        "headers": {
+          "accept": "application/json"
+        }
+      }
+    },
+    {
+      "id": "app-expired-html",
+      "request": {
+        "method": "GET",
+        "path": "{{expiredUrl}}",
+        "headers": {
+          "accept": "text/html"
+        }
+      }
+    },
+    {
+      "id": "harness-valid-permanent",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {}
+      }
+    },
+    {
+      "id": "harness-valid-temporary",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": 3600
+        }
+      }
+    },
+    {
+      "id": "harness-valid-with-query",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed?page=2",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": 3600
+        }
+      }
+    },
+    {
+      "id": "harness-valid-html",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "text/html"
+        },
+        "sign": {
+          "expiresIn": 3600
+        }
+      }
+    },
+    {
+      "id": "harness-expired-json",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": -3600
+        }
+      }
+    },
+    {
+      "id": "harness-expired-html",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "text/html"
+        },
+        "sign": {
+          "expiresIn": -3600
+        }
+      }
+    },
+    {
+      "id": "harness-tampered-signature",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      }
+    },
+    {
+      "id": "harness-tampered-signature-html",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "text/html"
+        },
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      }
+    },
+    {
+      "id": "harness-tampered-permanent-signature",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "tamper": "signature"
+        }
+      }
+    },
+    {
+      "id": "harness-tampered-added-query",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "query"
+        }
+      }
+    },
+    {
+      "id": "harness-tampered-dropped-expires",
+      "note": "Removing `expires` from a temporary link must not turn it into a permanent one.",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "drop-expires"
+        }
+      }
+    }
+  ]
+}

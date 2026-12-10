@@ -1,0 +1,437 @@
+{
+  "script": "signed-urls",
+  "app": "rust",
+  "steps": [
+    {
+      "id": "unsigned",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "signature-garbage",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody&expires=4102444800&signature=deadbeef",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "valid-no-expiry",
+      "compare": false,
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {}
+      },
+      "response": {
+        "status": 500,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Server Error"
+          }
+        }
+      }
+    },
+    {
+      "id": "valid-temporary",
+      "compare": false,
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600
+        }
+      },
+      "response": {
+        "status": 500,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Server Error"
+          }
+        }
+      }
+    },
+    {
+      "id": "valid-temporary-head",
+      "compare": false,
+      "request": {
+        "method": "HEAD",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {},
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600
+        }
+      },
+      "response": {
+        "status": 405,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "expired",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": -3600
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "This link has expired."
+          }
+        }
+      }
+    },
+    {
+      "id": "expired-html",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": -3600
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "html",
+          "title": "403 Forbidden",
+          "inertia": null,
+          "text": "403 Forbidden 403 This link has expired."
+        }
+      }
+    },
+    {
+      "id": "tampered-signature",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-signature-html",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "html",
+          "title": "403 Forbidden",
+          "inertia": null,
+          "text": "403 Forbidden 403 Invalid signature."
+        }
+      }
+    },
+    {
+      "id": "tampered-added-query",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "query"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-dropped-expires",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "drop-expires"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-extended-expiry",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody&expires=4102444800&signature=00",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-path",
+      "compare": false,
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "path"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<new>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<new>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    }
+  ]
+}
