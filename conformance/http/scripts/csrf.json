@@ -1,0 +1,99 @@
+{
+  "description": "CSRF on POST /broadcasting/auth, the one state-changing route all three starters share (web group, so CSRF applies). Missing, malformed, cross-session and valid tokens, sent as X-XSRF-TOKEN, X-CSRF-TOKEN, a form field and a JSON field. A valid token gets past CSRF and meets the route's own checks; those are compared too.",
+  "steps": [
+    {
+      "id": "visit-home",
+      "request": { "method": "GET", "path": "/", "headers": { "accept": "text/html" } },
+      "extract": {
+        "csrfHeader": { "from": "csrf", "as": "header" },
+        "csrfField": { "from": "csrf", "as": "field" }
+      }
+    },
+    { "id": "post-no-token-html", "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "text/html" } } },
+    { "id": "post-no-token-json", "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json" } } },
+    {
+      "id": "post-no-token-json-body",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json" }, "body": { "json": { "socket_id": "1.1", "channel_name": "private-x" } } }
+    },
+    {
+      "id": "post-no-token-form-body",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "text/html" }, "body": { "form": { "socket_id": "1.1", "channel_name": "private-x" } } }
+    },
+    { "id": "post-bad-xsrf-header", "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-xsrf-token": "not-a-token" } } },
+    { "id": "post-bad-csrf-header", "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-csrf-token": "not-a-token" } } },
+    { "id": "post-empty-xsrf-header", "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-xsrf-token": "" } } },
+    {
+      "id": "post-bad-form-field",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "text/html" }, "body": { "form": { "_token": "not-a-token" } } }
+    },
+    { "id": "post-bad-token-inertia", "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "x-inertia": "true", "x-xsrf-token": "not-a-token" } } },
+
+    { "id": "put-no-token", "note": "No PUT route exists, so routing answers before CSRF can.", "request": { "method": "PUT", "path": "/broadcasting/auth", "headers": { "accept": "application/json" } } },
+    { "id": "delete-no-token", "request": { "method": "DELETE", "path": "/broadcasting/auth", "headers": { "accept": "application/json" } } },
+    { "id": "get-no-token", "request": { "method": "GET", "path": "/broadcasting/auth", "headers": { "accept": "application/json" } } },
+
+    {
+      "id": "post-valid-xsrf-header-json",
+      "note": "Past CSRF, the route reports its own error. Compared as behaviour, not as a CSRF result.",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" } }
+    },
+    {
+      "id": "post-valid-csrf-header-json",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-csrf-token": "{{csrfField}}" } }
+    },
+    {
+      "id": "post-valid-xsrf-header-html",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "text/html", "x-xsrf-token": "{{csrfHeader}}" } }
+    },
+    {
+      "id": "post-valid-form-field",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "text/html" }, "body": { "form": { "_token": "{{csrfField}}" } } }
+    },
+    {
+      "id": "post-valid-json-field",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json" }, "body": { "json": { "_token": "{{csrfField}}" } } }
+    },
+    {
+      "id": "post-valid-inertia",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "x-inertia": "true", "x-xsrf-token": "{{csrfHeader}}" } }
+    },
+    {
+      "id": "post-valid-token-without-session",
+      "note": "The token is right but the request carries no session cookie.",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "noJar": true, "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" } }
+    },
+
+    {
+      "id": "other-session-visit",
+      "request": { "method": "GET", "path": "/", "jar": "other", "headers": { "accept": "text/html" } },
+      "extract": {
+        "otherCsrfHeader": { "from": "csrf", "as": "header", "jar": "other" },
+        "otherCsrfField": { "from": "csrf", "as": "field", "jar": "other" }
+      }
+    },
+    {
+      "id": "post-cross-session-token",
+      "note": "A well-formed token that belongs to another session.",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-xsrf-token": "{{otherCsrfHeader}}" } }
+    },
+    {
+      "id": "post-cross-session-field",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-csrf-token": "{{otherCsrfField}}" } }
+    },
+
+    {
+      "id": "revisit-home",
+      "note": "The token should survive further page visits in the same session.",
+      "request": { "method": "GET", "path": "/", "headers": { "accept": "text/html" } },
+      "extract": { "csrfHeaderAfter": { "from": "csrf", "as": "header" } }
+    },
+    {
+      "id": "post-valid-after-revisit",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeaderAfter}}" } }
+    },
+    {
+      "id": "post-old-token-after-revisit",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" } }
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "description": "Signed URLs: missing, valid, tampered and expired signatures. The starters share no signed route (no email verification route exists in the Rust or Go starters), so each app is exercised through the signed route it does have: Rust GET /_workflow/resume (the workflow resume link), Go GET /storage/private/local/probe.txt (a private-disk download link), TS GET /api/signed-ping (the `signed` middleware). The harness signs with each app's documented algorithm. What a valid link then does differs by route and is not a comparison; the failure responses are.",
+  "steps": [
+    {
+      "id": "unsigned",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download"
+        },
+        "ts": {
+          "path": "/api/signed-ping"
+        }
+      }
+    },
+    {
+      "id": "signature-garbage",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody&expires=4102444800&signature=deadbeef",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download&expires=4102444800&signature=deadbeef"
+        },
+        "ts": {
+          "path": "/api/signed-ping?expires=4102444800&signature=deadbeef"
+        }
+      }
+    },
+    {
+      "id": "valid-no-expiry",
+      "note": "A permanent signed link. Not compared: a valid link reaches a different route in each app (Rust: workflow resume, which answers 500 because the starter has no workflow tables; Go: needs an expiry; TS: a ping), so only the traces are kept. A Rust 500 here proves the signature was accepted.",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {}
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download"
+        },
+        "ts": {
+          "path": "/api/signed-ping"
+        }
+      },
+      "compare": false
+    },
+    {
+      "id": "valid-temporary",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": 3600
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download"
+        },
+        "ts": {
+          "path": "/api/signed-ping"
+        }
+      },
+      "compare": false,
+      "note": "A valid temporary link. Not compared: see valid-no-expiry."
+    },
+    {
+      "id": "valid-temporary-head",
+      "request": {
+        "method": "HEAD",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "sign": {
+          "expiresIn": 3600
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download"
+        },
+        "ts": {
+          "path": "/api/signed-ping"
+        }
+      },
+      "compare": false,
+      "note": "HEAD on a valid link. Not compared: see valid-no-expiry."
+    },
+    {
+      "id": "expired",
+      "note": "Correctly signed, but the expiry is an hour in the past.",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": -3600
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download"
+        },
+        "ts": {
+          "path": "/api/signed-ping"
+        }
+      }
+    },
+    {
+      "id": "expired-html",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "text/html"
+        },
+        "sign": {
+          "expiresIn": -3600
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download"
+        },
+        "ts": {
+          "path": "/api/signed-ping"
+        }
+      }
+    },
+    {
+      "id": "tampered-signature",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download"
+        },
+        "ts": {
+          "path": "/api/signed-ping"
+        }
+      }
+    },
+    {
+      "id": "tampered-signature-html",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "text/html"
+        },
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download"
+        },
+        "ts": {
+          "path": "/api/signed-ping"
+        }
+      }
+    },
+    {
+      "id": "tampered-added-query",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "query"
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download"
+        },
+        "ts": {
+          "path": "/api/signed-ping"
+        }
+      }
+    },
+    {
+      "id": "tampered-dropped-expires",
+      "note": "Removing `expires` from a temporary link must not turn it into a permanent one.",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "drop-expires"
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download"
+        },
+        "ts": {
+          "path": "/api/signed-ping"
+        }
+      }
+    },
+    {
+      "id": "tampered-extended-expiry",
+      "note": "An expired link with its expiry pushed into the future (signature no longer matches).",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody&expires=4102444800&signature=00",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download&expires=4102444800&signature=00"
+        },
+        "ts": {
+          "path": "/api/signed-ping?expires=4102444800&signature=00"
+        }
+      }
+    },
+    {
+      "id": "tampered-path",
+      "request": {
+        "method": "GET",
+        "path": "/_workflow/resume?workflow_token=nobody",
+        "headers": {
+          "accept": "application/json"
+        },
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "path"
+        }
+      },
+      "perApp": {
+        "go": {
+          "path": "/storage/private/local/probe.txt?operation=download"
+        },
+        "ts": {
+          "path": "/api/signed-ping"
+        }
+      },
+      "compare": false,
+      "note": "Not compared: the changed path matches no signed route in any app, so every app answers its own 404 (Rust through the web catch-all, Go through the storage route, TS through the API fallback). That shows routing, not signature checking, so only the traces are kept."
+    }
+  ]
+}

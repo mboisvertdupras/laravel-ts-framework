@@ -1,0 +1,58 @@
+{
+  "description": "Route matching: 404s, 405 with Allow, HEAD reaching the GET route, static routes beating catch-alls, trailing slashes, case, encoding, and the api prefix. Uses only routes all three starters register: GET / (Inertia), GET /up (health), POST /broadcasting/auth, and each app's catch-all 404.",
+  "steps": [
+    { "id": "home-html", "request": { "method": "GET", "path": "/", "headers": { "accept": "text/html" } } },
+    { "id": "home-head", "note": "HEAD must reach the GET route and send its headers without a body.", "request": { "method": "HEAD", "path": "/", "headers": { "accept": "text/html" } } },
+    { "id": "home-accept-json", "note": "An Inertia page is still HTML unless the X-Inertia header is sent.", "request": { "method": "GET", "path": "/", "headers": { "accept": "application/json" } } },
+    { "id": "home-query-ignored", "request": { "method": "GET", "path": "/?a=1&b[]=2", "headers": { "accept": "text/html" } } },
+    { "id": "home-double-slash", "request": { "method": "GET", "path": "//", "headers": { "accept": "text/html" } } },
+
+    { "id": "missing-html", "request": { "method": "GET", "path": "/nope", "headers": { "accept": "text/html" } } },
+    { "id": "missing-json", "request": { "method": "GET", "path": "/nope", "headers": { "accept": "application/json" } } },
+    { "id": "missing-head", "request": { "method": "HEAD", "path": "/nope", "headers": { "accept": "text/html" } } },
+    { "id": "missing-trailing-slash", "request": { "method": "GET", "path": "/nope/", "headers": { "accept": "text/html" } } },
+    { "id": "missing-nested", "request": { "method": "GET", "path": "/a/b/c", "headers": { "accept": "text/html" } } },
+    { "id": "missing-post", "note": "A POST to an unknown path is a 404, not a CSRF failure.", "request": { "method": "POST", "path": "/nope", "headers": { "accept": "text/html" } } },
+    { "id": "missing-post-json", "request": { "method": "POST", "path": "/nope", "headers": { "accept": "application/json" } } },
+    { "id": "missing-put-json", "request": { "method": "PUT", "path": "/nope", "headers": { "accept": "application/json" } } },
+
+    { "id": "static-up-html", "note": "/up is a static route and must win over the catch-all parameter route.", "request": { "method": "GET", "path": "/up", "headers": { "accept": "text/html" } } },
+    { "id": "static-up-json", "request": { "method": "GET", "path": "/up", "headers": { "accept": "application/json" } } },
+    { "id": "static-up-head", "request": { "method": "HEAD", "path": "/up" } },
+    { "id": "static-up-query", "request": { "method": "GET", "path": "/up?x=1", "headers": { "accept": "application/json" } } },
+    { "id": "static-up-trailing-slash", "request": { "method": "GET", "path": "/up/", "headers": { "accept": "application/json" } } },
+    { "id": "static-up-subpath", "note": "A longer path under a static route falls to the catch-all.", "request": { "method": "GET", "path": "/up/x", "headers": { "accept": "application/json" } } },
+    { "id": "static-up-uppercase", "request": { "method": "GET", "path": "/UP", "headers": { "accept": "application/json" } } },
+    { "id": "static-up-percent-encoded", "request": { "method": "GET", "path": "/%75p", "headers": { "accept": "application/json" } } },
+    { "id": "static-up-double-slash", "request": { "method": "GET", "path": "//up", "headers": { "accept": "application/json" } } },
+
+    { "id": "method-post-home-html", "request": { "method": "POST", "path": "/", "headers": { "accept": "text/html" } } },
+    { "id": "method-post-home-json", "request": { "method": "POST", "path": "/", "headers": { "accept": "application/json" } } },
+    { "id": "method-put-home", "request": { "method": "PUT", "path": "/", "headers": { "accept": "application/json" } } },
+    { "id": "method-patch-home", "request": { "method": "PATCH", "path": "/", "headers": { "accept": "application/json" } } },
+    { "id": "method-delete-home", "request": { "method": "DELETE", "path": "/", "headers": { "accept": "application/json" } } },
+    { "id": "method-options-home", "note": "Rust and Go answer OPTIONS themselves.", "request": { "method": "OPTIONS", "path": "/", "headers": { "accept": "application/json" } } },
+    { "id": "method-post-up", "request": { "method": "POST", "path": "/up", "headers": { "accept": "application/json" } } },
+    { "id": "method-get-post-only-route", "note": "/broadcasting/auth exists for POST only; a GET falls through to the catch-all in an app that has one.", "request": { "method": "GET", "path": "/broadcasting/auth", "headers": { "accept": "application/json" } } },
+    { "id": "method-head-post-only-route", "request": { "method": "HEAD", "path": "/broadcasting/auth" } },
+    { "id": "method-put-post-only-route", "request": { "method": "PUT", "path": "/broadcasting/auth", "headers": { "accept": "application/json" } } },
+    { "id": "method-options-post-only-route", "request": { "method": "OPTIONS", "path": "/broadcasting/auth", "headers": { "accept": "application/json" } } },
+
+    { "id": "api-missing-get", "request": { "method": "GET", "path": "/api/nope", "headers": { "accept": "application/json" } } },
+    { "id": "api-missing-html", "request": { "method": "GET", "path": "/api/nope", "headers": { "accept": "text/html" } } },
+    { "id": "api-missing-head", "request": { "method": "HEAD", "path": "/api/nope" } },
+    { "id": "api-missing-post", "request": { "method": "POST", "path": "/api/nope", "headers": { "accept": "application/json" } } },
+    { "id": "api-missing-nested", "request": { "method": "GET", "path": "/api/a/b", "headers": { "accept": "application/json" } } },
+    { "id": "api-bare", "note": "/api with nothing after it.", "request": { "method": "GET", "path": "/api", "headers": { "accept": "application/json" } } },
+    { "id": "api-trailing-slash", "request": { "method": "GET", "path": "/api/", "headers": { "accept": "application/json" } } },
+    {
+      "id": "api-cors-preflight",
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/nope",
+        "headers": { "origin": "https://client.example", "access-control-request-method": "GET", "access-control-request-headers": "content-type" }
+      }
+    },
+    { "id": "api-cors-simple", "request": { "method": "GET", "path": "/api/nope", "headers": { "origin": "https://client.example", "accept": "application/json" } } }
+  ]
+}

@@ -1,0 +1,859 @@
+{
+  "script": "broadcast-auth-input",
+  "app": "go",
+  "steps": [
+    {
+      "id": "visit-home",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<new>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<new>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel",
+          "inertia": {
+            "component": "Welcome",
+            "props": {
+              "errors": {},
+              "head": [
+                "<title data-inertia=\"title\">Laravel</title>"
+              ],
+              "laravelVersion": "0.3.0",
+              "name": "Laravel",
+              "status": null
+            },
+            "sharedProps": [
+              "errors",
+              "head",
+              "name",
+              "status"
+            ],
+            "url": "/",
+            "version": "<empty>"
+          },
+          "text": ""
+        }
+      },
+      "extracted": {
+        "csrf": "<csrf#1>"
+      }
+    },
+    {
+      "id": "json-empty-object",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrf}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {}
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store, private",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Broadcast authorization requires a `socket_id` string."
+          }
+        }
+      }
+    },
+    {
+      "id": "json-no-body",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrf}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store, private",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Broadcast authorization requires a `socket_id` string."
+          }
+        }
+      }
+    },
+    {
+      "id": "json-malformed",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "x-xsrf-token": "{{csrf}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "raw": "{"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "The request body is not valid JSON."
+          }
+        }
+      }
+    },
+    {
+      "id": "json-wrong-types",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrf}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "socket_id": 1,
+            "channel_name": [
+              "a"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store, private",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Broadcast authorization requires a `socket_id` string."
+          }
+        }
+      }
+    },
+    {
+      "id": "json-socket-only",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrf}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "socket_id": "1234.5678"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store, private",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Broadcast authorization requires a `channel_name` string."
+          }
+        }
+      }
+    },
+    {
+      "id": "json-unauthenticated-private-channel",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrf}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "socket_id": "1234.5678",
+            "channel_name": "private-example-channel"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store, private",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Forbidden"
+          }
+        }
+      }
+    },
+    {
+      "id": "json-unknown-channel",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrf}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "socket_id": "1234.5678",
+            "channel_name": "private-does-not-exist"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store, private",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Forbidden"
+          }
+        }
+      }
+    },
+    {
+      "id": "form-empty",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "text/html",
+          "x-xsrf-token": "{{csrf}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "form": {
+            "a": "b"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store, private",
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Bad Request · Laravel",
+          "inertia": {
+            "component": "Error",
+            "props": {
+              "error": {
+                "message": "Bad Request",
+                "status": 400
+              },
+              "errors": {},
+              "head": [
+                "<title data-inertia=\"title\">Bad Request · Laravel</title>"
+              ],
+              "name": "Laravel",
+              "status": null
+            },
+            "sharedProps": [
+              "errors",
+              "head",
+              "name",
+              "status"
+            ],
+            "url": "/broadcasting/auth",
+            "version": "<empty>"
+          },
+          "text": ""
+        }
+      }
+    },
+    {
+      "id": "form-then-follow-up",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel",
+          "inertia": {
+            "component": "Welcome",
+            "props": {
+              "errors": {},
+              "head": [
+                "<title data-inertia=\"title\">Laravel</title>"
+              ],
+              "laravelVersion": "0.3.0",
+              "name": "Laravel",
+              "status": null
+            },
+            "sharedProps": [
+              "errors",
+              "head",
+              "name",
+              "status"
+            ],
+            "url": "/",
+            "version": "<empty>"
+          },
+          "text": ""
+        }
+      }
+    },
+    {
+      "id": "inertia-empty",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrf}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {}
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store, private",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-inertia": "true",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "component": "Error",
+            "props": {
+              "error": {
+                "message": "Bad Request",
+                "status": 400
+              },
+              "errors": {},
+              "head": [
+                "<title data-inertia=\"title\">Bad Request · Laravel</title>"
+              ],
+              "name": "Laravel",
+              "status": null
+            },
+            "sharedProps": [
+              "errors",
+              "head",
+              "name",
+              "status"
+            ],
+            "url": "/broadcasting/auth",
+            "version": "<empty>"
+          }
+        }
+      }
+    },
+    {
+      "id": "inertia-follow-up",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "headers": {
+          "x-inertia": "true"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-inertia": "true",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "component": "Welcome",
+            "props": {
+              "errors": {},
+              "head": [
+                "<title data-inertia=\"title\">Laravel</title>"
+              ],
+              "laravelVersion": "0.3.0",
+              "name": "Laravel",
+              "status": null
+            },
+            "sharedProps": [
+              "errors",
+              "head",
+              "name",
+              "status"
+            ],
+            "url": "/",
+            "version": "<empty>"
+          }
+        }
+      }
+    },
+    {
+      "id": "text-plain-body",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "text/plain",
+          "x-xsrf-token": "{{csrf}}"
+        },
+        "cookies": [
+          "XSRF-TOKEN",
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "raw": "socket_id=1.1"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store, private",
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          },
+          "XSRF-TOKEN": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": false,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Broadcast authorization requires a `socket_id` string."
+          }
+        }
+      }
+    }
+  ]
+}

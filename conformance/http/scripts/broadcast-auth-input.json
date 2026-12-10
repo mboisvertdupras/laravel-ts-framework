@@ -1,0 +1,70 @@
+{
+  "description": "What happens to a request that passes CSRF on POST /broadcasting/auth: malformed bodies, missing fields, unauthenticated access, per request style (JSON, classic form, Inertia). None of the three starters has a validated form route, so this is the closest shared input-handling surface; it checks status codes and error shapes only, not validation messages or old input.",
+  "steps": [
+    {
+      "id": "visit-home",
+      "request": { "method": "GET", "path": "/", "headers": { "accept": "text/html" } },
+      "extract": { "csrf": { "from": "csrf", "as": "header" } }
+    },
+    { "id": "json-empty-object", "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-xsrf-token": "{{csrf}}" }, "body": { "json": {} } } },
+    { "id": "json-no-body", "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-xsrf-token": "{{csrf}}" } } },
+    {
+      "id": "json-malformed",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "content-type": "application/json", "x-xsrf-token": "{{csrf}}" }, "body": { "raw": "{" } }
+    },
+    {
+      "id": "json-wrong-types",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-xsrf-token": "{{csrf}}" }, "body": { "json": { "socket_id": 1, "channel_name": ["a"] } } }
+    },
+    {
+      "id": "json-socket-only",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "x-xsrf-token": "{{csrf}}" }, "body": { "json": { "socket_id": "1234.5678" } } }
+    },
+    {
+      "id": "json-unauthenticated-private-channel",
+      "note": "A well-formed request for a private channel with nobody signed in. Each starter declares a different private channel.",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": { "accept": "application/json", "x-xsrf-token": "{{csrf}}" },
+        "body": { "json": { "socket_id": "1234.5678", "channel_name": "private-example-channel" } }
+      },
+      "perApp": {
+        "ts": {
+          "body": { "json": { "socket_id": "1234.5678", "channel_name": "private-posts.1" } }
+        }
+      }
+    },
+    {
+      "id": "json-unknown-channel",
+      "request": {
+        "method": "POST",
+        "path": "/broadcasting/auth",
+        "headers": { "accept": "application/json", "x-xsrf-token": "{{csrf}}" },
+        "body": { "json": { "socket_id": "1234.5678", "channel_name": "private-does-not-exist" } }
+      }
+    },
+    {
+      "id": "form-empty",
+      "note": "A classic form post that passes CSRF but fails the route's input check.",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "text/html", "x-xsrf-token": "{{csrf}}" }, "body": { "form": { "a": "b" } } }
+    },
+    {
+      "id": "form-then-follow-up",
+      "note": "A form error that redirects back would flash errors into this next page; observe the props.",
+      "request": { "method": "GET", "path": "/", "headers": { "accept": "text/html" } }
+    },
+    {
+      "id": "inertia-empty",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "x-inertia": "true", "x-xsrf-token": "{{csrf}}" }, "body": { "json": {} } }
+    },
+    {
+      "id": "inertia-follow-up",
+      "request": { "method": "GET", "path": "/", "headers": { "x-inertia": "true" } }
+    },
+    {
+      "id": "text-plain-body",
+      "request": { "method": "POST", "path": "/broadcasting/auth", "headers": { "accept": "application/json", "content-type": "text/plain", "x-xsrf-token": "{{csrf}}" }, "body": { "raw": "socket_id=1.1" } }
+    }
+  ]
+}

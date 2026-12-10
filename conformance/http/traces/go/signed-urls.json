@@ -1,0 +1,423 @@
+{
+  "script": "signed-urls",
+  "app": "go",
+  "steps": [
+    {
+      "id": "unsigned",
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    },
+    {
+      "id": "signature-garbage",
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download&expires=4102444800&signature=deadbeef",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    },
+    {
+      "id": "valid-no-expiry",
+      "compare": false,
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    },
+    {
+      "id": "valid-temporary",
+      "compare": false,
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "accept-ranges": "bytes",
+          "cache-control": "no-store, private",
+          "content-disposition": "inline; filename=\"probe.txt\"",
+          "content-length": "<length>",
+          "content-security-policy": "sandbox; default-src 'none'",
+          "content-type": "text/plain; charset=utf-8",
+          "last-modified": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "text",
+          "text": "probe"
+        }
+      }
+    },
+    {
+      "id": "valid-temporary-head",
+      "compare": false,
+      "request": {
+        "method": "HEAD",
+        "path": "/storage/private/local/probe.txt?operation=download",
+        "headers": {},
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "accept-ranges": "bytes",
+          "cache-control": "no-store, private",
+          "content-disposition": "inline; filename=\"probe.txt\"",
+          "content-length": "<length>",
+          "content-security-policy": "sandbox; default-src 'none'",
+          "content-type": "text/plain; charset=utf-8",
+          "last-modified": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "expired",
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": -3600
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    },
+    {
+      "id": "expired-html",
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": -3600
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "html",
+          "title": "404 Not Found",
+          "inertia": null,
+          "text": "404 Not Found 404 Not Found"
+        }
+      }
+    },
+    {
+      "id": "tampered-signature",
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-signature-html",
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "html",
+          "title": "404 Not Found",
+          "inertia": null,
+          "text": "404 Not Found 404 Not Found"
+        }
+      }
+    },
+    {
+      "id": "tampered-added-query",
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "query"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-dropped-expires",
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "drop-expires"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-extended-expiry",
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download&expires=4102444800&signature=00",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    },
+    {
+      "id": "tampered-path",
+      "compare": false,
+      "request": {
+        "method": "GET",
+        "path": "/storage/private/local/probe.txt?operation=download",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "path"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-request-id": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Not Found"
+          }
+        }
+      }
+    }
+  ]
+}
