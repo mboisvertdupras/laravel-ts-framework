@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { inertia, renderViteTags, resolveInertiaResponse } from "../src";
+import {
+  InertiaDevtoolsRecorder,
+  inertia,
+  matchesHostPattern,
+  parseDevtoolsHosts,
+  renderViteTags,
+  resolveInertiaResponse,
+} from "../src";
 
 describe("Suite 8: Inertia v3 & Vite Plus Protocol", () => {
   test("returns 409 Conflict with X-Inertia-Location on asset version mismatch", async () => {
@@ -207,5 +214,57 @@ describe("Suite 8: Inertia v3 & Vite Plus Protocol", () => {
       config: { devtools: true, devtoolsRecorder: recorder },
     });
     expect(recorder.entries()).toHaveLength(1);
+  });
+
+  // rust devtools_records_listed_hosts_from_any_address, go TestInertiaDevToolsRecordsListedHostsFromAnyAddress.
+  describe("INERTIA_DEVTOOLS_HOSTS", () => {
+    const recordsOn = async (
+      origin: string,
+      devtoolsHosts: string | readonly string[] | undefined,
+      options: { appEnv?: string; devtools?: boolean } = {},
+    ) => {
+      const recorder = new InertiaDevtoolsRecorder();
+      await resolveInertiaResponse({
+        payload: inertia.render("Settings", { name: "Avery" }),
+        request: new Request(`${origin}/settings`, { headers: { "x-inertia": "true" } }),
+        url: new URL(`${origin}/settings`),
+        appEnv: options.appEnv ?? "local",
+        devtoolsHosts,
+        config: { devtools: options.devtools ?? true, devtoolsRecorder: recorder },
+      });
+      return recorder.entries().length === 1;
+    };
+
+    test("records on a listed wildcard host from any address, and not on lookalikes", async () => {
+      expect(await recordsOn("https://dev.tunnel.test", "*.tunnel.test")).toBe(true);
+      expect(await recordsOn("https://a.b.tunnel.test", "*.tunnel.test")).toBe(true);
+      expect(await recordsOn("https://tunnel.test.example", "*.tunnel.test")).toBe(false);
+      expect(await recordsOn("https://tunnel.test", "*.tunnel.test")).toBe(false);
+      expect(await recordsOn("https://eviltunnel.test", "*.tunnel.test")).toBe(false);
+      expect(await recordsOn("https://dev.tunnel.test.evil.com", "*.tunnel.test")).toBe(false);
+      expect(await recordsOn("https://staging.example.com", undefined)).toBe(false);
+    });
+
+    test("matches exact hosts case-insensitively, ignoring the port, from a comma-separated list", async () => {
+      const list = " Dev.Example.COM , *.tunnel.test ,, ";
+      expect(await recordsOn("https://dev.example.com", list)).toBe(true);
+      expect(await recordsOn("https://dev.example.com:8443", list)).toBe(true);
+      expect(await recordsOn("https://DEV.example.com", list)).toBe(true);
+      expect(await recordsOn("https://x.dev.example.com", list)).toBe(false);
+      expect(await recordsOn("https://x.tunnel.test", ["*.Tunnel.Test"])).toBe(true);
+    });
+
+    test("loopback still records, and a listed host records only in the local environment with DevTools on", async () => {
+      expect(await recordsOn("http://localhost:3000", "*.tunnel.test")).toBe(true);
+      expect(await recordsOn("https://dev.tunnel.test", "*.tunnel.test", { appEnv: "production" })).toBe(false);
+      expect(await recordsOn("https://dev.tunnel.test", "*.tunnel.test", { devtools: false })).toBe(false);
+    });
+
+    test("an empty list adds nothing", async () => {
+      expect(await recordsOn("https://dev.tunnel.test", "")).toBe(false);
+      expect(await recordsOn("https://dev.tunnel.test", " , ")).toBe(false);
+      expect(parseDevtoolsHosts("a, b ,,c")).toEqual(["a", "b", "c"]);
+      expect(matchesHostPattern("*", "anything.test")).toBe(false);
+    });
   });
 });

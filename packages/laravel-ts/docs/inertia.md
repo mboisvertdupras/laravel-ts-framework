@@ -9,4 +9,5 @@
 - Mismatched `X-Inertia-Version` on `GET` Inertia visits returns `409 Conflict` with `X-Inertia-Location`.
 - History & fragment helpers: `inertia.clearHistory(session)`, `inertia.preserveFragment(session)` (persist until next page render), and `encryptHistory`.
 - Local DevTools: `InertiaDevtoolsRecorder` records non-sensitive page metadata when `APP_ENV=local` over loopback (`localhost` / `127.0.0.1`).
+  - To reach the app through another host, such as a tunnel or a remote development environment, list it in `INERTIA_DEVTOOLS_HOSTS` (comma-separated, declared in your `env` schema like `APP_ENV`): `INERTIA_DEVTOOLS_HOSTS=*.ngrok.app,dev.example.com`. An entry matches the request host case-insensitively and ignores the port; `*.example.com` matches every subdomain (any depth) of `example.com`, not `example.com` itself. Requests to listed hosts record from any address, still only with `APP_ENV=local` and `devtools: true`.
 - Configure Vite Plus dev/manifest tags, history encryption, DevTools, and optional SSR via `inertiaMiddleware({ version, vite, ssr, share, encryptHistory, devtools, devtoolsRecorder })`.

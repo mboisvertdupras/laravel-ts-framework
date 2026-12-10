@@ -61,7 +61,8 @@ export interface InertiaDevtoolsEntry {
 }
 
 /**
- * In-memory ring buffer for local Inertia DevTools inspection (only records when APP_ENV=local & loopback).
+ * In-memory ring buffer for local Inertia DevTools inspection (only records when APP_ENV=local, on a loopback host
+ * or one listed in `INERTIA_DEVTOOLS_HOSTS`).
  */
 export class InertiaDevtoolsRecorder {
   private readonly items: InertiaDevtoolsEntry[] = [];
@@ -229,6 +230,34 @@ export interface ResolveInertiaOptions {
   readonly session?: { pull<T = unknown>(key: string): T | undefined } | null;
   readonly appEnv?: string;
   readonly routePath?: string;
+  /**
+   * `INERTIA_DEVTOOLS_HOSTS`: hosts besides loopback that DevTools records on in the local environment, as a
+   * comma-separated string or a list. Entries match the request host case-insensitively; `*.example.com` matches
+   * every subdomain of `example.com` (not `example.com` itself).
+   */
+  readonly devtoolsHosts?: string | readonly string[];
+}
+
+/** Splits `INERTIA_DEVTOOLS_HOSTS` (or a list of patterns) into trimmed, non-empty host patterns. */
+export function parseDevtoolsHosts(value: string | readonly string[] | null | undefined): string[] {
+  const parts = typeof value === "string" ? value.split(",") : (value ?? []);
+  return parts.map((part) => part.trim()).filter((part) => part !== "");
+}
+
+/** Whether `host` (no port) matches a host pattern: an exact host, or `*.example.com` for any subdomain. */
+export function matchesHostPattern(pattern: string, host: string): boolean {
+  const candidate = host.toLowerCase();
+  const wanted = pattern.toLowerCase();
+  if (wanted.startsWith("*.")) {
+    const parent = wanted.slice(2);
+    return parent !== "" && candidate.length > parent.length + 1 && candidate.endsWith(`.${parent}`);
+  }
+  return candidate === wanted;
+}
+
+function isDevtoolsHost(url: URL, listed: string | readonly string[] | undefined): boolean {
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "::1") return true;
+  return parseDevtoolsHosts(listed).some((pattern) => matchesHostPattern(pattern, url.hostname));
 }
 
 /**
@@ -240,7 +269,7 @@ export interface ResolveInertiaOptions {
  * - Vite Plus dev/manifest HTML tags & optional SSR hook
  */
 export async function resolveInertiaResponse(options: ResolveInertiaOptions): Promise<Response> {
-  const { payload, request, url, shared = {}, errors, config, session, appEnv, routePath } = options;
+  const { payload, request, url, shared = {}, errors, config, session, appEnv, routePath, devtoolsHosts } = options;
   const version = typeof config?.version === "function" ? config.version() : (config?.version ?? "1");
   const isInertia = request.headers.get("x-inertia") === "true";
 
@@ -333,7 +362,7 @@ export async function resolveInertiaResponse(options: ResolveInertiaOptions): Pr
     config?.devtools &&
     config.devtoolsRecorder &&
     appEnv === "local" &&
-    (url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "::1")
+    isDevtoolsHost(url, devtoolsHosts)
   ) {
     config.devtoolsRecorder.record({
       timestamp: Date.now(),

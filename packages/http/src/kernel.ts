@@ -216,6 +216,10 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
   const errorHooks =
     options.errors ?? ((booted.definition as { errors?: HttpErrorOptions }).errors);
   const bodyTimeoutMs = resolveBodyTimeoutMs(booted.env);
+  const devtoolsHosts = (booted.env as Record<string, unknown> | undefined)?.INERTIA_DEVTOOLS_HOSTS as
+    | string
+    | readonly string[]
+    | undefined;
 
   const getLoginUrl = (): string => {
     try {
@@ -541,6 +545,7 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
               inertiaCfg,
               appEnv,
               entry.path,
+              devtoolsHosts,
             );
             span.setAttribute("http.status_code", response.status);
             return response;
@@ -648,6 +653,7 @@ async function finalizeResponse(
   inertiaCfg?: InertiaMiddlewareConfig,
   appEnv = "production",
   routePath?: string,
+  devtoolsHosts?: string | readonly string[],
 ): Promise<Response> {
   if (result instanceof Response) {
     return result;
@@ -693,6 +699,7 @@ async function finalizeResponse(
       session,
       appEnv,
       routePath,
+      devtoolsHosts,
     });
   }
 
