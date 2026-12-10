@@ -4,11 +4,24 @@ import { redirect } from "./responses";
 
 export type NextMiddleware = () => Promise<HandlerResponse>;
 
+/**
+ * Headers a middleware wants on every response of the groups it is registered in, including the answers the
+ * kernel builds itself (Inertia pages, redirects, 404/405, CSRF failures, validation redirects).
+ */
+export interface ResponseHeadersHook {
+  /** Headers for one response; `nonce` is that request's CSP nonce when `cspNonce` is configured. */
+  readonly headers: (nonce?: string) => Record<string, string>;
+  /** Creates a nonce for a response that no middleware ran for (an unmatched route). */
+  readonly cspNonce?: () => string;
+}
+
 export type MiddlewareFn<TCtx = any> = ((
   ctx: TCtx,
   next: NextMiddleware,
 ) => Promise<HandlerResponse> | HandlerResponse) & {
   isCors?: boolean;
+  /** Set by `securityHeadersMiddleware`: the kernel applies these headers to every response of the group. */
+  responseHeaders?: ResponseHeadersHook;
 };
 
 export interface MiddlewareConfig<TCtx = any> {
@@ -36,6 +49,15 @@ export function withResponseHeaders(res: HandlerResponse, extra: Record<string, 
     };
   }
   return res;
+}
+
+/** Adds `extra` to a response without replacing a header the response already carries. */
+export function withMissingResponseHeaders(res: Response, extra: Record<string, string>): Response {
+  const missing = Object.entries(extra).filter(([name]) => !res.headers.has(name));
+  if (missing.length === 0) return res;
+  const headers = new Headers(res.headers);
+  for (const [name, value] of missing) headers.set(name, value);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
 export interface CorsOptions {
@@ -107,16 +129,13 @@ export interface SecurityHeadersOptions {
 }
 
 /**
- * Adds standard hardening response headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, optional `HSTS` & `CSP`).
+ * Adds standard hardening response headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, optional `HSTS` & `CSP`)
+ * to every response of the group it is registered in: handler responses, Inertia pages, redirects, and the kernel's own
+ * answers (404, 405, CSRF failures, validation redirects). A header a response already carries is kept.
  * When `cspNonce` is provided, substitutes `{nonce}` inside `contentSecurityPolicy` and attaches `ctx.cspNonce`.
  */
 export function securityHeadersMiddleware<TCtx = any>(options: SecurityHeadersOptions = {}): MiddlewareFn<TCtx> {
-  return async (ctx, next) => {
-    const nonce = options.cspNonce?.();
-    if (nonce && typeof ctx === "object" && ctx !== null) {
-      (ctx as { cspNonce?: string }).cspNonce = nonce;
-    }
-    const res = await next();
+  const headers = (nonce?: string): Record<string, string> => {
     const extra: Record<string, string> = {
       "x-content-type-options": "nosniff",
       "x-frame-options": options.frameOptions ?? "SAMEORIGIN",
@@ -130,8 +149,19 @@ export function securityHeadersMiddleware<TCtx = any>(options: SecurityHeadersOp
         ? options.contentSecurityPolicy.replaceAll("{nonce}", nonce)
         : options.contentSecurityPolicy;
     }
-    return withResponseHeaders(res, extra);
+    return extra;
   };
+
+  const mw: MiddlewareFn<TCtx> = async (ctx, next) => {
+    const nonce = options.cspNonce?.();
+    if (nonce && typeof ctx === "object" && ctx !== null) {
+      (ctx as { cspNonce?: string }).cspNonce = nonce;
+    }
+    const res = await next();
+    return withResponseHeaders(res, headers(nonce));
+  };
+  mw.responseHeaders = { headers, cspNonce: options.cspNonce };
+  return mw;
 }
 
 /**

@@ -38,8 +38,10 @@ import { createCsrfToken, verifyCsrfRequest } from "./csrf";
 import {
   resolveBuiltInMiddleware,
   runMiddlewarePipeline,
+  withMissingResponseHeaders,
   type MiddlewareConfig,
   type MiddlewareFn,
+  type ResponseHeadersHook,
 } from "./middleware";
 import { RadixRouter } from "./radix-router";
 import type { HandlerResponse, RedirectResponsePayload } from "./responses";
@@ -209,6 +211,25 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
   const webGlobalFns = webMiddlewareItems.filter((m): m is MiddlewareFn<any> => typeof m === "function");
   const apiGlobalFns = middlewareCfg.api ?? [];
 
+  // Hooks of middleware such as `securityHeadersMiddleware()`: they decorate every response of a group, also
+  // the ones no middleware pipeline produced (404, 405, preflight, body timeout) and the ones that are not
+  // plain `Response` payloads (Inertia pages, redirects).
+  const hooksOf = (fns: readonly (MiddlewareFn<any> | undefined)[]): ResponseHeadersHook[] =>
+    fns.flatMap((fn) => (fn?.responseHeaders ? [fn.responseHeaders] : []));
+  const webHeaderHooks = hooksOf(webGlobalFns);
+  const apiHeaderHooks = hooksOf(apiGlobalFns);
+  const withHookHeaders = (response: Response, hooks: readonly ResponseHeadersHook[], nonce?: string): Response => {
+    if (hooks.length === 0) return response;
+    const extra: Record<string, string> = {};
+    for (const hook of hooks) {
+      const own = nonce ?? hook.cspNonce?.();
+      for (const [name, value] of Object.entries(hook.headers(own))) {
+        if (!(name in extra)) extra[name] = value;
+      }
+    }
+    return withMissingResponseHeaders(response, extra);
+  };
+
   const appEnv =
     typeof (booted.env as Record<string, unknown> | undefined)?.APP_ENV === "string"
       ? String((booted.env as Record<string, unknown>).APP_ENV)
@@ -240,29 +261,32 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
     },
     async fetch(request, runtime) {
       const url = new URL(request.url);
+      const isApiPath = url.pathname === "/api" || url.pathname.startsWith("/api/");
+      const pathHeaderHooks = isApiPath ? apiHeaderHooks : webHeaderHooks;
       if (request.method.toUpperCase() === "OPTIONS") {
-        const isApiPreflight = url.pathname === "/api" || url.pathname.startsWith("/api/");
-        const preflightMiddlewares = isApiPreflight ? apiGlobalFns : webGlobalFns;
+        const preflightMiddlewares = isApiPath ? apiGlobalFns : webGlobalFns;
         const corsFn = preflightMiddlewares.find((fn) => fn.isCors);
         if (corsFn) {
           const res = await corsFn({ request } as any, async () => new Response(null, { status: 204 }));
-          if (res instanceof Response) return res;
+          if (res instanceof Response) return withHookHeaders(res, pathHeaderHooks);
         }
       }
 
       const lookup = router.match(request.method, url.pathname);
-      const isApiPath = url.pathname === "/api" || url.pathname.startsWith("/api/");
 
       if (lookup.kind === "not_found") {
-        return renderError(
-          new ModelNotFoundError("Route"),
-          request,
-          null,
-          getLoginUrl,
-          inertiaCfg,
-          isApiPath ? "api" : "web",
-          undefined,
-          errorHooks,
+        return withHookHeaders(
+          await renderError(
+            new ModelNotFoundError("Route"),
+            request,
+            null,
+            getLoginUrl,
+            inertiaCfg,
+            isApiPath ? "api" : "web",
+            undefined,
+            errorHooks,
+          ),
+          pathHeaderHooks,
         );
       }
 
@@ -272,23 +296,34 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
           lookup.group === "api" ||
           isApiPath ||
           (request.headers.get("accept") ?? "").includes("application/json");
+        const hooks = lookup.group === "api" ? apiHeaderHooks : webHeaderHooks;
         if (wantsJson) {
-          return new Response(JSON.stringify({ message: "Method Not Allowed" }), {
-            status: 405,
-            headers: {
-              "content-type": "application/json; charset=utf-8",
-              Allow: allow,
-            },
-          });
+          return withHookHeaders(
+            new Response(JSON.stringify({ message: "Method Not Allowed" }), {
+              status: 405,
+              headers: {
+                "content-type": "application/json; charset=utf-8",
+                Allow: allow,
+              },
+            }),
+            hooks,
+          );
         }
-        return new Response("Method Not Allowed", {
-          status: 405,
-          headers: { Allow: allow },
-        });
+        return withHookHeaders(
+          new Response("Method Not Allowed", {
+            status: 405,
+            headers: { Allow: allow },
+          }),
+          hooks,
+        );
       }
 
       const { entry, params } = lookup.match;
       const isApi = entry.group === "api";
+      const headerHooks = hooksOf([
+        ...(isApi ? apiGlobalFns : webGlobalFns),
+        ...entry.middleware.map((name) => aliases[name]),
+      ]);
 
       // Stateless API fast path: skip cookie parsing, session decryption, and CSRF work entirely.
       let incomingCookies: Map<string, string> | null = null;
@@ -333,15 +368,18 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
           }
         } catch (error) {
           if (!(error instanceof RequestBodyTimeoutError)) throw error;
-          return renderError(
-            new HttpAbortError(408, error.message, { connection: "close" }),
-            request,
-            null,
-            getLoginUrl,
-            inertiaCfg,
-            entry.group,
-            undefined,
-            errorHooks,
+          return withHookHeaders(
+            await renderError(
+              new HttpAbortError(408, error.message, { connection: "close" }),
+              request,
+              null,
+              getLoginUrl,
+              inertiaCfg,
+              entry.group,
+              undefined,
+              errorHooks,
+            ),
+            headerHooks,
           );
         }
       }
@@ -559,7 +597,7 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
           },
         );
 
-        const withTrace = attachTraceHeader(finalResponse, activeTraceparent);
+        const withTrace = withHookHeaders(attachTraceHeader(finalResponse, activeTraceparent), headerHooks, ctx.cspNonce);
         if (isApi && pendingSetCookies.length === 0) {
           return withTrace;
         }
@@ -575,7 +613,11 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
           ctx.cspNonce,
           errorHooks,
         );
-        const withTrace = activeTraceparent ? attachTraceHeader(errorResponse, activeTraceparent) : errorResponse;
+        const withTrace = withHookHeaders(
+          activeTraceparent ? attachTraceHeader(errorResponse, activeTraceparent) : errorResponse,
+          headerHooks,
+          ctx.cspNonce,
+        );
         if (isApi && pendingSetCookies.length === 0) {
           return withTrace;
         }
