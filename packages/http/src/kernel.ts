@@ -46,7 +46,7 @@ import {
 import { RadixRouter } from "./radix-router";
 import type { HandlerResponse, RedirectResponsePayload } from "./responses";
 import { RouteGroup, type RouteHandler } from "./route-group";
-import { SESSION_COOKIE_NAME, SessionStore, type SessionDriver } from "./session";
+import { SESSION_COOKIE_NAME, SessionStore, resolveSessionMaxAge, type SessionDriver } from "./session";
 import { UploadedFile } from "./uploads";
 import { renderBuiltInErrorPage } from "./view";
 
@@ -237,6 +237,7 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
   const errorHooks =
     options.errors ?? ((booted.definition as { errors?: HttpErrorOptions }).errors);
   const bodyTimeoutMs = resolveBodyTimeoutMs(booted.env);
+  const sessionMaxAge = resolveSessionMaxAge(booted.env);
   const devtoolsHosts = (booted.env as Record<string, unknown> | undefined)?.INERTIA_DEVTOOLS_HOSTS as
     | string
     | readonly string[]
@@ -605,7 +606,10 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
         if (isApi && pendingSetCookies.length === 0) {
           return withTrace;
         }
-        return await attachCookies(withTrace, session, booted.appKey, booted.clock.unixSeconds(), pendingSetCookies);
+        return await attachCookies(withTrace, session, booted.appKey, booted.clock.unixSeconds(), pendingSetCookies, {
+          maxAge: sessionMaxAge,
+          incoming: incomingCookies?.get(SESSION_COOKIE_NAME),
+        });
       } catch (error) {
         const errorResponse = await renderError(
           error,
@@ -625,7 +629,10 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
         if (isApi && pendingSetCookies.length === 0) {
           return withTrace;
         }
-        return await attachCookies(withTrace, session, booted.appKey, booted.clock.unixSeconds(), pendingSetCookies);
+        return await attachCookies(withTrace, session, booted.appKey, booted.clock.unixSeconds(), pendingSetCookies, {
+          maxAge: sessionMaxAge,
+          incoming: incomingCookies?.get(SESSION_COOKIE_NAME),
+        });
       }
     },
   };
@@ -908,15 +915,29 @@ async function attachCookies(
   appKey: string,
   nowUnixSeconds: number,
   extraCookies: readonly string[],
+  sessionCookie: { readonly maxAge?: number; readonly incoming?: string } = {},
 ): Promise<Response> {
   const writeSession = session !== null && session.hasChanges();
-  if (!writeSession && extraCookies.length === 0) {
+  // An unchanged session that arrived in a valid cookie gets that same cookie back with a fresh `Max-Age`, so
+  // the lifetime counts from the last request, not from the last change.
+  const renewSession =
+    !writeSession && session !== null && sessionCookie.maxAge !== undefined && sessionCookie.incoming !== undefined;
+  if (!writeSession && !renewSession && extraCookies.length === 0) {
     return response;
   }
 
   const headers = new Headers(response.headers);
   if (writeSession) {
-    headers.append("set-cookie", await session.toSetCookieHeader(appKey, nowUnixSeconds));
+    headers.append("set-cookie", await session.toSetCookieHeader(appKey, nowUnixSeconds, sessionCookie.maxAge));
+  } else if (renewSession) {
+    headers.append(
+      "set-cookie",
+      serializeCookie(SESSION_COOKIE_NAME, sessionCookie.incoming!, {
+        httpOnly: true,
+        sameSite: "Lax",
+        maxAge: sessionCookie.maxAge,
+      }),
+    );
   }
   for (const cookie of extraCookies) {
     headers.append("set-cookie", cookie);

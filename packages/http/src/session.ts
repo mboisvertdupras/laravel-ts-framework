@@ -3,6 +3,25 @@ import { sealCookieValue, serializeCookie, unsealCookieValue } from "./cookies";
 
 export const SESSION_COOKIE_NAME = "laravel_session";
 
+/** How long an idle session lasts when `SESSION_LIFETIME` is not set, in minutes. */
+export const DEFAULT_SESSION_LIFETIME_MINUTES = 120;
+
+/**
+ * The `Max-Age`, in seconds, of the session cookie: `SESSION_LIFETIME` minutes (a positive number, default 120),
+ * or `undefined` when `SESSION_EXPIRE_ON_CLOSE` is on (`true`, `1`, `yes`, `on`) so the cookie ends with the browser session.
+ */
+export function resolveSessionMaxAge(env: unknown): number | undefined {
+  const values = (env ?? {}) as Record<string, unknown>;
+  const closing = values.SESSION_EXPIRE_ON_CLOSE;
+  if (closing === true || (typeof closing === "string" && /^(true|1|yes|on)$/i.test(closing.trim()))) {
+    return undefined;
+  }
+  const raw = values.SESSION_LIFETIME;
+  const minutes = raw === undefined || raw === null || raw === "" ? NaN : Number(raw);
+  const lifetime = Number.isFinite(minutes) && minutes > 0 ? minutes : DEFAULT_SESSION_LIFETIME_MINUTES;
+  return Math.max(1, Math.floor(lifetime * 60));
+}
+
 export interface SessionPayload {
   id: string;
   csrfToken: string;
@@ -229,7 +248,11 @@ export class SessionStore {
     );
   }
 
-  async toSetCookieHeader(appKey: string, nowUnixSeconds = Math.floor(Date.now() / 1_000)): Promise<string> {
+  async toSetCookieHeader(
+    appKey: string,
+    nowUnixSeconds = Math.floor(Date.now() / 1_000),
+    maxAge?: number,
+  ): Promise<string> {
     const toPersist: SessionPayload = {
       id: this.payload.id,
       csrfToken: this.payload.csrfToken,
@@ -249,6 +272,7 @@ export class SessionStore {
       return serializeCookie(SESSION_COOKIE_NAME, sealedId, {
         httpOnly: true,
         sameSite: "Lax",
+        maxAge,
       });
     }
 
@@ -256,6 +280,7 @@ export class SessionStore {
     return serializeCookie(SESSION_COOKIE_NAME, sealed, {
       httpOnly: true,
       sameSite: "Lax",
+      maxAge,
     });
   }
 }

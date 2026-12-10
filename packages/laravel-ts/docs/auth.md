@@ -1,6 +1,7 @@
 # Authentication, Authorization & Secret Hygiene
 
 - **Web routes:** Encrypted AES-256-GCM cookie sessions (`laravel_session`) + HMAC-SHA256 CSRF protection (`403` `TokenMismatchError` + `X-CSRF-Error: token-mismatch` on mismatch). Unauthenticated web requests redirect to the named `login` route (fallback `/login`).
+- **Session lifetime:** The session cookie carries `Max-Age` of `SESSION_LIFETIME` minutes (default `120`, so `7200` seconds); a value that is not a positive number means the default. Every web response to a request that arrived with a valid session cookie sends the cookie again with a fresh `Max-Age`, so the lifetime counts from the last request. With `SESSION_EXPIRE_ON_CLOSE=true` (also `1`, `yes`, `on`) the cookie has no `Max-Age` or `Expires` and ends with the browser session. Both settings are read from the validated `env`, so declare `SESSION_LIFETIME` and `SESSION_EXPIRE_ON_CLOSE` in your env schema. Stateless `/api` routes have no session cookie.
 - **API routes:** Stateless Bearer tokens issued via `ctx.auth.issueToken(user, { expiresIn })` and verified via Web Crypto + `Clock` (`401` on failure).
 - **Authorization:** Authentication never implies authorization. Define policies with `definePolicy<SafeUser, Model>(...)` and check with `ctx.authorize(PostPolicy.update, post)` or `defineInput({ authorize: ... })`.
 - **Secrets (`LTS004`):** Wrap hashes/tokens in `PasswordHash` and `RememberToken`. Both throw in `toJSON()`, and `json()` / `inertia.render()` enforce `JsonSafe<T>` at compile time.
