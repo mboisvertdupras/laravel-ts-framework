@@ -1,5 +1,5 @@
 {
-  "description": "Inertia protocol on GET / (the one Inertia route all three starters share): page object in HTML and as JSON, Vary, asset version mismatch (409 + X-Inertia-Location), partial reloads, and how 404/405 answer an Inertia request. Redirect-after-PUT/PATCH/DELETE (303) and external redirects (409) have no shared route; see README.",
+  "description": "Inertia protocol on GET / (the one Inertia route all three starters share): page object in HTML and as JSON, Vary, asset version mismatch (409 + X-Inertia-Location), partial reloads, and how 404/405 answer an Inertia request. Redirects after PUT/PATCH/DELETE (303) and the external redirect (409) need routes the starters do not share; scripts/redirects.json covers them with the conformance overlay.",
   "steps": [
     {
       "id": "html-visit",

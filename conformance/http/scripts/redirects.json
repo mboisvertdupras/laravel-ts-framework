@@ -1,0 +1,61 @@
+{
+  "description": "Redirects from POST, PUT, PATCH and DELETE /_conformance/thing (each answers with a redirect to /_conformance/state) and the external redirect GET /_conformance/away. Laravel answers 302, and 303 only when an Inertia request used PUT, PATCH or DELETE; an Inertia request to an external URL gets 409 with X-Inertia-Location, a plain request 302.",
+  "steps": [
+    {
+      "id": "visit-form",
+      "request": { "method": "GET", "path": "/_conformance/form", "headers": { "accept": "text/html" } },
+      "extract": { "csrfHeader": { "from": "csrf", "as": "header" } }
+    },
+
+    { "id": "post-html", "request": { "method": "POST", "path": "/_conformance/thing", "headers": { "accept": "text/html", "x-xsrf-token": "{{csrfHeader}}" } } },
+    { "id": "put-html", "request": { "method": "PUT", "path": "/_conformance/thing", "headers": { "accept": "text/html", "x-xsrf-token": "{{csrfHeader}}" } } },
+    { "id": "patch-html", "request": { "method": "PATCH", "path": "/_conformance/thing", "headers": { "accept": "text/html", "x-xsrf-token": "{{csrfHeader}}" } } },
+    { "id": "delete-html", "request": { "method": "DELETE", "path": "/_conformance/thing", "headers": { "accept": "text/html", "x-xsrf-token": "{{csrfHeader}}" } } },
+
+    { "id": "post-json", "request": { "method": "POST", "path": "/_conformance/thing", "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" } } },
+    { "id": "put-json", "request": { "method": "PUT", "path": "/_conformance/thing", "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" } } },
+    { "id": "delete-json", "request": { "method": "DELETE", "path": "/_conformance/thing", "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" } } },
+
+    { "id": "post-inertia", "request": { "method": "POST", "path": "/_conformance/thing", "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true", "x-xsrf-token": "{{csrfHeader}}" } } },
+    { "id": "put-inertia", "request": { "method": "PUT", "path": "/_conformance/thing", "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true", "x-xsrf-token": "{{csrfHeader}}" } } },
+    { "id": "patch-inertia", "request": { "method": "PATCH", "path": "/_conformance/thing", "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true", "x-xsrf-token": "{{csrfHeader}}" } } },
+    { "id": "delete-inertia", "request": { "method": "DELETE", "path": "/_conformance/thing", "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true", "x-xsrf-token": "{{csrfHeader}}" } } },
+
+    {
+      "id": "put-inertia-json-body",
+      "note": "An Inertia PUT as the client sends it: a JSON body.",
+      "request": {
+        "method": "PUT",
+        "path": "/_conformance/thing",
+        "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true", "x-xsrf-token": "{{csrfHeader}}" },
+        "body": { "json": { "title": "x" } }
+      }
+    },
+    {
+      "id": "put-spoofed-inertia",
+      "note": "A POST that spoofs PUT with _method, from an Inertia form: the spoofed method decides the redirect status.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/thing",
+        "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true", "x-xsrf-token": "{{csrfHeader}}" },
+        "body": { "form": { "_method": "PUT" } }
+      }
+    },
+
+    { "id": "away-html", "request": { "method": "GET", "path": "/_conformance/away", "headers": { "accept": "text/html" } } },
+    { "id": "away-json", "request": { "method": "GET", "path": "/_conformance/away", "headers": { "accept": "application/json" } } },
+    {
+      "id": "away-inertia",
+      "note": "An Inertia visit cannot follow a redirect to another origin: 409 with X-Inertia-Location makes the client do a full page load.",
+      "request": { "method": "GET", "path": "/_conformance/away", "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true" } }
+    },
+    {
+      "id": "away-inertia-with-version",
+      "request": { "method": "GET", "path": "/_conformance/away", "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true", "x-inertia-version": "stale-version" } }
+    },
+    {
+      "id": "away-head",
+      "request": { "method": "HEAD", "path": "/_conformance/away", "headers": { "accept": "text/html" } }
+    }
+  ]
+}

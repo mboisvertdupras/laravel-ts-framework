@@ -1,0 +1,284 @@
+{
+  "description": "Validation failures on POST /_conformance/validate (a route the harness adds to each app, see overlays/): name required|max 5, email required|email, age required|integer|between 18 and 99. Covers the three ways an app answers a failure: JSON clients get 422 with message and errors; a classic form post gets a redirect back with the errors and the old input in the session, read on the next page (GET /_conformance/state); an Inertia request gets a redirect back and the errors arrive in the `errors` prop of the next Inertia visit (GET /_conformance/form). Also what 'back' means without a Referer, flash lifetime, and the order of CSRF and validation.",
+  "steps": [
+    {
+      "id": "visit-form",
+      "note": "A first GET sets the session and the previous URL a redirect back can use.",
+      "request": { "method": "GET", "path": "/_conformance/form", "headers": { "accept": "text/html" } },
+      "extract": {
+        "csrfHeader": { "from": "csrf", "as": "header" },
+        "csrfField": { "from": "csrf", "as": "field" }
+      }
+    },
+
+    {
+      "id": "json-invalid-all",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" },
+        "body": { "json": { "name": "abcdefg", "email": "nope", "age": 5 } }
+      }
+    },
+    {
+      "id": "json-empty",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" },
+        "body": { "json": {} }
+      }
+    },
+    {
+      "id": "json-empty-strings",
+      "note": "Empty strings count as missing (ConvertEmptyStringsToNull).",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" },
+        "body": { "json": { "name": "", "email": "", "age": "" } }
+      }
+    },
+    {
+      "id": "json-wrong-type",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" },
+        "body": { "json": { "name": "ok", "email": "a@example.com", "age": "abc" } }
+      }
+    },
+    {
+      "id": "json-one-error",
+      "note": "One failing field: the message has no 'and N more' suffix.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" },
+        "body": { "json": { "name": "ok", "email": "a@example.com", "age": 17 } }
+      }
+    },
+    {
+      "id": "json-boundary-ok",
+      "note": "Name of exactly 5 characters and age 99 pass.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" },
+        "body": { "json": { "name": "abcde", "email": "a@example.com", "age": 99 } }
+      }
+    },
+    {
+      "id": "json-numeric-string-age",
+      "note": "Age sent as the text '30'.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "application/json", "x-xsrf-token": "{{csrfHeader}}" },
+        "body": { "json": { "name": "ok", "email": "a@example.com", "age": "30" } }
+      }
+    },
+    {
+      "id": "json-malformed-body",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "application/json", "content-type": "application/json", "x-xsrf-token": "{{csrfHeader}}" },
+        "body": { "raw": "{not json" }
+      }
+    },
+    {
+      "id": "json-body-ajax-any-accept",
+      "note": "A JSON body with Accept */* and X-Requested-With: XMLHttpRequest. Laravel treats an XHR that accepts anything as expecting JSON.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "x-requested-with": "XMLHttpRequest", "x-xsrf-token": "{{csrfHeader}}" },
+        "body": { "json": { "name": "abcdefg", "email": "a@example.com", "age": 30 } }
+      }
+    },
+    {
+      "id": "json-no-csrf-token",
+      "note": "CSRF is checked before validation: the invalid body never gets as far as the rules.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "application/json" },
+        "body": { "json": { "name": "abcdefg", "email": "nope", "age": 5 } }
+      }
+    },
+
+    {
+      "id": "form-invalid",
+      "note": "A browser form post (urlencoded, with the _token field) from the form page: redirect back, errors and old input into the session.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "text/html", "referer": "{{origin}}/_conformance/form" },
+        "body": { "form": { "_token": "{{csrfField}}", "name": "abcdefg", "email": "nope", "age": "5" } }
+      }
+    },
+    {
+      "id": "form-state-after-invalid",
+      "note": "The page the redirect leads to lists the flashed errors and old input.",
+      "request": { "method": "GET", "path": "/_conformance/state", "headers": { "accept": "text/html" } }
+    },
+    {
+      "id": "form-state-flash-gone",
+      "note": "Flashed data lives for one request.",
+      "request": { "method": "GET", "path": "/_conformance/state", "headers": { "accept": "text/html" } }
+    },
+    {
+      "id": "form-invalid-no-referer",
+      "note": "No Referer: where 'back' goes. The session's previous URL is /_conformance/state (the last page visited).",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "text/html" },
+        "body": { "form": { "_token": "{{csrfField}}", "name": "ok", "email": "a@example.com", "age": "5" } }
+      }
+    },
+    {
+      "id": "form-state-after-no-referer",
+      "request": { "method": "GET", "path": "/_conformance/state", "headers": { "accept": "text/html" } }
+    },
+    {
+      "id": "form-invalid-foreign-referer",
+      "note": "A Referer on another host must not be followed.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "text/html", "referer": "https://evil.example/phish" },
+        "body": { "form": { "_token": "{{csrfField}}", "name": "ok", "email": "a@example.com", "age": "5" } }
+      }
+    },
+    {
+      "id": "form-valid",
+      "note": "A valid form post redirects on, with no errors and no old input behind it.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "text/html", "referer": "{{origin}}/_conformance/form" },
+        "body": { "form": { "_token": "{{csrfField}}", "name": "abcde", "email": "a@example.com", "age": "30" } }
+      }
+    },
+    {
+      "id": "form-state-after-valid",
+      "request": { "method": "GET", "path": "/_conformance/state", "headers": { "accept": "text/html" } }
+    },
+    {
+      "id": "form-invalid-markup",
+      "note": "Old input after a failure, with a field that holds a quote and markup.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "text/html", "referer": "{{origin}}/_conformance/form" },
+        "body": { "form": { "_token": "{{csrfField}}", "name": "<b>\"x'", "email": "a&b@example.com", "age": "100" } }
+      }
+    },
+    {
+      "id": "form-state-after-markup",
+      "request": { "method": "GET", "path": "/_conformance/state", "headers": { "accept": "text/html" } }
+    },
+    {
+      "id": "form-invalid-no-token",
+      "note": "A form post without a token is a CSRF failure, not a validation failure.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": { "accept": "text/html", "referer": "{{origin}}/_conformance/form" },
+        "body": { "form": { "name": "abcdefg", "email": "nope", "age": "5" } }
+      }
+    },
+
+    {
+      "id": "inertia-visit-form",
+      "request": { "method": "GET", "path": "/_conformance/form", "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true" } }
+    },
+    {
+      "id": "inertia-invalid",
+      "note": "An Inertia form submit: JSON body, X-Inertia, Referer of the page. The app redirects back.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "body": { "json": { "name": "abcdefg", "email": "nope", "age": 5 } }
+      }
+    },
+    {
+      "id": "inertia-form-after-invalid",
+      "note": "The Inertia visit that follows the redirect carries the errors in its props.",
+      "request": { "method": "GET", "path": "/_conformance/form", "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true" } }
+    },
+    {
+      "id": "inertia-form-errors-gone",
+      "request": { "method": "GET", "path": "/_conformance/form", "headers": { "accept": "text/html, application/xhtml+xml", "x-inertia": "true" } }
+    },
+    {
+      "id": "inertia-invalid-then-html-visit",
+      "note": "The same flash read by a full page load (HTML with data-page) instead of an Inertia visit.",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "body": { "json": { "name": "ok", "email": "nope", "age": 30 } }
+      }
+    },
+    {
+      "id": "html-form-after-inertia-invalid",
+      "request": { "method": "GET", "path": "/_conformance/form", "headers": { "accept": "text/html" } }
+    },
+    {
+      "id": "inertia-invalid-partial-visit",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "body": { "json": { "name": "ok", "email": "a@example.com", "age": 17 } }
+      }
+    },
+    {
+      "id": "inertia-partial-visit-errors",
+      "note": "Errors are an always-prop: a partial reload that does not ask for them still gets them.",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/form",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-inertia-partial-component": "Conformance/Form",
+          "x-inertia-partial-data": "name"
+        }
+      }
+    },
+    {
+      "id": "inertia-valid",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "body": { "json": { "name": "abcde", "email": "a@example.com", "age": 30 } }
+      }
+    }
+  ]
+}

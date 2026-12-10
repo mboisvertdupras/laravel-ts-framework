@@ -104,7 +104,7 @@
     {
       "id": "go-storage-route-hides-bad-signatures",
       "classification": "rust-go-divergence",
-      "reason": "Each app is tested through a different signed route. Go's /storage/private/local/* answers 404 for every failed signature so that it does not reveal which files exist; Rust's ValidateSignature middleware answers 403 `Invalid signature.` or `This link has expired.`. TS answers 403 `Invalid or expired signature.` and does not tell an expired link from a tampered one, so its message differs from Rust's too. This is route behaviour, not a general signed-URL disagreement: there is no signed route the three apps share.",
+      "reason": "Each app is tested through a different signed route. Go's /storage/private/local/* answers 404 for every failed signature so that it does not reveal which files exist; Rust's ValidateSignature middleware answers 403 `Invalid signature.` or `This link has expired.`. TS answers 403 `Invalid or expired signature.` and does not tell an expired link from a tampered one, so its message differs from Rust's too. This is route behaviour, not a general signed-URL disagreement: on the one route all three apps share (signed-shared, added by the overlay) Rust and Go agree.",
       "match": {
         "script": "signed-urls",
         "step": [
@@ -490,7 +490,8 @@
           "post-no-token-form-body",
           "post-bad-form-field",
           "post-bad-token-inertia",
-          "inertia-csrf-failure"
+          "inertia-csrf-failure",
+          "form-invalid-no-token"
         ],
         "path": [
           "response.body",
@@ -511,6 +512,228 @@
           "tampered-signature-html"
         ],
         "path": "response.headers.content-type",
+        "partition": "go,rust|ts"
+      }
+    },
+    {
+      "id": "ts-redirects-default-to-303",
+      "classification": "ts-gap",
+      "impact": "cosmetic",
+      "reason": "Rust and Go answer a redirect with 302, Laravel's default, and raise it to 303 only for an Inertia PUT, PATCH or DELETE. TS answers 303 whatever the method and client: `redirect.to` and `redirect.back` default to 303 (packages/http/src/responses.ts) and a failed web validation redirects with a fixed 303 (renderError in packages/http/src/kernel.ts). Browsers follow either with a GET after a POST; a client that checks for 302 does not. packages/http/tests/http-hardening.test.ts pins 303 for `redirect.back`, but nothing calls it a deliberate departure from Laravel.",
+      "match": {
+        "script": [
+          "redirects",
+          "validation"
+        ],
+        "path": "response.status",
+        "partition": "go,rust|ts"
+      },
+      "values": {
+        "go": "302",
+        "rust": "302",
+        "ts": "303"
+      }
+    },
+    {
+      "id": "ts-no-inertia-location",
+      "classification": "ts-gap",
+      "impact": "client-visible",
+      "reason": "An Inertia visit to an external URL: Rust (`inertia::location`) and Go (`inertia.Location`) answer 409 with `X-Inertia-Location`, which makes the Inertia client do a full page load. @laravel-ts/inertia and @laravel-ts/http have no such response (the 409 + `X-Inertia-Location` TS does send is only the stale-version answer in packages/inertia/src/index.ts), so the TS overlay can only use `redirect.to`. That is a 303 with `Location`, which an Inertia XHR cannot follow to another origin.",
+      "match": {
+        "script": "redirects",
+        "step": "away-inertia",
+        "path": [
+          "response.status",
+          "response.headers.location",
+          "response.headers.x-inertia-location"
+        ],
+        "partition": "go,rust|ts"
+      }
+    },
+    {
+      "id": "ts-version-check-only-when-a-page-is-rendered",
+      "classification": "ts-gap",
+      "impact": "client-visible",
+      "reason": "A GET Inertia request with a stale `X-Inertia-Version` to a route that redirects: Rust and Go check the version in their Inertia middleware before the route runs, so they answer 409 with `X-Inertia-Location` of the requested URL whatever the handler would have returned (as Laravel's HandleInertiaRequests does). TS checks it only in resolveInertiaResponse (packages/inertia/src/index.ts), so a handler that redirects or returns JSON never meets it. Same cause as ts-404-skips-inertia-version-check.",
+      "match": {
+        "script": "redirects",
+        "step": "away-inertia-with-version",
+        "path": [
+          "response.status",
+          "response.headers.location",
+          "response.headers.x-inertia-location"
+        ],
+        "partition": "go,rust|ts"
+      }
+    },
+    {
+      "id": "go-no-vary-on-409-from-version-check",
+      "classification": "rust-go-divergence",
+      "reason": "The 409 that answers a stale `X-Inertia-Version` has `Vary: X-Inertia` in Rust and none in Go (see go-no-vary-on-409). Here TS did not send the 409 at all (see ts-version-check-only-when-a-page-is-rendered), so the partition groups Go with TS.",
+      "match": {
+        "script": "redirects",
+        "step": "away-inertia-with-version",
+        "path": "response.headers.vary",
+        "partition": "go,ts|rust"
+      }
+    },
+    {
+      "id": "ts-email-rule-rejects-ampersand",
+      "classification": "ts-gap",
+      "impact": "client-visible",
+      "reason": "`a&b@example.com` passes the `email` rule in Rust and Go (an ampersand is legal in the local part, as in Laravel's RFC validator) and fails `rules.email()` in TS, which is Zod's `z.email()` and rejects it.",
+      "match": {
+        "script": "validation",
+        "step": "form-state-after-markup",
+        "path": "response.body.probes.email-error",
+        "partition": "go,rust|ts"
+      }
+    },
+    {
+      "id": "ts-validation-failure-wording",
+      "classification": "ts-gap",
+      "impact": "client-visible",
+      "reason": "What a failed validation says. Rust and Go give Laravel's `message` (the first error, plus `(and N more errors)`) and Laravel's field messages (`The name field is required.`, `The age field must be between 18 and 99.`, `The age field must be an integer.`). TS answers `message: \"The given data was invalid.\"` (the default of ValidationError in packages/core/src/errors.ts) and takes each field message from the schema. The overlay uses what the framework offers: `rules.requiredString({ max: 5 })` and `rules.email()` carry Laravel's wording but report a missing value as `must be a string` or `must be a valid email address` instead of `is required`, and for the number field (`z.coerce.number().int().min(18).max(99)`, there is no `rules.*` helper for numbers) Zod's own text (`Too small: expected number to be >=18`, `Invalid input: expected number, received NaN`). The same messages reach the flashed errors a classic page shows.",
+      "match": {
+        "script": "validation",
+        "path": [
+          "response.body.json.message",
+          "response.body.json.errors.*",
+          "response.body.probes.*-error"
+        ],
+        "partition": "go,rust|ts"
+      }
+    },
+    {
+      "id": "ts-inertia-errors-are-message-lists",
+      "classification": "ts-gap",
+      "impact": "client-visible",
+      "reason": "The `errors` prop of an Inertia page after a failed validation. Rust and Go give one message per field (the first, as Laravel's Inertia middleware does), which is what `useForm` and `<Form>` expect: `errors.name` is a string. TS puts the whole validation error map in the prop (`inertia.always(errors)` in packages/inertia/src/index.ts), so `errors.name` is an array of messages. The wording differs too, see ts-validation-failure-wording.",
+      "match": {
+        "script": "validation",
+        "path": [
+          "response.body.json.props.errors.*",
+          "response.body.inertia.props.errors.*"
+        ],
+        "partition": "go,rust|ts"
+      }
+    },
+    {
+      "id": "ts-no-old-input",
+      "classification": "ts-gap",
+      "impact": "client-visible",
+      "reason": "After a failed form post Rust and Go flash the submitted input (never password fields) next to the errors, and a view reads it with `old('name')`. The TS session flashes only the errors (`flashErrors` in packages/http/src/session.ts) and the framework has no old-input API, so the TS overlay's page has nothing to show for it.",
+      "match": {
+        "script": "validation",
+        "path": "response.body.probes.*-old",
+        "partition": "go,rust|ts"
+      },
+      "values": {
+        "ts": "<absent>"
+      }
+    },
+    {
+      "id": "ts-back-uses-referer-only",
+      "classification": "ts-gap",
+      "impact": "client-visible",
+      "reason": "Where a redirect back goes when the request has no usable Referer (none, or one on another host). Rust and Go fall back to the previous URL they keep in the session (the last page the visitor loaded, here /_conformance/state). TS keeps no previous URL: `safeRedirectBack` in packages/http/src/kernel.ts reads the Referer and otherwise answers the fallback, `/`.",
+      "match": {
+        "script": "validation",
+        "step": [
+          "form-invalid-no-referer",
+          "form-invalid-foreign-referer"
+        ],
+        "path": "response.headers.location",
+        "partition": "go,rust|ts"
+      }
+    },
+    {
+      "id": "ts-malformed-json-body-is-an-empty-body",
+      "classification": "ts-gap",
+      "impact": "client-visible",
+      "reason": "A request whose body says it is JSON but is not: Rust and Go answer 400 with a message about the body. TS treats it as an empty body (the catch in parseRequestBody, packages/http/src/kernel.ts) and validates `{}`, so the client gets a 422 that lists every field as missing (its `message` also differs, see rust-go-malformed-json-message-on-validate).",
+      "match": {
+        "script": "validation",
+        "step": "json-malformed-body",
+        "path": [
+          "response.status",
+          "response.body.json.errors"
+        ],
+        "partition": "go,rust|ts"
+      }
+    },
+    {
+      "id": "rust-go-malformed-json-message-on-validate",
+      "classification": "rust-go-divergence",
+      "reason": "A malformed JSON body to a route that validates: Rust reports the parser error (`Invalid JSON body: key must be a string at line 1 column 2`), Go reports `The request body is not valid JSON.` (see rust-go-malformed-json-message; TS answers 422, see ts-malformed-json-body-is-an-empty-body).",
+      "match": {
+        "script": "validation",
+        "step": "json-malformed-body",
+        "path": "response.body.json.message",
+        "partition": "go|rust|ts"
+      }
+    },
+    {
+      "id": "ts-xhr-is-not-json-without-accept",
+      "classification": "ts-gap",
+      "impact": "client-visible",
+      "reason": "A failed validation from an XMLHttpRequest that sends a JSON body, `X-Requested-With: XMLHttpRequest` and `Accept: */*`. Rust and Go treat that as a client that expects JSON (as Laravel's `expectsJson` does) and answer 422 with the errors. TS decides from the Accept header alone (`wantsJson` in renderError, packages/http/src/kernel.ts, ignores X-Requested-With), so it flashes the errors and redirects back with 303, which the XHR follows to a page.",
+      "match": {
+        "script": "validation",
+        "step": "json-body-ajax-any-accept",
+        "path": [
+          "response.status",
+          "response.body",
+          "response.headers.content-type",
+          "response.headers.location"
+        ],
+        "partition": "go,rust|ts"
+      }
+    },
+    {
+      "id": "ts-signature-failure-wording",
+      "classification": "ts-gap",
+      "impact": "cosmetic",
+      "reason": "The message of a 403 for a bad signature. Rust and Go say `Invalid signature.` for a missing, wrong or changed signature and `This link has expired.` for an expired one. The `signed` middleware alias in TS (packages/http/src/middleware.ts) throws one AuthorizationError, `Invalid or expired signature.`, for every case.",
+      "match": {
+        "script": "signed-shared",
+        "path": "response.body.json.message",
+        "partition": "go,rust|ts"
+      }
+    },
+    {
+      "id": "ts-signature-failure-in-web-group-is-json",
+      "classification": "ts-gap",
+      "impact": "cosmetic",
+      "reason": "A bad or expired signature requested by an HTML client on a web-group route: Rust and Go render their HTML error page (the Inertia `Error` page); TS answers 403 JSON whatever the Accept header says, because renderError only renders its built-in page when a CSP nonce is set (`wantsHtmlPage`, packages/http/src/kernel.ts) and the starter configures none. Same cause as ts-csrf-failure-is-json.",
+      "match": {
+        "script": "signed-shared",
+        "step": [
+          "unsigned-html",
+          "app-expired-html",
+          "harness-expired-html",
+          "harness-tampered-signature-html"
+        ],
+        "path": [
+          "response.body",
+          "response.headers.content-type"
+        ],
+        "partition": "go,rust|ts"
+      }
+    },
+    {
+      "id": "ts-signed-urls-are-relative",
+      "classification": "ts-policy-override",
+      "impact": "cosmetic",
+      "reason": "A URL the app signs: Rust and Go return an absolute URL on the request's host (`url::signed_route`, `urls.SignedRoute`). TS `ctx.signedUrl` (createSignedUrl in packages/core/src/crypto.ts) returns the path and query, and an absolute URL only when the caller passes `baseUrl`. The link works either way: the harness requests both.",
+      "match": {
+        "script": "signed-shared",
+        "step": [
+          "app-signs-permanent",
+          "app-signs-temporary",
+          "app-signs-expired"
+        ],
+        "path": "response.body.json.url",
         "partition": "go,rust|ts"
       }
     }

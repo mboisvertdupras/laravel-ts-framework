@@ -1,5 +1,5 @@
 {
-  "description": "Signed URLs: missing, valid, tampered and expired signatures. The starters share no signed route (no email verification route exists in the Rust or Go starters), so each app is exercised through the signed route it does have: Rust GET /_workflow/resume (the workflow resume link), Go GET /storage/private/local/probe.txt (a private-disk download link), TS GET /api/signed-ping (the `signed` middleware). The harness signs with each app's documented algorithm. What a valid link then does differs by route and is not a comparison; the failure responses are.",
+  "description": "Signed URLs on the signed routes each starter ships with: missing, valid, tampered and expired signatures. The starters share no signed route of their own (no email verification route exists in the Rust or Go starters), so each app is exercised through the one it has (scripts/signed-shared.json compares one route that the harness adds to all three): Rust GET /_workflow/resume (the workflow resume link), Go GET /storage/private/local/probe.txt (a private-disk download link), TS GET /api/signed-ping (the `signed` middleware). The harness signs with each app's documented algorithm. What a valid link then does differs by route and is not a comparison; the failure responses are.",
   "steps": [
     {
       "id": "unsigned",

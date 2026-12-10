@@ -1,0 +1,1419 @@
+{
+  "script": "validation",
+  "app": "ts",
+  "steps": [
+    {
+      "id": "visit-form",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/form",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "traceparent": "<masked>",
+          "vary": "x-inertia"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<new>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel TS",
+          "inertia": {
+            "component": "Conformance/Form",
+            "props": {
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/_conformance/form",
+            "version": "<version>"
+          },
+          "text": ""
+        }
+      },
+      "extracted": {
+        "csrfHeader": "<csrfHeader#1>",
+        "csrfField": "<csrfField#1>"
+      }
+    },
+    {
+      "id": "json-invalid-all",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "abcdefg",
+            "email": "nope",
+            "age": 5
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "errors": {
+              "age": [
+                "Too small: expected number to be >=18"
+              ],
+              "email": [
+                "The email field must be a valid email address."
+              ],
+              "name": [
+                "The name field must not be greater than 5 characters."
+              ]
+            },
+            "message": "The given data was invalid."
+          }
+        }
+      }
+    },
+    {
+      "id": "json-empty",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {}
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "errors": {
+              "age": [
+                "Invalid input: expected number, received NaN"
+              ],
+              "email": [
+                "The email field must be a valid email address."
+              ],
+              "name": [
+                "The name field must be a string."
+              ]
+            },
+            "message": "The given data was invalid."
+          }
+        }
+      }
+    },
+    {
+      "id": "json-empty-strings",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "",
+            "email": "",
+            "age": ""
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "errors": {
+              "age": [
+                "Too small: expected number to be >=18"
+              ],
+              "email": [
+                "The email field must be a valid email address."
+              ],
+              "name": [
+                "The name field must be a string."
+              ]
+            },
+            "message": "The given data was invalid."
+          }
+        }
+      }
+    },
+    {
+      "id": "json-wrong-type",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "ok",
+            "email": "a@example.com",
+            "age": "abc"
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "errors": {
+              "age": [
+                "Invalid input: expected number, received NaN"
+              ]
+            },
+            "message": "The given data was invalid."
+          }
+        }
+      }
+    },
+    {
+      "id": "json-one-error",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "ok",
+            "email": "a@example.com",
+            "age": 17
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "errors": {
+              "age": [
+                "Too small: expected number to be >=18"
+              ]
+            },
+            "message": "The given data was invalid."
+          }
+        }
+      }
+    },
+    {
+      "id": "json-boundary-ok",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "abcde",
+            "email": "a@example.com",
+            "age": 99
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "json-numeric-string-age",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "ok",
+            "email": "a@example.com",
+            "age": "30"
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "json-malformed-body",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "raw": "{not json"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "errors": {
+              "age": [
+                "Invalid input: expected number, received NaN"
+              ],
+              "email": [
+                "The email field must be a valid email address."
+              ],
+              "name": [
+                "The name field must be a string."
+              ]
+            },
+            "message": "The given data was invalid."
+          }
+        }
+      }
+    },
+    {
+      "id": "json-body-ajax-any-accept",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "x-requested-with": "XMLHttpRequest",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "abcdefg",
+            "email": "a@example.com",
+            "age": 30
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/",
+          "traceparent": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "json-no-csrf-token",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "abcdefg",
+            "email": "nope",
+            "age": 5
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>",
+          "x-csrf-error": "token-mismatch"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "CSRF token mismatch."
+          }
+        }
+      }
+    },
+    {
+      "id": "form-invalid",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "form": {
+            "_token": "{{csrfField}}",
+            "name": "abcdefg",
+            "email": "nope",
+            "age": "5"
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/form",
+          "traceparent": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "form-state-after-invalid",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/state",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": null,
+          "inertia": null,
+          "text": "",
+          "probes": {
+            "age-error": "Too small: expected number to be >=18",
+            "email-error": "The email field must be a valid email address.",
+            "name-error": "The name field must not be greater than 5 characters."
+          }
+        }
+      }
+    },
+    {
+      "id": "form-state-flash-gone",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/state",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "html",
+          "title": null,
+          "inertia": null,
+          "text": "",
+          "probes": {
+            "age-error": "",
+            "email-error": "",
+            "name-error": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "form-invalid-no-referer",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "form": {
+            "_token": "{{csrfField}}",
+            "name": "ok",
+            "email": "a@example.com",
+            "age": "5"
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/",
+          "traceparent": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "form-state-after-no-referer",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/state",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": null,
+          "inertia": null,
+          "text": "",
+          "probes": {
+            "age-error": "Too small: expected number to be >=18",
+            "email-error": "",
+            "name-error": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "form-invalid-foreign-referer",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html",
+          "referer": "https://evil.example/phish"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "form": {
+            "_token": "{{csrfField}}",
+            "name": "ok",
+            "email": "a@example.com",
+            "age": "5"
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/",
+          "traceparent": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "form-valid",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "form": {
+            "_token": "{{csrfField}}",
+            "name": "abcde",
+            "email": "a@example.com",
+            "age": "30"
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "traceparent": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "form-state-after-valid",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/state",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "html",
+          "title": null,
+          "inertia": null,
+          "text": "",
+          "probes": {
+            "age-error": "",
+            "email-error": "",
+            "name-error": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "form-invalid-markup",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "form": {
+            "_token": "{{csrfField}}",
+            "name": "<b>\"x'",
+            "email": "a&b@example.com",
+            "age": "100"
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/form",
+          "traceparent": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "form-state-after-markup",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/state",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": null,
+          "inertia": null,
+          "text": "",
+          "probes": {
+            "age-error": "Too big: expected number to be <=99",
+            "email-error": "The email field must be a valid email address.",
+            "name-error": "The name field must not be greater than 5 characters."
+          }
+        }
+      }
+    },
+    {
+      "id": "form-invalid-no-token",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "form": {
+            "name": "abcdefg",
+            "email": "nope",
+            "age": "5"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>",
+          "x-csrf-error": "token-mismatch"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "CSRF token mismatch."
+          }
+        }
+      }
+    },
+    {
+      "id": "inertia-visit-form",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/form",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>",
+          "vary": "x-inertia",
+          "x-inertia": "true"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "component": "Conformance/Form",
+            "props": {
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/_conformance/form",
+            "version": "<version>"
+          }
+        }
+      }
+    },
+    {
+      "id": "inertia-invalid",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "abcdefg",
+            "email": "nope",
+            "age": 5
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/form",
+          "traceparent": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "inertia-form-after-invalid",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/form",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>",
+          "vary": "x-inertia",
+          "x-inertia": "true"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "component": "Conformance/Form",
+            "props": {
+              "errors": {
+                "age": [
+                  "Too small: expected number to be >=18"
+                ],
+                "email": [
+                  "The email field must be a valid email address."
+                ],
+                "name": [
+                  "The name field must not be greater than 5 characters."
+                ]
+              },
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/_conformance/form",
+            "version": "<version>"
+          }
+        }
+      }
+    },
+    {
+      "id": "inertia-form-errors-gone",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/form",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>",
+          "vary": "x-inertia",
+          "x-inertia": "true"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "component": "Conformance/Form",
+            "props": {
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/_conformance/form",
+            "version": "<version>"
+          }
+        }
+      }
+    },
+    {
+      "id": "inertia-invalid-then-html-visit",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "ok",
+            "email": "nope",
+            "age": 30
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/form",
+          "traceparent": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "html-form-after-inertia-invalid",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/form",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "traceparent": "<masked>",
+          "vary": "x-inertia"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel TS",
+          "inertia": {
+            "component": "Conformance/Form",
+            "props": {
+              "errors": {
+                "email": [
+                  "The email field must be a valid email address."
+                ]
+              },
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/_conformance/form",
+            "version": "<version>"
+          },
+          "text": ""
+        }
+      }
+    },
+    {
+      "id": "inertia-invalid-partial-visit",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "ok",
+            "email": "a@example.com",
+            "age": 17
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/form",
+          "traceparent": "<masked>"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "inertia-partial-visit-errors",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/form",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-inertia-partial-component": "Conformance/Form",
+          "x-inertia-partial-data": "name"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "traceparent": "<masked>",
+          "vary": "x-inertia",
+          "x-inertia": "true"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "absent",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "json",
+          "json": {
+            "component": "Conformance/Form",
+            "props": {
+              "errors": {
+                "age": [
+                  "Too small: expected number to be >=18"
+                ]
+              },
+              "name": "Laravel"
+            },
+            "url": "/_conformance/form",
+            "version": "<version>"
+          }
+        }
+      }
+    },
+    {
+      "id": "inertia-valid",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/validate",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}",
+          "referer": "{{origin}}/_conformance/form"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "name": "abcde",
+            "email": "a@example.com",
+            "age": 30
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "traceparent": "<masked>"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "empty"
+        }
+      }
+    }
+  ]
+}
