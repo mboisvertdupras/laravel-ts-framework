@@ -1,4 +1,4 @@
-import { FakeClock, bootApp, defineApp, type AnyAppDefinition } from "@laravel-ts/core";
+import { FakeClock, bootApp, defineApp, type AnyAppDefinition } from "@tamarak/laravel-ts-core";
 import { createHttpApplication, type HttpKernelOptions, type RouteGroup } from "../src";
 
 export const envSchema = {

@@ -1,1 +1,1 @@
-export * from "@laravel-ts/broadcast";
+export * from "@tamarak/laravel-ts-broadcast";

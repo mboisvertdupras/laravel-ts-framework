@@ -5,6 +5,7 @@ import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { promisify } from "node:util";
+import type { NodePgClient, NodePgDatabase } from "drizzle-orm/node-postgres";
 import {
   bootApp,
   createProcessResult,
@@ -18,9 +19,9 @@ import {
   type RuntimeAdapter,
   type StorageDisk,
   type StorageStat,
-} from "@laravel-ts/core";
-import { createHttpApplication } from "@laravel-ts/http";
-import { RuntimeStorageManager, createStorageTemporaryUrl } from "@laravel-ts/storage";
+} from "@tamarak/laravel-ts-core";
+import { createHttpApplication } from "@tamarak/laravel-ts-http";
+import { RuntimeStorageManager, createStorageTemporaryUrl } from "@tamarak/laravel-ts-storage";
 
 const scryptAsync = promisify(scryptCb);
 
@@ -232,10 +233,11 @@ export class NodeLocalStorageDisk implements StorageDisk {
   }
 }
 
+// The return type is spelled out: the inferred one leaks drizzle's unbound `TClient` into the emitted .d.ts.
 export async function createNodePostgresDb<TSchema extends Record<string, unknown>>(
   pool: unknown,
   schema: TSchema,
-) {
+): Promise<NodePgDatabase<TSchema> & { $client: NodePgClient }> {
   const { drizzle } = await import("drizzle-orm/node-postgres");
   return drizzle(pool as any, { schema });
 }

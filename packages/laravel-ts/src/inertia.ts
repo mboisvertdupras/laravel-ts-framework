@@ -1,1 +1,1 @@
-export * from "@laravel-ts/inertia";
+export * from "@tamarak/laravel-ts-inertia";

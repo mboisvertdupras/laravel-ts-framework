@@ -5,8 +5,8 @@ import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { FakeClock, bootApp, defineApp, defineInput, minutes } from "@laravel-ts/core";
-import { createHttpApplication, json } from "@laravel-ts/http";
+import { FakeClock, bootApp, defineApp, defineInput, minutes } from "@tamarak/laravel-ts-core";
+import { createHttpApplication, json } from "@tamarak/laravel-ts-http";
 import {
   NodeLocalStorageDisk,
   NodePasswordHasher,
@@ -14,7 +14,7 @@ import {
   createNodeRequestListener,
 } from "../src";
 
-describe("@laravel-ts/runtime-node Adapter", () => {
+describe("@tamarak/laravel-ts-runtime-node Adapter", () => {
   test("NodePasswordHasher, NodeProcessRunner, NodeLocalStorageDisk & createNodeRequestListener work cleanly", async () => {
     const hasher = new NodePasswordHasher();
     const hash = await hasher.hash("node-secret-pw");

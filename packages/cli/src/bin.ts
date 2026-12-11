@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
-import { runCli } from "./commands";
-import { loadAppCliContext } from "./loader";
+import { runCli } from "./commands.js";
+import { loadAppCliContext } from "./loader.js";
 
 const argv = process.argv.slice(2);
 const command = argv[0] ?? "list";

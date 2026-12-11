@@ -1,23 +1,7 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-
-interface PackageManifest {
-  name: string;
-  version: string;
-  private?: boolean;
-  license?: string;
-  repository?: unknown;
-  publishConfig?: { access?: string };
-  dependencies?: Record<string, string>;
-}
-
-interface PackageNode {
-  dir: string;
-  dirPath: string;
-  manifestPath: string;
-  manifest: PackageManifest;
-}
+import { loadPackages, packAll, runSync, topologicalOrder, type PackageNode } from "./packages";
 
 const USAGE = [
   "Usage: bun run scripts/release.ts <version> [options]",
@@ -38,61 +22,7 @@ const UPGRADE_MD = path.join(PACKAGES_DIR, "laravel-ts/docs/upgrade.md");
 const DOCS_INDEX_MD = path.join(PACKAGES_DIR, "laravel-ts/docs/documentation.md");
 const SEMVER_RE = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
-function loadPackages(): Map<string, PackageNode> {
-  const map = new Map<string, PackageNode>();
-  for (const dir of readdirSync(PACKAGES_DIR).sort()) {
-    const dirPath = path.join(PACKAGES_DIR, dir);
-    const manifestPath = path.join(dirPath, "package.json");
-    if (!existsSync(manifestPath)) continue;
-    const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as PackageManifest;
-    map.set(manifest.name, { dir, dirPath, manifestPath, manifest });
-  }
-  return map;
-}
-
-function topologicalOrder(packages: Map<string, PackageNode>): PackageNode[] {
-  const remaining = new Map<string, Set<string>>();
-  for (const [name, node] of packages) {
-    const internalDeps = new Set<string>();
-    for (const depName of Object.keys(node.manifest.dependencies ?? {})) {
-      if (packages.has(depName)) {
-        internalDeps.add(depName);
-      }
-    }
-    remaining.set(name, internalDeps);
-  }
-
-  const ordered: PackageNode[] = [];
-  const resolved = new Set<string>();
-
-  while (remaining.size > 0) {
-    const ready = [...remaining.entries()]
-      .filter(([, deps]) => [...deps].every((d) => resolved.has(d)))
-      .map(([name]) => name)
-      .sort();
-
-    if (ready.length === 0) {
-      throw new Error(`Circular internal package dependency detected among: ${[...remaining.keys()].join(", ")}`);
-    }
-
-    for (const name of ready) {
-      resolved.add(name);
-      ordered.push(packages.get(name)!);
-      remaining.delete(name);
-    }
-  }
-
-  return ordered;
-}
-
-function runSync(cmd: string[], cwd = ROOT): { exitCode: number; stdout: string; stderr: string } {
-  const proc = Bun.spawnSync(cmd, { cwd, stdout: "pipe", stderr: "pipe" });
-  return {
-    exitCode: proc.exitCode,
-    stdout: proc.stdout.toString(),
-    stderr: proc.stderr.toString(),
-  };
-}
+const run = (cmd: string[], cwd = ROOT) => runSync(cmd, cwd);
 
 // Only the first release of a minor line (X.Y.0) needs an upgrade-guide section. Patch releases
 // and prereleases of that line (0.3.1, 0.4.0-beta.1) never require application migrations.
@@ -108,6 +38,16 @@ function assertUpgradeSection(version: string): void {
 function validateMetadata(nodes: readonly PackageNode[]): void {
   for (const node of nodes) {
     if (node.manifest.private) continue;
+    // packages/laravel-ts is the umbrella; every other directory publishes as @tamarak/laravel-ts-<dir>.
+    const expectedName = node.dir === "laravel-ts" ? "@tamarak/laravel-ts" : `@tamarak/laravel-ts-${node.dir}`;
+    if (node.manifest.name !== expectedName) {
+      throw new Error(`packages/${node.dir}: expected package name "${expectedName}", found "${node.manifest.name}"`);
+    }
+    // npm provenance requires repository.url to match the repository that runs the release workflow.
+    const repoUrl = (node.manifest.repository as { url?: string } | undefined)?.url ?? "";
+    if (!repoUrl.includes("github.com/mboisvertdupras/laravel-ts-framework")) {
+      throw new Error(`${node.manifest.name}: repository.url must point at mboisvertdupras/laravel-ts-framework, found "${repoUrl}"`);
+    }
     if (node.manifest.license !== "MIT") {
       throw new Error(`${node.manifest.name}: expected license "MIT", found "${node.manifest.license ?? ""}"`);
     }
@@ -147,43 +87,20 @@ function setVersion(nodes: readonly PackageNode[], version: string): Map<string,
 }
 
 function isPublishedOnNpm(name: string, version: string): boolean {
-  const res = runSync(["npm", "view", `${name}@${version}`, "version"]);
+  const res = run(["npm", "view", `${name}@${version}`, "version"]);
   return res.exitCode === 0 && res.stdout.trim() === version;
 }
 
-/** Packs a package with `bun pm pack` (which rewrites "workspace:*" to the release version) and checks the result. */
-function packPackage(node: PackageNode, version: string, outDir: string): string {
-  const pack = runSync(["bun", "pm", "pack", "--destination", outDir], node.dirPath);
-  if (pack.exitCode !== 0) {
-    throw new Error(`Packing ${node.manifest.name} failed:\n${pack.stderr || pack.stdout}`);
-  }
-  const tarball = path.join(outDir, `${node.manifest.name.replace(/^@/, "").replace("/", "-")}-${version}.tgz`);
-  if (!existsSync(tarball)) {
-    throw new Error(`Expected tarball ${tarball} after packing ${node.manifest.name}.`);
-  }
-  const extracted = runSync(["tar", "-xzOf", tarball, "package/package.json"]);
-  if (extracted.exitCode !== 0) {
-    throw new Error(`Cannot read package.json from ${tarball}:\n${extracted.stderr}`);
-  }
-  const packed = JSON.parse(extracted.stdout) as PackageManifest;
-  if (packed.version !== version) {
-    throw new Error(`${node.manifest.name}: tarball version is ${packed.version}, expected ${version}.`);
-  }
-  for (const [dep, range] of Object.entries(packed.dependencies ?? {})) {
-    if (range.startsWith("workspace:")) {
-      throw new Error(`${node.manifest.name}: tarball still depends on ${dep}@${range}.`);
-    }
-  }
-  return tarball;
-}
-
+/** Builds and packs every package first, so a broken build stops the release before anything is published. */
 function publishAll(order: readonly PackageNode[], version: string, dryRun: boolean): void {
   const outDir = mkdtempSync(path.join(tmpdir(), "laravel-ts-release-"));
   try {
+    console.log(`Building and packing ${order.length} packages...`);
+    const tarballs = packAll(order, version, outDir, ROOT);
     for (let i = 0; i < order.length; i++) {
       const node = order[i]!;
       const label = `[${i + 1}/${order.length}]`;
-      const tarball = packPackage(node, version, outDir);
+      const tarball = tarballs.get(node.manifest.name)!;
       if (!dryRun && isPublishedOnNpm(node.manifest.name, version)) {
         console.log(`${label} ${node.manifest.name}@${version} is already published on npm — skipping.`);
         continue;
@@ -195,7 +112,7 @@ function publishAll(order: readonly PackageNode[], version: string, dryRun: bool
       if (!dryRun && process.env.GITHUB_ACTIONS === "true") args.push("--provenance");
       if (dryRun) args.push("--dry-run");
       console.log(`${label} ${dryRun ? "Dry-run publishing" : "Publishing"} ${node.manifest.name}@${version}...`);
-      const pub = runSync(args);
+      const pub = run(args);
       if (pub.exitCode !== 0) {
         throw new Error(`Publishing ${node.manifest.name}@${version} failed:\n${pub.stdout}\n${pub.stderr}`);
       }
@@ -219,7 +136,7 @@ async function main() {
     process.exit(1);
   }
 
-  const packages = loadPackages();
+  const packages = loadPackages(PACKAGES_DIR);
   const order = topologicalOrder(packages);
   validateMetadata(order);
   assertUpgradeSection(version);
@@ -235,7 +152,7 @@ async function main() {
   }
 
   if (!skipGit && !dryRun) {
-    const status = runSync(["git", "status", "--porcelain"]);
+    const status = run(["git", "status", "--porcelain"]);
     if (status.exitCode !== 0) {
       throw new Error("Not a git repository; pass --skip-git to run without git checks.");
     }
@@ -246,7 +163,7 @@ async function main() {
 
   if (!skipVerify && !dryRun) {
     for (const cmd of [["bun", "run", "typecheck"], ["bun", "test"], ["bun", "run", "test:node"]]) {
-      const res = runSync(cmd);
+      const res = run(cmd);
       if (res.exitCode !== 0) {
         throw new Error(`\`${cmd.join(" ")}\` failed:\n${res.stderr || res.stdout}`);
       }
@@ -267,17 +184,17 @@ async function main() {
   }
 
   if (!skipGit) {
-    const postEditStatus = runSync(["git", "status", "--porcelain"]);
+    const postEditStatus = run(["git", "status", "--porcelain"]);
     if (postEditStatus.stdout.trim().length > 0) {
       const message = `Update version to v${version}`;
-      const commitRes = runSync(["git", "commit", "--all", "--message", message]);
+      const commitRes = run(["git", "commit", "--all", "--message", message]);
       if (commitRes.exitCode !== 0) {
         throw new Error(`Failed to commit release:\n${commitRes.stderr || commitRes.stdout}`);
       }
       console.log(`Committed "${message}".`);
     }
     if (shouldTag) {
-      const tagRes = runSync(["git", "tag", "-a", `v${version}`, "-m", `v${version}`]);
+      const tagRes = run(["git", "tag", "-a", `v${version}`, "-m", `v${version}`]);
       if (tagRes.exitCode !== 0) {
         throw new Error(`Failed to create tag v${version}:\n${tagRes.stderr || tagRes.stdout}`);
       }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { defineJob, seconds } from "@laravel-ts/core";
+import { defineJob, seconds } from "@tamarak/laravel-ts-core";
 import { CloudflareQueueDriver, type CloudflareQueueEnvelope } from "../src";
 
 describe("CloudflareQueueDriver delays round up", () => {

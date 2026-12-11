@@ -1,4 +1,4 @@
-import type { Clock, Duration } from "./clock";
+import type { Clock, Duration } from "./clock.js";
 
 export interface HttpClientResponse {
   readonly status: number;
@@ -37,7 +37,7 @@ export interface HttpClient {
   send(method: string, url: string, body?: unknown): Promise<HttpClientResponse>;
 }
 
-export type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+export type FetchLike = (input: Request | string | URL, init?: RequestInit) => Promise<Response>;
 
 interface ClientConfig {
   readonly clock: Clock;

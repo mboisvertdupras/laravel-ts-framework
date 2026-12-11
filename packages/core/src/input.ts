@@ -1,7 +1,7 @@
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 import { z } from "zod/v4";
-import { ValidationError, type ValidationErrorMap } from "./errors";
-import type { Access } from "./policy";
+import { ValidationError, type ValidationErrorMap } from "./errors.js";
+import type { Access } from "./policy.js";
 
 export type SometimesValue<T> =
   | { readonly kind: "missing" }

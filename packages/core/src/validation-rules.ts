@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { Decimal } from "./decimal";
+import { Decimal } from "./decimal.js";
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const RFC3339_RE =

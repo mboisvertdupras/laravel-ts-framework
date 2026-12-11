@@ -1,4 +1,4 @@
-import { addDuration, type Clock, type Duration } from "./clock";
+import { addDuration, type Clock, type Duration } from "./clock.js";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -219,7 +219,7 @@ export interface PasswordHasher {
 
 /**
  * 100% Web-Standard PBKDF2-SHA256 password hasher for portable/edge runtimes.
- * Runtime adapters (e.g. @laravel-ts/runtime-bun) can supply native Argon2id.
+ * Runtime adapters (e.g. @tamarak/laravel-ts-runtime-bun) can supply native Argon2id.
  */
 export class WebCryptoPasswordHasher implements PasswordHasher {
   constructor(private readonly iterations = 100_000) {}

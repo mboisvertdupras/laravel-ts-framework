@@ -11,8 +11,8 @@ import {
   type QueueBus,
   type QueueDispatchOptions,
   type QueueStep,
-} from "@laravel-ts/core";
-import { availableAtSeconds, type BatchTrackerState, type QueuedJobEnvelope, type SerializedQueueStep } from "./envelope";
+} from "@tamarak/laravel-ts-core";
+import { availableAtSeconds, type BatchTrackerState, type QueuedJobEnvelope, type SerializedQueueStep } from "./envelope.js";
 
 /** SQS caps `DelaySeconds` at 15 minutes; longer delays are carried in the envelope and served in hops. */
 export const SQS_MAX_DELAY_SECONDS = 900;

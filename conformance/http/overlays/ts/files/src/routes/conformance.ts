@@ -1,8 +1,8 @@
 // Conformance overlay (conformance/http/overlays/ts): routes for the behaviours the Rust, Go and TS starters do not
 // share. The harness copies this file into its own copy of the starter; the starter's checkout never has it.
 // The same routes exist in the Rust and Go overlays and do the same thing.
-import { defineInput, minutes, rules, seconds } from "@laravel-ts/core";
-import { inertia, json, redirect, view, type RouteGroup } from "@laravel-ts/http";
+import { defineInput, minutes, rules, seconds } from "@tamarak/laravel-ts-core";
+import { inertia, json, redirect, view, type RouteGroup } from "@tamarak/laravel-ts-http";
 import { z } from "zod/v4";
 import type { RequestContext } from "../app";
 

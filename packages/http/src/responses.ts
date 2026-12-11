@@ -1,5 +1,5 @@
-import type { JsonSafe } from "@laravel-ts/core";
-import { inertia, type InertiaResponsePayload, type InferPageProps } from "@laravel-ts/inertia";
+import type { JsonSafe } from "@tamarak/laravel-ts-core";
+import { inertia, type InertiaResponsePayload, type InferPageProps } from "@tamarak/laravel-ts-inertia";
 
 export { inertia, type InertiaResponsePayload, type InferPageProps };
 

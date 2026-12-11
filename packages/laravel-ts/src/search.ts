@@ -1,1 +1,1 @@
-export * from "@laravel-ts/search";
+export * from "@tamarak/laravel-ts-search";

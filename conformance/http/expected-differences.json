@@ -499,7 +499,7 @@
       "id": "ts-no-inertia-location",
       "classification": "ts-gap",
       "impact": "client-visible",
-      "reason": "An Inertia visit to an external URL: Rust (`inertia::location`) and Go (`inertia.Location`) answer 409 with `X-Inertia-Location`, which makes the Inertia client do a full page load. @laravel-ts/inertia and @laravel-ts/http have no such response (the 409 + `X-Inertia-Location` TS does send is only the stale-version answer in packages/inertia/src/index.ts), so the TS overlay can only use `redirect.to`. That is a 303 with `Location`, which an Inertia XHR cannot follow to another origin.",
+      "reason": "An Inertia visit to an external URL: Rust (`inertia::location`) and Go (`inertia.Location`) answer 409 with `X-Inertia-Location`, which makes the Inertia client do a full page load. @tamarak/laravel-ts-inertia and @tamarak/laravel-ts-http have no such response (the 409 + `X-Inertia-Location` TS does send is only the stale-version answer in packages/inertia/src/index.ts), so the TS overlay can only use `redirect.to`. That is a 303 with `Location`, which an Inertia XHR cannot follow to another origin.",
       "match": {
         "script": "redirects",
         "step": "away-inertia",

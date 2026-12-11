@@ -1,5 +1,5 @@
 {
-  "name": "@laravel-ts/db",
+  "name": "@tamarak/laravel-ts-db",
   "version": "0.3.0",
   "type": "module",
   "exports": {
@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@laravel-ts/core": "workspace:*",
+    "@tamarak/laravel-ts-core": "workspace:*",
     "drizzle-orm": "^0.45.0"
   },
   "license": "MIT",

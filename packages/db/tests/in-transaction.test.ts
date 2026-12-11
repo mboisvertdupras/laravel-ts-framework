@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { ContextStore, RuntimeEventBus, defineEvent, defineListener } from "@laravel-ts/core";
+import { ContextStore, RuntimeEventBus, defineEvent, defineListener } from "@tamarak/laravel-ts-core";
 import { dbTransaction, inTransaction } from "../src";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";

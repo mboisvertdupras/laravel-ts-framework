@@ -2,11 +2,81 @@
 
 ## v0.4.0
 
+The packages are now published to npm under the `@tamarak` scope.
+
 ### Breaking API Changes
+
+#### Packages are renamed to `@tamarak/laravel-ts` and `@tamarak/laravel-ts-*`
+
+**Likelihood of impact:** High
+
+`laravel-ts` is now `@tamarak/laravel-ts`, and every `@laravel-ts/<name>` package is now `@tamarak/laravel-ts-<name>`. The old names are not published anymore, so applications must change their dependencies in `package.json` and every import specifier, including subpaths such as `laravel-ts/http`.
+
+| Before | After |
+| :--- | :--- |
+| `laravel-ts` | `@tamarak/laravel-ts` |
+| `laravel-ts/http`, `/db`, `/inertia`, `/queue`, `/workflow`, `/storage`, `/notifications`, `/broadcast`, `/social`, `/search`, `/testing` | `@tamarak/laravel-ts/http`, `/db`, `/inertia`, `/queue`, `/workflow`, `/storage`, `/notifications`, `/broadcast`, `/social`, `/search`, `/testing` |
+| `@laravel-ts/core` | `@tamarak/laravel-ts-core` |
+| `@laravel-ts/http` | `@tamarak/laravel-ts-http` |
+| `@laravel-ts/db` | `@tamarak/laravel-ts-db` |
+| `@laravel-ts/inertia` | `@tamarak/laravel-ts-inertia` |
+| `@laravel-ts/queue` | `@tamarak/laravel-ts-queue` |
+| `@laravel-ts/workflow` | `@tamarak/laravel-ts-workflow` |
+| `@laravel-ts/storage` | `@tamarak/laravel-ts-storage` |
+| `@laravel-ts/notifications` | `@tamarak/laravel-ts-notifications` |
+| `@laravel-ts/broadcast` | `@tamarak/laravel-ts-broadcast` |
+| `@laravel-ts/social` | `@tamarak/laravel-ts-social` |
+| `@laravel-ts/search` | `@tamarak/laravel-ts-search` |
+| `@laravel-ts/testing` | `@tamarak/laravel-ts-testing` |
+| `@laravel-ts/cli` | `@tamarak/laravel-ts-cli` |
+| `@laravel-ts/runtime-bun` | `@tamarak/laravel-ts-runtime-bun` |
+| `@laravel-ts/runtime-cloudflare` | `@tamarak/laravel-ts-runtime-cloudflare` |
+| `@laravel-ts/runtime-node` | `@tamarak/laravel-ts-runtime-node` |
+
+**What to search for:** `laravel-ts` and `@laravel-ts/` across `package.json`, `src/`, `tests/`, `tsconfig.json` (`paths`), bundler and Wrangler configuration, scripts, and `AGENTS.md`/`CLAUDE.md`. Reinstall afterwards so the lockfile drops the old names.
+
+```diff
+ // package.json
+ "dependencies": {
+-  "laravel-ts": "^0.3.0",
+-  "@laravel-ts/runtime-bun": "^0.3.0"
++  "@tamarak/laravel-ts": "^0.4.0",
++  "@tamarak/laravel-ts-runtime-bun": "^0.4.0"
+ }
+
+ // src/**/*.ts
+-import { json } from "laravel-ts/http";
+-import { serveBun } from "@laravel-ts/runtime-bun";
++import { json } from "@tamarak/laravel-ts/http";
++import { serveBun } from "@tamarak/laravel-ts-runtime-bun";
+```
+
+#### Packages ship compiled JavaScript instead of TypeScript source
+
+**Likelihood of impact:** Medium
+
+Each package now contains `dist/` (JavaScript plus `.d.ts` files) and its `exports` point there, so Node, Bun, Cloudflare Workers and bundlers load the packages without a TypeScript loader, and `tsc` resolves the types under both `moduleResolution: "bundler"` and `"nodenext"`. The `src/` directories are no longer published, so imports of source paths stop resolving. Only the paths listed in each package's `exports` are supported.
+
+**What to search for:** `node_modules/@laravel-ts/` and `node_modules/laravel-ts/` in scripts, `package.json`, and CI files, especially the CLI entry `./node_modules/@laravel-ts/cli/src/bin.ts`.
+
+The CLI is published as the `laravel` bin of `@tamarak/laravel-ts-cli` and still runs under Bun. Add the package as a dev dependency and call the bin:
+
+```diff
+ // package.json
+ "scripts": {
+-  "laravel": "bun run ./node_modules/@laravel-ts/cli/src/bin.ts"
++  "laravel": "laravel"
+ },
+ "devDependencies": {
++  "@tamarak/laravel-ts-cli": "^0.4.0"
+ }
+```
+
+Run it with `bun run laravel <command>`.
 
 #### `exceptTrim` matches dot paths, not bare field names
 
-**Likelihood Of Impact: Medium** (only if you pass `exceptTrim` to `defineInput`)
+**Likelihood of impact:** Medium (only if you pass `exceptTrim` to `defineInput`)
 
 `defineInput({ exceptTrim })` used to compare each entry with the bare key of a field at any depth, so `exceptTrim: ["bio"]` also protected `profile.bio` and `users.0.bio`. Entries now match the full dot path of the value (object keys as written, list items by index), and `*` matches any characters, as in Laravel's `Str::is`. `["bio"]` now matches only a top-level `bio`.
 
@@ -23,7 +93,7 @@ Two related fixes: `password`, `password_confirmation` and `current_password` ar
 
 #### `rules.decimal(n)` requires exactly `n` decimal places
 
-**Likelihood Of Impact: Medium** (if you use `rules.decimal`)
+**Likelihood of impact:** Medium (if you use `rules.decimal`)
 
 `rules.decimal(2)` used to accept up to two places and normalize them (`"12"` and `"12.5"` parsed as `12.00` and `12.50`). It now requires exactly `n` places, as `decimal:N` does in Laravel and in Laravel for Rust and Go: `"12.50"` passes, `"12"`, `"12.5"` and `"12.505"` fail. The default message is now `The Amount field must have 2 decimal places.` (it was `must be a valid decimal with up to 2 decimal places`).
 
@@ -31,7 +101,7 @@ Two related fixes: `password`, `password_confirmation` and `current_password` ar
 
 #### `rules.url()` only allows `http` and `https` by default
 
-**Likelihood Of Impact: Medium** (if you use `rules.url`)
+**Likelihood of impact:** Medium (if you use `rules.url`)
 
 `rules.url()` used to accept any `scheme://host`, so `ftp://example.com`, `file://host/path` and `javascript://host/%0aalert(1)` passed. The default is now `http` and `https` (any case), as in Laravel for Rust and Go. Other schemes need an explicit list; an empty list means the default:
 
@@ -45,12 +115,13 @@ rules.url("Feed", { schemes: ["https", "ftp", "foo"] }); // exactly these
 
 ### Behavioral Changes & Improvements
 
+- **Brand symbols and telemetry scope use the new names:** The `Symbol.for(...)` keys that brand framework errors, `Decimal` and `RuntimeStorageManager` are now `@tamarak/laravel-ts-core.<Name>` and `@tamarak/laravel-ts-storage.RuntimeStorageManager`, and `OtlpHttpTracer` reports the instrumentation scope `@tamarak/laravel-ts-core`. This only matters if your code or dashboards referred to the old strings.
 - **The session cookie expires after `SESSION_LIFETIME` minutes** (likelihood: high): The session cookie used to have no `Max-Age` or `Expires`, so it lasted until the browser closed. It now carries `Max-Age=7200` (`SESSION_LIFETIME`, 120 minutes by default) and is sent again with a fresh `Max-Age` on every web response to a request that has a valid session cookie, so users stay signed in while they use the app and are signed out after the lifetime without a request. Set `SESSION_EXPIRE_ON_CLOSE=true` to keep the old behaviour (no `Max-Age`). Declare `SESSION_LIFETIME` and `SESSION_EXPIRE_ON_CLOSE` in your `env` schema, because they are read from the validated env. Responses to requests that carry a session cookie now always include a `Set-Cookie` header, which matters if you cache web responses at a CDN; sessions that were written before still work, and the cookie value is unchanged.
 - **`OPTIONS` on an existing path returns `200` with `Allow`** (likelihood: low): `OPTIONS /posts` used to answer `405 Method Not Allowed` whenever the path existed for other methods. It now answers `200` with an empty body and `Allow: GET, HEAD, POST` (the same list the `405` carries); a path that matches nothing is still `404`. A `corsMiddleware()` registered for the group still answers the preflight first, with `204` and the CORS headers. Tests or monitors that expect a `405` for `OPTIONS` need updating.
 - **HMAC signatures must be in their canonical encoding** (likelihood: low): `hmacVerify` compared the decoded bytes of the signature, and base64 decoding ignores the two unused bits of the last character of a 43-character signature (and accepts `+`, `/`, `=` and whitespace), so several different strings verified as the same signature. Signed URLs (`"signed"` middleware, `verifySignedUrl`), CSRF tokens and Reverb auth signatures now accept only the exact text `hmacSign` produces. A signature a client re-encoded (standard alphabet, padding, whitespace) no longer verifies; links and tokens the framework issued are unaffected. Nothing is needed unless you hand-built signatures with another base64 encoder.
 - **`securityHeadersMiddleware()` covers every response of its group** (likelihood: medium): The headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `HSTS` and `CSP` when configured) were only added to responses a handler returned as a `Response` or `json(...)`. Inertia pages and redirects, 404 and 405 answers, CSRF failures, validation redirects and unhandled-error pages went out without them. The kernel now applies them to all of those in a group that registers the middleware. A response that already sets one of the headers keeps its value. Check anything that compared exact response headers of those responses, and any page that must be framed from another origin (`frameOptions` applies to the Inertia pages now, where before the header was missing).
 - **A blank string is what `trim()` strips** (likelihood: low): Validation and input trimming now share one definition: `requiredString`, `defineInput`'s `""`-to-`null` conversion and the other rules' blank checks treat a string made only of ECMAScript whitespace and line terminators (tab, LF, VT, FF, CR, space, NBSP, U+1680, U+2000-U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF) as blank. Nothing changes if you did not rely on the edges: NUL (blank in PHP and Rust) and U+0085 (blank in Go) are not blank here, and U+FEFF (not blank in Go) is. This is a recorded policy difference, not a gap.
-- **`inTransaction(ctx)`** (likelihood: low): New `@laravel-ts/db` helper that reports whether a context is inside `dbTransaction` (see the database guide). Nothing changes for existing code.
+- **`inTransaction(ctx)`** (likelihood: low): New `@tamarak/laravel-ts-db` helper that reports whether a context is inside `dbTransaction` (see the database guide). Nothing changes for existing code.
 - **`Str.ulid()` returns lowercase ULIDs** (likelihood: low): ULIDs are now generated in lowercase Crockford base32 (`01kdvdna3v...`), as Laravel's `HasUlids` and Laravel for Rust and Go write them; they used to be uppercase. Comparing a stored uppercase ULID with a new one as plain strings, matching ULIDs with an uppercase-only pattern, or sorting a column that mixes both cases is affected; ULIDs sort by time within one case, and lowercase sorts after uppercase. Existing uppercase values stay valid; compare them case-insensitively or lowercase them once (`UPDATE users SET id = lower(id)`) if you need one form.
 - **SSR output has one `<title>`** (likelihood: low): The SSR document used to contain the server's `<title>` followed by the `<title>` that server-side rendering returned in `head`, and browsers use the first. The SSR `<title>` is now dropped (any `data-inertia` key, any case), so the server's `title` is the only one; the visible title does not change. If you rely on the SSR page title in the initial HTML, set it through the server instead. Other SSR head elements are unchanged.
 - **Inertia DevTools can record on listed hosts (`INERTIA_DEVTOOLS_HOSTS`)** (likelihood: low): New and opt-in. List extra hosts (`*.ngrok.app,dev.example.com`) in the env to let the local DevTools recorder run behind a tunnel or remote development environment. Nothing changes unless you set it, and it still requires `APP_ENV=local` and `devtools: true`; add `INERTIA_DEVTOOLS_HOSTS` to your `env` schema so it reaches the app.
@@ -58,6 +129,8 @@ rules.url("Feed", { schemes: ["https", "ftp", "foo"] }); // exactly these
 - **Stalled request bodies fail with `408` (`SERVER_BODY_TIMEOUT`)** (likelihood: low): A body for `POST`/`PUT`/`PATCH`/`DELETE` that sends no bytes for 60 seconds now fails with `408 Request Timeout` and `Connection: close`. Set `SERVER_BODY_TIMEOUT=<seconds>` to change the limit (and declare it in your `env` schema) or `0` to remove it; clients that upload with pauses longer than a minute are the only ones affected. `serveNode` now streams the request body into the kernel instead of buffering it first, which does not change what your handlers see.
 - **`redirect.back()` ignores more unsafe referers** (likelihood: low): Besides cross-origin referers (since 0.3), `redirect.back()`, Inertia back redirects and validation redirects now ignore a `Referer` that contains a backslash, tab, CR or LF (`/\evil.example`, `/<TAB>/evil.example`, `http://app.test\@evil.example`), which browsers can read as another host. Such requests go to the redirect's fallback. Real browsers never send these characters, so only tests that fake the header can notice.
 - **Routes match per HTTP method** (likelihood: medium): A static route for one method no longer shadows a parameter route for another, so `GET /onboarding/:step` now answers `GET /onboarding/basics` when `POST /onboarding/basics` is also registered (before, the request returned `405`). `HEAD` resolves to a route's explicit `HEAD` handler, else its `GET` handler, at each candidate, and `Allow` on a `405` is the union across every route matching the path. Routes that differ only by method can now also name the same position differently (`GET /posts/:post`, `DELETE /posts/:id`); each handler sees its own name in `ctx.params`. **What to search for:** `405` assertions in tests for paths that have both a static and a parameter route, and `Allow` header assertions.
+
+---
 
 ## v0.3.0
 
@@ -102,8 +175,8 @@ Frontend listeners should inspect `headers["x-csrf-error"] === "token-mismatch"`
 
 ## v0.1.0
 
-Initial Tier 1 release of `laravel-ts` (Multi-Runtime WinterTC TypeScript).
+Initial Tier 1 release of `@tamarak/laravel-ts` (Multi-Runtime WinterTC TypeScript).
 
-- Portable core packages: `@laravel-ts/core`, `@laravel-ts/http`, `@laravel-ts/db`, `@laravel-ts/inertia`, `@laravel-ts/testing`, `@laravel-ts/cli`.
-- First-class runtime adapters: `@laravel-ts/runtime-bun` and `@laravel-ts/runtime-cloudflare`.
+- Portable core packages: `@tamarak/laravel-ts-core`, `@tamarak/laravel-ts-http`, `@tamarak/laravel-ts-db`, `@tamarak/laravel-ts-inertia`, `@tamarak/laravel-ts-testing`, `@tamarak/laravel-ts-cli`.
+- First-class runtime adapters: `@tamarak/laravel-ts-runtime-bun` and `@tamarak/laravel-ts-runtime-cloudflare`.
 - Stateless `api` routes authenticate via `Authorization: Bearer <token>` and skip session/cookie overhead.

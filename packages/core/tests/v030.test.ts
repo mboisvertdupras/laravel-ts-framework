@@ -15,7 +15,7 @@ import {
   verifySignedUrl,
 } from "../src";
 
-describe("@laravel-ts/core v0.3.0 Parity", () => {
+describe("@tamarak/laravel-ts-core v0.3.0 Parity", () => {
   test("TokenMismatchError returns 403 and X-CSRF-Error: token-mismatch (aliased as CsrfMismatchError)", () => {
     const err = new TokenMismatchError();
     expect(err.status).toBe(403);

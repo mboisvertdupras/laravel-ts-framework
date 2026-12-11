@@ -1,6 +1,6 @@
-import { AuthenticationError, AuthorizationError, TooManyRequestsError, minutes } from "@laravel-ts/core";
-import type { HandlerResponse } from "./responses";
-import { redirect } from "./responses";
+import { AuthenticationError, AuthorizationError, TooManyRequestsError, minutes } from "@tamarak/laravel-ts-core";
+import type { HandlerResponse } from "./responses.js";
+import { redirect } from "./responses.js";
 
 export type NextMiddleware = () => Promise<HandlerResponse>;
 

@@ -1,4 +1,4 @@
-import type { WorkflowInstance, WorkflowStatus } from "@laravel-ts/core";
+import type { WorkflowInstance, WorkflowStatus } from "@tamarak/laravel-ts-core";
 
 export type WorkflowStepRecord =
   | { readonly kind: "completed"; readonly value: unknown }

@@ -1,5 +1,5 @@
 {
-  "name": "@laravel-ts/cli",
+  "name": "@tamarak/laravel-ts-cli",
   "version": "0.3.0",
   "type": "module",
   "bin": {
@@ -12,11 +12,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@laravel-ts/core": "workspace:*",
-    "@laravel-ts/db": "workspace:*",
-    "@laravel-ts/http": "workspace:*",
-    "@laravel-ts/queue": "workspace:*",
-    "@laravel-ts/runtime-bun": "workspace:*",
+    "@tamarak/laravel-ts-core": "workspace:*",
+    "@tamarak/laravel-ts-db": "workspace:*",
+    "@tamarak/laravel-ts-http": "workspace:*",
+    "@tamarak/laravel-ts-queue": "workspace:*",
+    "@tamarak/laravel-ts-runtime-bun": "workspace:*",
     "typescript": "^5.8.0"
   },
   "license": "MIT",

@@ -1,4 +1,4 @@
-import type { RouteEntry } from "./radix-router";
+import type { RouteEntry } from "./radix-router.js";
 
 export type RouteHandler<TCtx = any> = (ctx: TCtx) => Promise<unknown> | unknown;
 

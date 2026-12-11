@@ -14,7 +14,7 @@ import {
   type SlackMessage,
   type SmsChannelDriver,
   type SmsMessage,
-} from "@laravel-ts/core";
+} from "@tamarak/laravel-ts-core";
 
 export function defineNotification<TPayload, TNotifiable extends Notifiable = Notifiable>(config: {
   name: string;

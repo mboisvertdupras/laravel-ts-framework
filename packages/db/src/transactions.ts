@@ -1,4 +1,4 @@
-import { randomHex, type AppContext } from "@laravel-ts/core";
+import { randomHex, type AppContext } from "@tamarak/laravel-ts-core";
 
 /** Open `dbTransaction` scopes per request: keyed by the request's `ctx.context` store, else the ctx itself. */
 const openScopes = new WeakMap<object, number>();

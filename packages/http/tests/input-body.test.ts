@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { defineInput } from "@laravel-ts/core";
+import { defineInput } from "@tamarak/laravel-ts-core";
 import { json } from "../src";
 import { call, makeApp } from "./helpers";
 

@@ -12,6 +12,8 @@
     "sync:upstream-fixtures": "bun run scripts/sync-upstream-fixtures.ts",
     "conformance:http": "bun run conformance/http/run.ts",
     "conformance:http:typecheck": "tsc --noEmit -p conformance/http/tsconfig.json",
+    "build": "bun run scripts/build.ts",
+    "smoke:packed": "bun run scripts/smoke-packed.ts",
     "release": "bun run scripts/release.ts"
   },
   "devDependencies": {

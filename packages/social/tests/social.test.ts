@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { FakeClock, FakeHttp } from "@laravel-ts/core";
-import { SessionStore } from "@laravel-ts/http";
+import { FakeClock, FakeHttp } from "@tamarak/laravel-ts-core";
+import { SessionStore } from "@tamarak/laravel-ts-http";
 import { FakeSocial, SocialManager, githubProvider, googleProvider } from "../src";
 
 describe("Social: OAuth2 + PKCE S256 & FakeSocial", () => {

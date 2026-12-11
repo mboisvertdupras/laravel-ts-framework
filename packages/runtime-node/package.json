@@ -1,5 +1,5 @@
 {
-  "name": "@laravel-ts/runtime-node",
+  "name": "@tamarak/laravel-ts-runtime-node",
   "version": "0.3.0",
   "type": "module",
   "exports": {
@@ -9,10 +9,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@laravel-ts/core": "workspace:*",
-    "@laravel-ts/http": "workspace:*",
-    "@laravel-ts/db": "workspace:*",
-    "@laravel-ts/storage": "workspace:*",
+    "@tamarak/laravel-ts-core": "workspace:*",
+    "@tamarak/laravel-ts-http": "workspace:*",
+    "@tamarak/laravel-ts-db": "workspace:*",
+    "@tamarak/laravel-ts-storage": "workspace:*",
     "drizzle-orm": "^0.45.0"
   },
   "devDependencies": {

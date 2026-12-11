@@ -11,8 +11,8 @@ import {
   type QueueBus,
   type QueueDispatchOptions,
   type QueueStep,
-} from "@laravel-ts/core";
-import { laravelSqliteTables } from "@laravel-ts/db";
+} from "@tamarak/laravel-ts-core";
+import { laravelSqliteTables } from "@tamarak/laravel-ts-db";
 import { and, asc, eq, isNull, lte } from "drizzle-orm";
 import {
   availableAtSeconds,
@@ -20,7 +20,7 @@ import {
   type FailedJobRecord,
   type QueuedJobEnvelope,
   type SerializedQueueStep,
-} from "./envelope";
+} from "./envelope.js";
 
 const defaultTables = laravelSqliteTables();
 

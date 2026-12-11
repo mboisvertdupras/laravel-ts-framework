@@ -1,5 +1,5 @@
 {
-  "name": "@laravel-ts/search",
+  "name": "@tamarak/laravel-ts-search",
   "version": "0.3.0",
   "type": "module",
   "exports": {
@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@laravel-ts/core": "workspace:*"
+    "@tamarak/laravel-ts-core": "workspace:*"
   },
   "license": "MIT",
   "files": [

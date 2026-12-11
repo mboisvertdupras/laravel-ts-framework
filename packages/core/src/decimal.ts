@@ -1,4 +1,4 @@
-const DECIMAL_BRAND = Symbol.for("@laravel-ts/core.Decimal");
+const DECIMAL_BRAND = Symbol.for("@tamarak/laravel-ts-core.Decimal");
 
 /**
  * Exact fixed-point decimal representation backed by bigint to prevent IEEE-754 float drift.

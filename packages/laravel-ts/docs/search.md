@@ -1,4 +1,4 @@
-# Full-Text & Semantic Search (`@laravel-ts/search`)
+# Full-Text & Semantic Search (`@tamarak/laravel-ts-search`)
 
 Define typed search indexes with `defineSearchIndex({ name, idOf, toSearchable, embed })` and index/query via `ctx.search`:
 

@@ -1,11 +1,11 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { collectPackagePublishables, type PackageDefinition } from "@laravel-ts/core";
-import type { Migration, RawSqlExecutor } from "@laravel-ts/db";
-import { runMigrations } from "@laravel-ts/db";
-import type { HttpApplication } from "@laravel-ts/http";
-import { runQueueWorker, type DatabaseQueueDriver, type Schedule } from "@laravel-ts/queue";
-import { runGuardrailsAudit } from "./lint-guardrails";
+import { collectPackagePublishables, type PackageDefinition } from "@tamarak/laravel-ts-core";
+import type { Migration, RawSqlExecutor } from "@tamarak/laravel-ts-db";
+import { runMigrations } from "@tamarak/laravel-ts-db";
+import type { HttpApplication } from "@tamarak/laravel-ts-http";
+import { runQueueWorker, type DatabaseQueueDriver, type Schedule } from "@tamarak/laravel-ts-queue";
+import { runGuardrailsAudit } from "./lint-guardrails.js";
 
 export interface CliContext {
   readonly appDir: string;
@@ -169,12 +169,12 @@ export async function runCli(argv: readonly string[], ctx: CliContext): Promise<
             laravel: "laravel",
           },
           dependencies: {
-            "laravel-ts": "^0.1.0",
-            "@laravel-ts/core": "^0.1.0",
-            "@laravel-ts/http": "^0.1.0",
-            "@laravel-ts/db": "^0.1.0",
-            "@laravel-ts/runtime-bun": "^0.1.0",
-            "@laravel-ts/runtime-cloudflare": "^0.1.0",
+            "@tamarak/laravel-ts": "^0.1.0",
+            "@tamarak/laravel-ts-core": "^0.1.0",
+            "@tamarak/laravel-ts-http": "^0.1.0",
+            "@tamarak/laravel-ts-db": "^0.1.0",
+            "@tamarak/laravel-ts-runtime-bun": "^0.1.0",
+            "@tamarak/laravel-ts-runtime-cloudflare": "^0.1.0",
             "drizzle-orm": "^0.45.0",
             zod: "^4.0.0",
           },
@@ -196,15 +196,15 @@ export async function runCli(argv: readonly string[], ctx: CliContext): Promise<
         null,
         2,
       ) + "\n",
-      "src/routes/web.ts": `import { json, type RouteGroup } from "@laravel-ts/http";
+      "src/routes/web.ts": `import { json, type RouteGroup } from "@tamarak/laravel-ts-http";
 import type { RequestContext } from "../app";
 
 export function webRoutes(web: RouteGroup<RequestContext>) {
   web.get("/", (ctx) => json({ app: ctx.env.APP_NAME, ok: true })).name("home");
 }
 `,
-      "src/app.ts": `import { defineApp, type AppContext as BaseAppContext } from "@laravel-ts/core";
-import type { RequestContext as BaseRequestContext } from "@laravel-ts/http";
+      "src/app.ts": `import { defineApp, type AppContext as BaseAppContext } from "@tamarak/laravel-ts-core";
+import type { RequestContext as BaseRequestContext } from "@tamarak/laravel-ts-http";
 import { z } from "zod/v4";
 import { webRoutes } from "./routes/web";
 
@@ -223,12 +223,12 @@ export const appConfig = defineApp({
 export type AppContext = BaseAppContext<z.infer<typeof envSchema>, any, Record<string, never>, any>;
 export type RequestContext = BaseRequestContext<z.infer<typeof envSchema>, any, Record<string, never>, any>;
 `,
-      "src/entrypoints/bun.ts": `import { serveBun } from "@laravel-ts/runtime-bun";
+      "src/entrypoints/bun.ts": `import { serveBun } from "@tamarak/laravel-ts-runtime-bun";
 import { appConfig } from "../app";
 
 await serveBun(appConfig, { sqliteFilename: "database/database.sqlite" });
 `,
-      "src/entrypoints/worker.ts": `import { toCloudflareWorker } from "@laravel-ts/runtime-cloudflare";
+      "src/entrypoints/worker.ts": `import { toCloudflareWorker } from "@tamarak/laravel-ts-runtime-cloudflare";
 import { appConfig } from "../app";
 
 export interface WorkerEnv extends Record<string, unknown> {
@@ -240,8 +240,8 @@ export default toCloudflareWorker<WorkerEnv>(appConfig, {
 });
 `,
       "tests/feature/health.test.ts": `import { describe, test } from "bun:test";
-import { createBunRuntime } from "@laravel-ts/runtime-bun";
-import { createTestApp } from "@laravel-ts/testing";
+import { createBunRuntime } from "@tamarak/laravel-ts-runtime-bun";
+import { createTestApp } from "@tamarak/laravel-ts-testing";
 import { appConfig } from "../../src/app";
 
 describe("Health", () => {
@@ -436,8 +436,8 @@ describe("Health", () => {
     mkdirSync(path.dirname(filePath), { recursive: true });
     writeFileSync(
       filePath,
-      `import { allowIf, definePolicy } from "@laravel-ts/core";
-import { defineFactory, sqliteTimestamps } from "@laravel-ts/db";
+      `import { allowIf, definePolicy } from "@tamarak/laravel-ts-core";
+import { defineFactory, sqliteTimestamps } from "@tamarak/laravel-ts-db";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import type { SafeUser } from "./user";
 
@@ -477,7 +477,7 @@ export const ${pascal}Factory = defineFactory<typeof ${tableName}, typeof ${tabl
     mkdirSync(path.dirname(filePath), { recursive: true });
     writeFileSync(
       filePath,
-      `import { defineMigration } from "@laravel-ts/db";
+      `import { defineMigration } from "@tamarak/laravel-ts-db";
 
 export const migration = defineMigration({
   id: "${id}",
@@ -497,7 +497,7 @@ export const migration = defineMigration({
     mkdirSync(path.dirname(filePath), { recursive: true });
     writeFileSync(
       filePath,
-      `import { json } from "@laravel-ts/http";
+      `import { json } from "@tamarak/laravel-ts-http";
 import type { RequestContext } from "../../app";
 
 export async function index(_ctx: RequestContext) {
@@ -516,7 +516,7 @@ export async function index(_ctx: RequestContext) {
     mkdirSync(path.dirname(filePath), { recursive: true });
     writeFileSync(
       filePath,
-      `import { defineJob, seconds } from "@laravel-ts/core";
+      `import { defineJob, seconds } from "@tamarak/laravel-ts-core";
 import type { AppContext } from "../app";
 
 export const ${pascal} = defineJob<{ recordId: number }, AppContext>({
@@ -541,7 +541,7 @@ export const ${pascal} = defineJob<{ recordId: number }, AppContext>({
     mkdirSync(path.dirname(filePath), { recursive: true });
     writeFileSync(
       filePath,
-      `import { defineWorkflow } from "@laravel-ts/workflow";
+      `import { defineWorkflow } from "@tamarak/laravel-ts-workflow";
 import type { AppContext } from "../app";
 
 export const ${pascal} = defineWorkflow<{ id: number }, { done: boolean }, AppContext>({
@@ -565,7 +565,7 @@ export const ${pascal} = defineWorkflow<{ id: number }, { done: boolean }, AppCo
     mkdirSync(path.dirname(filePath), { recursive: true });
     writeFileSync(
       filePath,
-      `import { defineNotification } from "@laravel-ts/notifications";
+      `import { defineNotification } from "@tamarak/laravel-ts-notifications";
 
 export const ${pascal} = defineNotification<{ message: string }>({
   name: "${pascal}",

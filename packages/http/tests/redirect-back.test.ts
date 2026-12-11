@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ValidationError } from "@laravel-ts/core";
+import { ValidationError } from "@tamarak/laravel-ts-core";
 import { inertia, redirect, safeRedirectBack } from "../src";
 import { call, makeApp } from "./helpers";
 

@@ -12,8 +12,8 @@ import {
   type QueueDispatchOptions,
   type QueueStep,
   type RedisClientLike,
-} from "@laravel-ts/core";
-import { availableAtSeconds, type BatchTrackerState, type QueuedJobEnvelope, type SerializedQueueStep } from "./envelope";
+} from "@tamarak/laravel-ts-core";
+import { availableAtSeconds, type BatchTrackerState, type QueuedJobEnvelope, type SerializedQueueStep } from "./envelope.js";
 
 export interface RedisQueueDriverOptions {
   readonly client: RedisClientLike;
