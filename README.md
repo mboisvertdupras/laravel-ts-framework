@@ -2,7 +2,7 @@
 
 ## About Laravel for TypeScript
 
-> **Note:** This repository contains the core packages of the **Laravel for TypeScript** framework (`laravel-ts` + `@tamarak/laravel-ts-*`). To create or explore a starter application, visit the [Laravel for TypeScript starter repository](https://github.com/mboisvertdupras/laravel-ts).
+> **Note:** This repository contains the core packages of the **Laravel for TypeScript** framework (`@tamarak/laravel-ts` + `@tamarak/laravel-ts-*`). To create or explore a starter application, visit the [Laravel for TypeScript starter repository](https://github.com/mboisvertdupras/laravel-ts).
 
 Laravel for TypeScript is a first-principles, multi-runtime TypeScript web framework engineered on Web Standards (**WinterTC**), Drizzle ORM, Standard Schema (Zod v4), and Inertia v3 + React 19:
 

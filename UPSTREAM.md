@@ -1,6 +1,6 @@
 # Upstream sync state
 
-State and ledger of the weekly parity sync with Laravel's Rust and Go frameworks. The procedure is in [UPSTREAM-SYNC.md](UPSTREAM-SYNC.md). The starter (`laravel-ts`) and the porting kit follow the same SHAs.
+State and ledger of the weekly parity sync with Laravel's Rust and Go frameworks. The procedure is in [UPSTREAM-SYNC.md](UPSTREAM-SYNC.md). The starter (the laravel-ts repository, which depends on `@tamarak/laravel-ts*`) and the porting kit follow the same SHAs.
 
 ## Synced SHAs
 
@@ -25,6 +25,8 @@ Run history (bases of each run; no `laravel/` prefix so the table above stays th
 How the bases of run 1 were chosen: laravel-ts 0.3.0 (tag `v0.3.0`, 2026-12-09 02:28 UTC) was released hours after the four upstream `v0.3.0` tags (2026-12-08) and was ported against them, so the first run covers everything after the upstream `v0.3.0` tags. Later runs start at the SHAs in the first table.
 
 Workspaces of run 1 (branch `upstream-sync` in each): framework code up to `5721291` (the one commit after it adds this file and UPSTREAM-SYNC.md), on `origin/main` (`37056b0` plus the user's `07c35cb` "Release from main and drop the 0.x branch", merged as `a22d45f`); starter HEAD `d11941e`, on `origin/0.x` `1d7eb61`; porting kit commit `c4c11d4`, on `ecd8eca` (no remote).
+
+The sync branches were then merged with the `@tamarak` rename and the compiled JS build (framework `55f003d`, starter `f003faa`); the verification below was re-run on the merged branches with the same counts.
 
 ## Verification per run
 
@@ -87,7 +89,7 @@ No harness difference is classified `security` any more: the only one, missing s
 | B-06 | Unmatched web routes get no web-group fallback (no Inertia `Error` page, no session), and an unmatched path or a redirecting handler skips the stale Inertia version check. | `ts-no-web-fallback` (24), `ts-404-skips-inertia-version-check` (5), `ts-version-check-only-when-a-page-is-rendered` (3) |
 | B-07 | Validation failures: Laravel's `message` and field wording (`The given data was invalid.` today), Inertia `errors` as one string per field (TS sends lists), old input flashed for the next page, an XHR with `Accept: */*` is not treated as JSON, a malformed JSON body is read as `{}`, `rules.email()` rejects `a&b@example.com`, and a missing email says `must be a valid email address` instead of `is required`. | `ts-validation-failure-wording` (15), `ts-inertia-errors-are-message-lists` (5), `ts-no-old-input` (15), `ts-xhr-is-not-json-without-accept` (4), `ts-malformed-json-body-is-an-empty-body` (2), `ts-email-rule-rejects-ampersand` (1) |
 | B-08 | `redirect.back()` with no usable Referer answers the explicit fallback or `/`; Rust and Go fall back to the previous URL kept in the session. | `ts-back-uses-referer-only` (2) |
-| B-09 | No external Inertia redirect (409 + `X-Inertia-Location`) in `@laravel-ts/inertia`. | `ts-no-inertia-location` (3) |
+| B-09 | No external Inertia redirect (409 + `X-Inertia-Location`) in `@tamarak/laravel-ts-inertia`. | `ts-no-inertia-location` (3) |
 | B-10 | `POST /broadcasting/auth` answers carry no `Cache-Control: no-store, private`. | `ts-no-cache-control-on-broadcast-auth` (17) |
 | B-11 | `defineJob` has no per-job timeout, so a timeout error cannot name the job. | L-15 |
 | B-12 | No workflow cancel API, so a running step cannot finish when its run is cancelled. | L-07 |
