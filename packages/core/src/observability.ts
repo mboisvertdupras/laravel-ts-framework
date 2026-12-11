@@ -1,6 +1,6 @@
-import type { Clock } from "./clock";
-import { randomHex } from "./crypto";
-import type { HttpClient } from "./http-client";
+import type { Clock } from "./clock.js";
+import { randomHex } from "./crypto.js";
+import type { HttpClient } from "./http-client.js";
 
 /**
  * Request/job-scoped contextual metadata bag that flows across logs, spans, and queued jobs.
@@ -363,7 +363,7 @@ export class OtlpHttpTracer implements Tracer {
           },
           scopeSpans: [
             {
-              scope: { name: "@laravel-ts/core", version: "1.0.0" },
+              scope: { name: "@tamarak/laravel-ts-core", version: "1.0.0" },
               spans: batch.map((s) => ({
                 traceId: s.traceId,
                 spanId: s.spanId,

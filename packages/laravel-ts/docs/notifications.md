@@ -6,7 +6,7 @@
 - Built-in Web-Standard transports: `ResendMailTransport`, `PostmarkMailTransport`, `WebhookMailTransport`, `LogMailTransport`, and `FailoverMailTransport`.
 
 ## Multi-Channel Notifications
-`defineNotification({ name, via, toMail, toDatabase, toSlack, toSms })` (`@laravel-ts/notifications`) dispatches across:
+`defineNotification({ name, via, toMail, toDatabase, toSlack, toSms })` (`@tamarak/laravel-ts-notifications`) dispatches across:
 - `"mail"` (`ctx.mail`)
 - `"database"` (`DatabaseNotificationStore` -> `laravel_notifications`)
 - `"slack"` (`WebhookSlackDriver`)

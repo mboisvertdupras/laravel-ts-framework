@@ -1,4 +1,4 @@
-import { ReverbHub, type ChannelRegistry } from "@laravel-ts/broadcast";
+import { ReverbHub, type ChannelRegistry } from "@tamarak/laravel-ts-broadcast";
 import {
   ContextStore,
   bootApp,
@@ -23,10 +23,10 @@ import {
   type WaitForSignalResult,
   type WorkflowDefinition,
   type WorkflowRunContext,
-} from "@laravel-ts/core";
-import { createHttpApplication, type HttpApplication } from "@laravel-ts/http";
-import { runDueScheduledTasks, type Schedule } from "@laravel-ts/queue";
-import { RuntimeStorageManager, createStorageTemporaryUrl } from "@laravel-ts/storage";
+} from "@tamarak/laravel-ts-core";
+import { createHttpApplication, type HttpApplication } from "@tamarak/laravel-ts-http";
+import { runDueScheduledTasks, type Schedule } from "@tamarak/laravel-ts-queue";
+import { RuntimeStorageManager, createStorageTemporaryUrl } from "@tamarak/laravel-ts-storage";
 import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 
 /**
@@ -269,7 +269,7 @@ export interface CloudflareWorkflowStepLike {
 }
 
 /**
- * Bridges a portable `@laravel-ts/workflow` WorkflowDefinition onto Cloudflare Workflows `step` primitives.
+ * Bridges a portable `@tamarak/laravel-ts-workflow` WorkflowDefinition onto Cloudflare Workflows `step` primitives.
  */
 export function toCloudflareWorkflowAdapter<TInput, TOutput>(
   definition: WorkflowDefinition<TInput, TOutput, any>,

@@ -1,4 +1,4 @@
-# OAuth Social Login (`@laravel-ts/social`)
+# OAuth Social Login (`@tamarak/laravel-ts-social`)
 
 Supports OAuth 2.0 + Web Crypto PKCE `S256` + CSRF state validation with zero Node/Bun runtime imports. Built-in providers: `githubProvider`, `googleProvider`, `discordProvider`, plus `defineOAuthProvider`.
 

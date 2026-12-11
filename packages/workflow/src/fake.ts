@@ -1,6 +1,6 @@
-import type { Clock, WorkflowDefinition, WorkflowInstance } from "@laravel-ts/core";
-import { WorkflowEngineImpl } from "./engine";
-import { MemoryWorkflowStore } from "./stores";
+import type { Clock, WorkflowDefinition, WorkflowInstance } from "@tamarak/laravel-ts-core";
+import { WorkflowEngineImpl } from "./engine.js";
+import { MemoryWorkflowStore } from "./stores.js";
 
 export interface StartedWorkflowRecord {
   readonly id: string;

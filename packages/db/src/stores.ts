@@ -7,9 +7,9 @@ import {
   type FeatureStore,
   type NotificationStore,
   type StoredNotificationRecord,
-} from "@laravel-ts/core";
+} from "@tamarak/laravel-ts-core";
 import { and, desc, eq } from "drizzle-orm";
-import { laravelSqliteTables } from "./schema-helpers";
+import { laravelSqliteTables } from "./schema-helpers.js";
 
 const FOREVER_EXPIRATION = Number.MAX_SAFE_INTEGER;
 

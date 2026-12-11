@@ -1,5 +1,5 @@
 {
-  "name": "@laravel-ts/http",
+  "name": "@tamarak/laravel-ts-http",
   "version": "0.3.0",
   "type": "module",
   "exports": {
@@ -9,8 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@laravel-ts/core": "workspace:*",
-    "@laravel-ts/inertia": "workspace:*",
+    "@tamarak/laravel-ts-core": "workspace:*",
+    "@tamarak/laravel-ts-inertia": "workspace:*",
     "@standard-schema/spec": "^1.0.0"
   },
   "license": "MIT",

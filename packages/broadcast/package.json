@@ -1,5 +1,5 @@
 {
-  "name": "@laravel-ts/broadcast",
+  "name": "@tamarak/laravel-ts-broadcast",
   "version": "0.3.0",
   "type": "module",
   "exports": {
@@ -9,8 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@laravel-ts/core": "workspace:*",
-    "@laravel-ts/http": "workspace:*"
+    "@tamarak/laravel-ts-core": "workspace:*",
+    "@tamarak/laravel-ts-http": "workspace:*"
   },
   "license": "MIT",
   "files": [

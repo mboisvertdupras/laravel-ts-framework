@@ -1,4 +1,4 @@
-import type { Duration } from "./clock";
+import type { Duration } from "./clock.js";
 
 export interface ProcessOptions {
   readonly cwd?: string;

@@ -1,1 +1,1 @@
-export * from "@laravel-ts/workflow";
+export * from "@tamarak/laravel-ts-workflow";

@@ -15,8 +15,8 @@ import {
   withoutOverlapping,
   rateLimited,
   type RedisClientLike,
-} from "@laravel-ts/core";
-import { dbTransaction, laravelSqliteTables } from "@laravel-ts/db";
+} from "@tamarak/laravel-ts-core";
+import { dbTransaction, laravelSqliteTables } from "@tamarak/laravel-ts-db";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import {
   DatabaseQueueDriver,
@@ -361,7 +361,7 @@ describe("Conformance Suite 6: Queues, Events, Listeners & Scheduling", () => {
       expect(await queueDriver.pendingCount()).toBe(2);
 
       // Register listener job definition inside driver as runtime does
-      for (const listenerJob of await import("@laravel-ts/core").then((m) => m.listenerJobDefinitions([SendOrderReceipt]))) {
+      for (const listenerJob of await import("@tamarak/laravel-ts-core").then((m) => m.listenerJobDefinitions([SendOrderReceipt]))) {
         queueDriver.register(listenerJob);
       }
       await queueDriver.workAll();

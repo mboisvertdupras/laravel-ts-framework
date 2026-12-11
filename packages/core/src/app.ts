@@ -2,24 +2,24 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
 import {
   MemoryCacheStore,
   type CacheStore,
-} from "./cache";
-import { SystemClock, type Clock } from "./clock";
-import { createCrypt, type Crypt } from "./crypt";
-import { WebCryptoPasswordHasher, type PasswordHasher } from "./crypto";
-import { FeatureManager, MemoryFeatureStore, type FeatureDefinition } from "./features";
-import { createHttpClient, type HttpClient } from "./http-client";
-import { validateWithStandardSchema } from "./input";
+} from "./cache.js";
+import { SystemClock, type Clock } from "./clock.js";
+import { createCrypt, type Crypt } from "./crypt.js";
+import { WebCryptoPasswordHasher, type PasswordHasher } from "./crypto.js";
+import { FeatureManager, MemoryFeatureStore, type FeatureDefinition } from "./features.js";
+import { createHttpClient, type HttpClient } from "./http-client.js";
+import { validateWithStandardSchema } from "./input.js";
 import {
   ConsoleJsonLogger,
   ContextStore,
   NoopTracer,
   type Logger,
   type Tracer,
-} from "./observability";
-import { GateRegistry, type GateFn } from "./policy";
-import { UnconfiguredProcessRunner, type ProcessRunner } from "./process";
-import type { PackageDefinition } from "./packages";
-import { RateLimiter, type RateLimiterResolver } from "./rate-limiter";
+} from "./observability.js";
+import { GateRegistry, type GateFn } from "./policy.js";
+import { UnconfiguredProcessRunner, type ProcessRunner } from "./process.js";
+import type { PackageDefinition } from "./packages.js";
+import { RateLimiter, type RateLimiterResolver } from "./rate-limiter.js";
 import {
   NoopBroadcastBus,
   NoopMailBus,
@@ -40,7 +40,7 @@ import {
   type StorageManager,
   type WorkflowDefinition,
   type WorkflowEngine,
-} from "./async";
+} from "./async.js";
 
 export interface AuthConfig<TUserTable = unknown, TUser = any> {
   readonly table: TUserTable;

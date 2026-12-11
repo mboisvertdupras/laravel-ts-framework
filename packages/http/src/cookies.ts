@@ -1,4 +1,4 @@
-import { aesGcmDecrypt, aesGcmEncrypt } from "@laravel-ts/core";
+import { aesGcmDecrypt, aesGcmEncrypt } from "@tamarak/laravel-ts-core";
 
 export interface CookieOptions {
   readonly path?: string;

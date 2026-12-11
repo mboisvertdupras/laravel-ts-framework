@@ -1,1 +1,1 @@
-export * from "@laravel-ts/notifications";
+export * from "@tamarak/laravel-ts-notifications";

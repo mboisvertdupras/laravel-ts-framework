@@ -1,5 +1,5 @@
-import type { Clock, Duration } from "./clock";
-import { randomHex } from "./crypto";
+import type { Clock, Duration } from "./clock.js";
+import { randomHex } from "./crypto.js";
 
 export interface CacheLock {
   readonly key: string;

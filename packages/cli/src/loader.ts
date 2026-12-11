@@ -1,12 +1,12 @@
 import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { bootApp, SystemClock, type AnyAppDefinition } from "@laravel-ts/core";
-import type { Migration } from "@laravel-ts/db";
-import { createHttpApplication } from "@laravel-ts/http";
-import { runDueScheduledTasks, type Schedule } from "@laravel-ts/queue";
-import { createBunRuntime, createBunTier2Adapters, runBunSqliteMigrations, serveBun } from "@laravel-ts/runtime-bun";
-import type { CliContext } from "./commands";
+import { bootApp, SystemClock, type AnyAppDefinition } from "@tamarak/laravel-ts-core";
+import type { Migration } from "@tamarak/laravel-ts-db";
+import { createHttpApplication } from "@tamarak/laravel-ts-http";
+import { runDueScheduledTasks, type Schedule } from "@tamarak/laravel-ts-queue";
+import { createBunRuntime, createBunTier2Adapters, runBunSqliteMigrations, serveBun } from "@tamarak/laravel-ts-runtime-bun";
+import type { CliContext } from "./commands.js";
 
 const APP_BOOT_COMMANDS = new Set([
   "route:list",

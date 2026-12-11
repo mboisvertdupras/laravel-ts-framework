@@ -137,6 +137,14 @@ jobs:
         run: bun run test:node
         working-directory: ${{ steps.meta.outputs.root }}
 
+      # Builds and packs every package, installs the tarballs into throwaway Node, Bun, Workers and
+      # TypeScript consumers and runs them. It runs before anything is committed, tagged or published,
+      # so a broken build cannot be released.
+      - name: Smoke test the packed packages
+        run: bun run scripts/smoke-packed.ts --root "$ROOT"
+        env:
+          ROOT: ${{ steps.meta.outputs.root }}
+
       # Dry run: set the versions in the throwaway workspace, pack every package and run
       # `npm publish --dry-run` on each tarball. Changes are reverted by the script.
       - name: Pack and dry-run publish

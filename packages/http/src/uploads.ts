@@ -1,4 +1,4 @@
-import { randomHex, type StorageManager } from "@laravel-ts/core";
+import { randomHex, type StorageManager } from "@tamarak/laravel-ts-core";
 
 /**
  * Web-Standard uploaded file wrapper parsed from `multipart/form-data` requests.

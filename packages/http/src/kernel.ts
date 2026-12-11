@@ -24,28 +24,28 @@ import {
   type PolicyFn,
   type QueryDefinition,
   type SignedUrlOptions,
-} from "@laravel-ts/core";
+} from "@tamarak/laravel-ts-core";
 import {
   InertiaDevtoolsRecorder,
   inertiaMiddleware,
   resolveInertiaResponse,
   type InertiaMiddlewareConfig,
-} from "@laravel-ts/inertia";
+} from "@tamarak/laravel-ts-inertia";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
-import { parseCookieHeader, sealCookieValue, serializeCookie, unsealCookieValue } from "./cookies";
-import { createCsrfToken, verifyCsrfRequest } from "./csrf";
+import { parseCookieHeader, sealCookieValue, serializeCookie, unsealCookieValue } from "./cookies.js";
+import { createCsrfToken, verifyCsrfRequest } from "./csrf.js";
 import {
   resolveBuiltInMiddleware,
   runMiddlewarePipeline,
   type MiddlewareConfig,
   type MiddlewareFn,
-} from "./middleware";
-import { RadixRouter } from "./radix-router";
-import type { HandlerResponse, RedirectResponsePayload } from "./responses";
-import { RouteGroup, type RouteHandler } from "./route-group";
-import { SESSION_COOKIE_NAME, SessionStore, type SessionDriver } from "./session";
-import { UploadedFile } from "./uploads";
-import { renderBuiltInErrorPage } from "./view";
+} from "./middleware.js";
+import { RadixRouter } from "./radix-router.js";
+import type { HandlerResponse, RedirectResponsePayload } from "./responses.js";
+import { RouteGroup, type RouteHandler } from "./route-group.js";
+import { SESSION_COOKIE_NAME, SessionStore, type SessionDriver } from "./session.js";
+import { UploadedFile } from "./uploads.js";
+import { renderBuiltInErrorPage } from "./view.js";
 
 export { InertiaDevtoolsRecorder, inertiaMiddleware, type InertiaMiddlewareConfig };
 

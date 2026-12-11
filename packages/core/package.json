@@ -1,5 +1,5 @@
 {
-  "name": "@laravel-ts/core",
+  "name": "@tamarak/laravel-ts-core",
   "version": "0.3.0",
   "type": "module",
   "exports": {

@@ -1,4 +1,4 @@
-import { randomHex, type AppContext } from "@laravel-ts/core";
+import { randomHex, type AppContext } from "@tamarak/laravel-ts-core";
 
 /**
  * Executes `fn` inside a database transaction while bracketing `ctx.events` and

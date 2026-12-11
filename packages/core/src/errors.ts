@@ -5,13 +5,13 @@ function brandErrorClass(brand: symbol) {
     Boolean(instance && typeof instance === "object" && brand in instance);
 }
 
-const VALIDATION_ERROR_BRAND = Symbol.for("@laravel-ts/core.ValidationError");
-const AUTHORIZATION_ERROR_BRAND = Symbol.for("@laravel-ts/core.AuthorizationError");
-const AUTHENTICATION_ERROR_BRAND = Symbol.for("@laravel-ts/core.AuthenticationError");
-const MODEL_NOT_FOUND_ERROR_BRAND = Symbol.for("@laravel-ts/core.ModelNotFoundError");
-const TOKEN_MISMATCH_ERROR_BRAND = Symbol.for("@laravel-ts/core.TokenMismatchError");
-const TOO_MANY_REQUESTS_ERROR_BRAND = Symbol.for("@laravel-ts/core.TooManyRequestsError");
-const HTTP_ABORT_ERROR_BRAND = Symbol.for("@laravel-ts/core.HttpAbortError");
+const VALIDATION_ERROR_BRAND = Symbol.for("@tamarak/laravel-ts-core.ValidationError");
+const AUTHORIZATION_ERROR_BRAND = Symbol.for("@tamarak/laravel-ts-core.AuthorizationError");
+const AUTHENTICATION_ERROR_BRAND = Symbol.for("@tamarak/laravel-ts-core.AuthenticationError");
+const MODEL_NOT_FOUND_ERROR_BRAND = Symbol.for("@tamarak/laravel-ts-core.ModelNotFoundError");
+const TOKEN_MISMATCH_ERROR_BRAND = Symbol.for("@tamarak/laravel-ts-core.TokenMismatchError");
+const TOO_MANY_REQUESTS_ERROR_BRAND = Symbol.for("@tamarak/laravel-ts-core.TooManyRequestsError");
+const HTTP_ABORT_ERROR_BRAND = Symbol.for("@tamarak/laravel-ts-core.HttpAbortError");
 
 export class ValidationError extends Error {
   readonly [VALIDATION_ERROR_BRAND] = true;

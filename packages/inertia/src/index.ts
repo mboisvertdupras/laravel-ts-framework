@@ -1,4 +1,4 @@
-import type { JsonSafe, ValidationErrorMap } from "@laravel-ts/core";
+import type { JsonSafe, ValidationErrorMap } from "@tamarak/laravel-ts-core";
 
 export interface DeferredProp<T = unknown> {
   readonly __inertiaPropKind: "deferred";

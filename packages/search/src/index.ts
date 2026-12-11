@@ -4,7 +4,7 @@ import type {
   SearchHit,
   SearchOptions,
   VectorSearchOptions,
-} from "@laravel-ts/core";
+} from "@tamarak/laravel-ts-core";
 
 export interface SearchIndexDefinition<TRecord = any> {
   readonly kind: "search_index";

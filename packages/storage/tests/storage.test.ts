@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { FakeClock, FakeHttp, minutes } from "@laravel-ts/core";
+import { FakeClock, FakeHttp, minutes } from "@tamarak/laravel-ts-core";
 import {
   FakeStorage,
   MemoryStorageDisk,
