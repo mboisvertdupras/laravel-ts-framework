@@ -1,4 +1,4 @@
-import { addDuration, type Clock, type Duration } from "./clock";
+import { addDuration, type Clock, type Duration } from "./clock.js";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

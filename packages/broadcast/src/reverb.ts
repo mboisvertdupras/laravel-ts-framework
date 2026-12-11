@@ -1,6 +1,6 @@
 import { defineInput, hmacSign, hmacVerify, randomHex } from "@tamarak/laravel-ts-core";
 import { json, type RequestContext } from "@tamarak/laravel-ts-http";
-import type { ChannelRegistry, PresenceMemberInfo } from "./channels";
+import type { ChannelRegistry, PresenceMemberInfo } from "./channels.js";
 
 const BroadcastAuthInput = defineInput({
   authorize: "authenticated",

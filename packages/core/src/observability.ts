@@ -1,6 +1,6 @@
-import type { Clock } from "./clock";
-import { randomHex } from "./crypto";
-import type { HttpClient } from "./http-client";
+import type { Clock } from "./clock.js";
+import { randomHex } from "./crypto.js";
+import type { HttpClient } from "./http-client.js";
 
 /**
  * Request/job-scoped contextual metadata bag that flows across logs, spans, and queued jobs.

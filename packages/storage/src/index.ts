@@ -277,7 +277,7 @@ export class S3FetchStorageDisk implements StorageDisk {
   }
 }
 
-export * from "./sigv4";
+export * from "./sigv4.js";
 
 function normalizeStoragePath(path: string): string {
   return path.replace(/^\/+/, "");

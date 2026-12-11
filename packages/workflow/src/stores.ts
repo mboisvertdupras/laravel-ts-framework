@@ -1,6 +1,6 @@
 import { laravelSqliteTables } from "@tamarak/laravel-ts-db";
 import { and, asc, eq, isNotNull, lte } from "drizzle-orm";
-import type { WorkflowPersistedState, WorkflowStore } from "./types";
+import type { WorkflowPersistedState, WorkflowStore } from "./types.js";
 
 const defaultTables = laravelSqliteTables();
 

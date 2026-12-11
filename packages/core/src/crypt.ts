@@ -1,4 +1,4 @@
-import { aesGcmDecrypt, aesGcmEncrypt } from "./crypto";
+import { aesGcmDecrypt, aesGcmEncrypt } from "./crypto.js";
 
 export interface Crypt {
   encrypt(value: string, purpose?: string): Promise<string>;

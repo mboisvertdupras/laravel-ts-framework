@@ -51,6 +51,29 @@ The packages are now published to npm under the `@tamarak` scope.
 +import { serveBun } from "@tamarak/laravel-ts-runtime-bun";
 ```
 
+#### Packages ship compiled JavaScript instead of TypeScript source
+
+**Likelihood of impact:** Medium
+
+Each package now contains `dist/` (JavaScript plus `.d.ts` files) and its `exports` point there, so Node, Bun, Cloudflare Workers and bundlers load the packages without a TypeScript loader, and `tsc` resolves the types under both `moduleResolution: "bundler"` and `"nodenext"`. The `src/` directories are no longer published, so imports of source paths stop resolving. Only the paths listed in each package's `exports` are supported.
+
+**What to search for:** `node_modules/@laravel-ts/` and `node_modules/laravel-ts/` in scripts, `package.json`, and CI files, especially the CLI entry `./node_modules/@laravel-ts/cli/src/bin.ts`.
+
+The CLI is published as the `laravel` bin of `@tamarak/laravel-ts-cli` and still runs under Bun. Add the package as a dev dependency and call the bin:
+
+```diff
+ // package.json
+ "scripts": {
+-  "laravel": "bun run ./node_modules/@laravel-ts/cli/src/bin.ts"
++  "laravel": "laravel"
+ },
+ "devDependencies": {
++  "@tamarak/laravel-ts-cli": "^0.4.0"
+ }
+```
+
+Run it with `bun run laravel <command>`.
+
 ### Behavioral Changes & Improvements
 
 - **Brand symbols and telemetry scope use the new names:** The `Symbol.for(...)` keys that brand framework errors, `Decimal` and `RuntimeStorageManager` are now `@tamarak/laravel-ts-core.<Name>` and `@tamarak/laravel-ts-storage.RuntimeStorageManager`, and `OtlpHttpTracer` reports the instrumentation scope `@tamarak/laravel-ts-core`. This only matters if your code or dashboards referred to the old strings.

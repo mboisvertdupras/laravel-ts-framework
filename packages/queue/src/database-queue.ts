@@ -19,7 +19,7 @@ import type {
   FailedJobRecord,
   QueuedJobEnvelope,
   SerializedQueueStep,
-} from "./envelope";
+} from "./envelope.js";
 
 const defaultTables = laravelSqliteTables();
 

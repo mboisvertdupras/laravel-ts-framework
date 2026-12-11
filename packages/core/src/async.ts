@@ -1,6 +1,6 @@
-import type { CacheStore } from "./cache";
-import type { Clock, Duration } from "./clock";
-import type { RateLimiter } from "./rate-limiter";
+import type { CacheStore } from "./cache.js";
+import type { Clock, Duration } from "./clock.js";
+import type { RateLimiter } from "./rate-limiter.js";
 
 export type JobMiddleware<TCtx = any> = (
   ctx: TCtx,

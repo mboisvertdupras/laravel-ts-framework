@@ -4,9 +4,9 @@ import {
   type MailableDefinition,
   type MailableMessage,
   type QueueBus,
-} from "./async";
-import type { HttpClient } from "./http-client";
-import type { Logger } from "./observability";
+} from "./async.js";
+import type { HttpClient } from "./http-client.js";
+import type { Logger } from "./observability.js";
 
 export interface MailSendResult {
   readonly messageId?: string;

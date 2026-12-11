@@ -25,7 +25,7 @@ import { FakeSearch } from "@tamarak/laravel-ts-search";
 import { FakeSocial } from "@tamarak/laravel-ts-social";
 import { FakeStorage, RuntimeStorageManager } from "@tamarak/laravel-ts-storage";
 import { FakeWorkflows } from "@tamarak/laravel-ts-workflow";
-import { TestResponse } from "./test-response";
+import { TestResponse } from "./test-response.js";
 
 export interface TestAppOptions<TEnvSchema extends any, TDb = any> {
   readonly adapter: Omit<RuntimeAdapter<any, TDb>, "clock">;

@@ -6,7 +6,7 @@ import type { Migration } from "@tamarak/laravel-ts-db";
 import { createHttpApplication } from "@tamarak/laravel-ts-http";
 import { runDueScheduledTasks, type Schedule } from "@tamarak/laravel-ts-queue";
 import { createBunRuntime, createBunTier2Adapters, runBunSqliteMigrations, serveBun } from "@tamarak/laravel-ts-runtime-bun";
-import type { CliContext } from "./commands";
+import type { CliContext } from "./commands.js";
 
 const APP_BOOT_COMMANDS = new Set([
   "route:list",

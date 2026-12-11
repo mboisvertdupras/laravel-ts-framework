@@ -5,7 +5,7 @@ import type { Migration, RawSqlExecutor } from "@tamarak/laravel-ts-db";
 import { runMigrations } from "@tamarak/laravel-ts-db";
 import type { HttpApplication } from "@tamarak/laravel-ts-http";
 import { runQueueWorker, type DatabaseQueueDriver, type Schedule } from "@tamarak/laravel-ts-queue";
-import { runGuardrailsAudit } from "./lint-guardrails";
+import { runGuardrailsAudit } from "./lint-guardrails.js";
 
 export interface CliContext {
   readonly appDir: string;

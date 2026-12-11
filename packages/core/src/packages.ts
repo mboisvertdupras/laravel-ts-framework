@@ -1,8 +1,8 @@
-import type { BootedApp } from "./app";
-import type { JobDefinition, ListenerDefinition, WorkflowDefinition } from "./async";
-import type { FeatureDefinition } from "./features";
-import type { GateFn } from "./policy";
-import type { RateLimiterResolver } from "./rate-limiter";
+import type { BootedApp } from "./app.js";
+import type { JobDefinition, ListenerDefinition, WorkflowDefinition } from "./async.js";
+import type { FeatureDefinition } from "./features.js";
+import type { GateFn } from "./policy.js";
+import type { RateLimiterResolver } from "./rate-limiter.js";
 
 export interface PublishableAsset {
   readonly tag: string;

@@ -1,5 +1,5 @@
-import type { CacheStore } from "./cache";
-import type { Clock, Duration } from "./clock";
+import type { CacheStore } from "./cache.js";
+import type { Clock, Duration } from "./clock.js";
 
 export interface RateLimitRule {
   readonly limit: number;

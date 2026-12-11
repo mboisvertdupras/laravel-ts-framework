@@ -1,5 +1,5 @@
 import type { BroadcastBus } from "@tamarak/laravel-ts-core";
-import type { ReverbHub } from "./reverb";
+import type { ReverbHub } from "./reverb.js";
 
 export class RuntimeBroadcastBus implements BroadcastBus {
   constructor(private readonly hub: ReverbHub) {}

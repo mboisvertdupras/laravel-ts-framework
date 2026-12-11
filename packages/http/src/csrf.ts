@@ -1,5 +1,5 @@
 import { TokenMismatchError, hmacSign, hmacVerify } from "@tamarak/laravel-ts-core";
-import type { SessionStore } from "./session";
+import type { SessionStore } from "./session.js";
 
 const STATE_CHANGING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 

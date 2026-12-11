@@ -1,6 +1,6 @@
-export * from "./test-response";
-export * from "./test-app";
-export * from "./refresh-database";
+export * from "./test-response.js";
+export * from "./test-app.js";
+export * from "./refresh-database.js";
 export {
   FakeEvents,
   FakeFeature,
