@@ -217,9 +217,10 @@ jobs:
           LATEST: ${{ steps.meta.outputs.latest }}
           PRERELEASE: ${{ steps.meta.outputs.prerelease }}
 
-      # Packages that already have a trusted publisher on npm authenticate through OIDC (no token).
-      # NPM_TOKEN is only needed for the first publish of a package name npm has never seen, because a
-      # trusted publisher can only be configured on an existing package. Delete the secret afterwards.
+      # Publishing uses npm trusted publishing (OIDC). NPM_TOKEN was only for the first publish of the
+      # @tamarak names (0.3.1), because a trusted publisher can only be added to an existing package; the
+      # token is revoked and the secret deleted. From the next release, configure trusted publishing on
+      # every package as described in README.md ("Publishing to npm") before dispatching this workflow.
       - name: Publish to npm
         if: ${{ !inputs.dry_run }}
         run: |
