@@ -1,8 +1,10 @@
 # Upgrade Guide
 
-## v0.4.0
+## v0.3.1
 
 The packages are now published to npm under the `@tamarak` scope.
+
+This patch release is the exception to the rule that patch releases need no application changes: laravel-ts versions follow upstream's (0.3.x while upstream is at 0.3), so the rename and the breaking changes below ship in 0.3.1.
 
 ### Breaking API Changes
 
@@ -40,8 +42,8 @@ The packages are now published to npm under the `@tamarak` scope.
  "dependencies": {
 -  "laravel-ts": "^0.3.0",
 -  "@laravel-ts/runtime-bun": "^0.3.0"
-+  "@tamarak/laravel-ts": "^0.4.0",
-+  "@tamarak/laravel-ts-runtime-bun": "^0.4.0"
++  "@tamarak/laravel-ts": "^0.3.1",
++  "@tamarak/laravel-ts-runtime-bun": "^0.3.1"
  }
 
  // src/**/*.ts
@@ -68,7 +70,7 @@ The CLI is published as the `laravel` bin of `@tamarak/laravel-ts-cli` and still
 +  "laravel": "laravel"
  },
  "devDependencies": {
-+  "@tamarak/laravel-ts-cli": "^0.4.0"
++  "@tamarak/laravel-ts-cli": "^0.3.1"
  }
 ```
 
