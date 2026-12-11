@@ -1,6 +1,13 @@
 # Release Notes for 0.x
 
-## [Unreleased](https://github.com/mboisvertdupras/laravel-ts-framework/compare/v0.3.0...0.x)
+## [Unreleased](https://github.com/mboisvertdupras/laravel-ts-framework/compare/v0.3.1...main)
+
+## [v0.3.1](https://github.com/mboisvertdupras/laravel-ts-framework/compare/v0.3.0...v0.3.1) - 2026-12-11
+
+* Set up npm release workflow modelled on Laravel's by [@mboisvertdupras](https://github.com/mboisvertdupras) in https://github.com/mboisvertdupras/laravel-ts-framework/pull/1
+* Publish under the [@tamarak](https://github.com/tamarak) scope with a compiled JS build by [@mboisvertdupras](https://github.com/mboisvertdupras) in https://github.com/mboisvertdupras/laravel-ts-framework/pull/3
+* Upstream sync, run 1: validation fixtures, HTTP harness, and the 0.3.0 to 6a69cf1c ledger by [@mboisvertdupras](https://github.com/mboisvertdupras) in https://github.com/mboisvertdupras/laravel-ts-framework/pull/2
+* Document trusted-publisher setup for the next release by [@mboisvertdupras](https://github.com/mboisvertdupras) in https://github.com/mboisvertdupras/laravel-ts-framework/pull/4
 
 ## [v0.3.0](https://github.com/mboisvertdupras/laravel-ts-framework/releases/tag/v0.3.0) - 2026-12-09
 
