@@ -51,11 +51,13 @@ In the repository every package's `exports` point at `src/*.ts`, so Bun, the wor
 
 ### Publishing to npm
 
-npm authentication uses [trusted publishing](https://docs.npmjs.com/trusted-publishers): each package must list this repository and `release.yml` as its trusted publisher. A package name that has never been published cannot have one yet, so the first version of each name needs a token (or a local publish). First publish of the `@tamarak` packages:
+npm authentication uses [trusted publishing](https://docs.npmjs.com/trusted-publishers): each package lists this repository and `release.yml` as its trusted publisher, and the release workflow publishes through OIDC with provenance and no token.
 
-1. Own the `tamarak` organization on npm (the scope is the organization name) and make the publishing account a member that can publish.
-2. Publish `0.3.1` once with an npm automation or granular token that can bypass 2FA, stored as the `NPM_TOKEN` repository secret (the release workflow uses it when it is set), or run `bun run scripts/release.ts 0.3.1 --publish --skip-git` locally after `npm login`.
-3. Register this repository's `release.yml` as the trusted publisher of every package, with an account that owns them:
+`0.3.1` was the first publish of every `@tamarak` package. A trusted publisher can only be added to a package that already exists, so that release went out with a temporary granular npm token stored as the `NPM_TOKEN` repository secret. The token has been revoked and the secret deleted. No trusted publisher is configured yet and no token remains, so the release workflow cannot publish until step 1 below is done.
+
+Before the next release:
+
+1. Add the trusted publisher to all 17 packages: GitHub Actions, user `mboisvertdupras`, repository `laravel-ts-framework`, workflow filename `release.yml`, no environment, and `npm publish` allowed (`scripts/release.ts` uses `npm publish`; npm only allows it by default on configurations created before 2026-09-03). This needs a recent npm with the `npm trust` command and an account that owns the packages, with 2FA:
 
    ```sh
    for pkg in \
@@ -80,7 +82,10 @@ npm authentication uses [trusted publishing](https://docs.npmjs.com/trusted-publ
    done
    ```
 
-4. Delete the `NPM_TOKEN` secret. Later releases authenticate through OIDC and publish with provenance.
+   The same settings are available on npmjs.com under each package's **Settings → Trusted publishing**. For `workflow_dispatch` runs the workflow filename must be the entry workflow, `release.yml`.
+
+2. Dispatch the release within 2 days of step 1. npm expires a configuration that has not completed a publish within 2 days; an expired one cannot be used or edited and must be deleted and recreated.
+3. Once that release succeeds, the configurations are permanent and later releases need nothing else. Optionally set each package's publishing access to "Require two-factor authentication and disallow tokens".
 
 ## License
 
