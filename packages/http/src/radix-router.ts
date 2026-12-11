@@ -11,8 +11,8 @@ export interface RouteEntry<THandler = unknown> {
 interface RadixNode<THandler> {
   segment: string;
   staticChildren: Map<string, RadixNode<THandler>>;
-  paramChild?: { paramName: string; node: RadixNode<THandler> };
-  wildcardChild?: { paramName: string; node: RadixNode<THandler> };
+  paramChild?: RadixNode<THandler>;
+  wildcardChild?: RadixNode<THandler>;
   handlers: Map<string, RouteEntry<THandler>>;
 }
 
@@ -38,6 +38,8 @@ export class RadixRouter<THandler = unknown> {
   private readonly root = createNode<THandler>("");
   private readonly namedRoutes = new Map<string, RouteEntry<THandler>>();
   private readonly allEntries: RouteEntry<THandler>[] = [];
+  /** Parameter names per route, in path order. Routes of different methods may name the same position differently. */
+  private readonly paramNames = new WeakMap<RouteEntry<THandler>, readonly string[]>();
   private webFallback: RouteEntry<THandler> | null = null;
   private apiFallback: RouteEntry<THandler> | null = null;
 
@@ -47,22 +49,19 @@ export class RadixRouter<THandler = unknown> {
     const segments = splitSegments(normalizedPath);
 
     let current = this.root;
+    const names: string[] = [];
     for (const seg of segments) {
       if (seg.startsWith("*")) {
-        const paramName = seg.slice(1) || "wildcard";
-        if (!current.wildcardChild) {
-          current.wildcardChild = { paramName, node: createNode(seg) };
-        }
-        current = current.wildcardChild.node;
+        names.push(seg.slice(1) || "wildcard");
+        current.wildcardChild ??= createNode(seg);
+        current = current.wildcardChild;
         break;
       }
 
       if (seg.startsWith(":")) {
-        const paramName = seg.slice(1);
-        if (!current.paramChild) {
-          current.paramChild = { paramName, node: createNode(seg) };
-        }
-        current = current.paramChild.node;
+        names.push(seg.slice(1));
+        current.paramChild ??= createNode(seg);
+        current = current.paramChild;
         continue;
       }
 
@@ -76,6 +75,7 @@ export class RadixRouter<THandler = unknown> {
 
     const stored: RouteEntry<THandler> = { ...entry, method, path: normalizedPath };
     current.handlers.set(method, stored);
+    this.paramNames.set(stored, names);
     this.allEntries.push(stored);
     if (stored.name) {
       this.namedRoutes.set(stored.name, stored);
@@ -103,10 +103,20 @@ export class RadixRouter<THandler = unknown> {
     const upperMethod = method.toUpperCase();
     const normalized = normalizePath(pathname);
     const segments = splitSegments(normalized);
-    const params: Record<string, string> = {};
+    const values: string[] = [];
+    const probe: MethodProbe = { allowed: new Set(), group: undefined };
 
-    const node = this.findNode(this.root, segments, 0, params);
-    if (!node || node.handlers.size === 0) {
+    const entry = this.findEntry(this.root, segments, 0, upperMethod, values, probe);
+    if (entry) {
+      const params: Record<string, string> = {};
+      const names = this.paramNames.get(entry) ?? [];
+      for (let i = 0; i < names.length; i++) {
+        params[names[i]!] = values[i]!;
+      }
+      return { kind: "matched", match: { entry, params } };
+    }
+
+    if (probe.allowed.size === 0) {
       if (upperMethod === "GET" || upperMethod === "HEAD") {
         if ((normalized === "/api" || normalized.startsWith("/api/")) && this.apiFallback) {
           return {
@@ -130,24 +140,11 @@ export class RadixRouter<THandler = unknown> {
       return { kind: "not_found" };
     }
 
-    const direct = node.handlers.get(upperMethod);
-    if (direct) {
-      return { kind: "matched", match: { entry: direct, params } };
-    }
-
-    if (upperMethod === "HEAD") {
-      const getHandler = node.handlers.get("GET");
-      if (getHandler) {
-        return { kind: "matched", match: { entry: getHandler, params } };
-      }
-    }
-
-    const allowed = [...node.handlers.keys()];
-    if (node.handlers.has("GET") && !allowed.includes("HEAD")) {
-      allowed.push("HEAD");
-    }
-    const firstEntry = node.handlers.values().next().value;
-    return { kind: "method_not_allowed", allowedMethods: allowed.sort(), group: firstEntry?.group ?? "web" };
+    return {
+      kind: "method_not_allowed",
+      allowedMethods: [...probe.allowed].sort(),
+      group: probe.group ?? "web",
+    };
   }
 
   url(name: string, params: Record<string, string | number> = {}): string {
@@ -196,46 +193,78 @@ export class RadixRouter<THandler = unknown> {
     return out;
   }
 
-  private findNode(
+  /**
+   * Walks the tree static -> param -> wildcard, backtracking, and returns the first node that has a handler for
+   * the request method. Nodes on the path that have handlers for other methods only contribute to `probe`
+   * (the 405 `Allow` union), so `GET /posts/:post` is reached even when `POST /posts/new` exists.
+   * `values` collects the captured parameter values in path order.
+   */
+  private findEntry(
     node: RadixNode<THandler>,
     segments: readonly string[],
     index: number,
-    params: Record<string, string>,
-  ): RadixNode<THandler> | null {
+    method: string,
+    values: string[],
+    probe: MethodProbe,
+  ): RouteEntry<THandler> | null {
     if (index === segments.length) {
-      return node;
+      return resolveHandler(node, method, probe);
     }
 
     const seg = segments[index]!;
     const staticChild = node.staticChildren.get(seg);
     if (staticChild) {
-      const matched = this.findNode(staticChild, segments, index + 1, params);
-      if (matched && matched.handlers.size > 0) {
-        return matched;
-      }
+      const found = this.findEntry(staticChild, segments, index + 1, method, values, probe);
+      if (found) return found;
     }
 
     if (node.paramChild) {
-      const prev = params[node.paramChild.paramName];
-      params[node.paramChild.paramName] = decodeURIComponent(seg);
-      const matched = this.findNode(node.paramChild.node, segments, index + 1, params);
-      if (matched && matched.handlers.size > 0) {
-        return matched;
-      }
-      if (prev === undefined) {
-        delete params[node.paramChild.paramName];
-      } else {
-        params[node.paramChild.paramName] = prev;
-      }
+      values.push(decodeURIComponent(seg));
+      const found = this.findEntry(node.paramChild, segments, index + 1, method, values, probe);
+      if (found) return found;
+      values.pop();
     }
 
     if (node.wildcardChild) {
-      params[node.wildcardChild.paramName] = segments.slice(index).map(decodeURIComponent).join("/");
-      return node.wildcardChild.node;
+      const found = resolveHandler(node.wildcardChild, method, probe);
+      if (found) {
+        values.push(segments.slice(index).map(decodeURIComponent).join("/"));
+        return found;
+      }
     }
 
     return null;
   }
+}
+
+interface MethodProbe {
+  readonly allowed: Set<string>;
+  group: "web" | "api" | undefined;
+}
+
+/**
+ * The handler a node has for `method`. `HEAD` takes the node's explicit `HEAD` route and otherwise its `GET`
+ * route, so the same node answers `HEAD` and `GET` and backtracking sees the same candidates for both.
+ * When the node matches the path but has no handler for the method, its methods are added to `probe`.
+ */
+function resolveHandler<THandler>(
+  node: RadixNode<THandler>,
+  method: string,
+  probe: MethodProbe,
+): RouteEntry<THandler> | null {
+  if (node.handlers.size === 0) return null;
+
+  const direct = node.handlers.get(method) ?? (method === "HEAD" ? node.handlers.get("GET") : undefined);
+  if (direct) return direct;
+
+  for (const known of node.handlers.keys()) {
+    probe.allowed.add(known);
+  }
+  if (node.handlers.has("GET")) {
+    probe.allowed.add("HEAD");
+  }
+  probe.group ??= node.handlers.values().next().value?.group;
+  return null;
 }
 
 export function normalizePath(path: string): string {

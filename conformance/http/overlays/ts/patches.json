@@ -1,0 +1,7 @@
+[
+  {
+    "file": "src/routes/web.ts",
+    "find": "export function webRoutes(web: RouteGroup) {\n",
+    "replace": "import { conformanceRoutes } from \"./conformance\";\n\nexport function webRoutes(web: RouteGroup) {\n  conformanceRoutes(web);\n"
+  }
+]

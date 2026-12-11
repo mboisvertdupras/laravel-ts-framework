@@ -9,7 +9,7 @@
   "uuid": "The :attribute field must be a valid UUID.",
   "iso_date": "The :attribute field must be a valid ISO date (YYYY-MM-DD).",
   "rfc3339": "The :attribute field must be a valid RFC 3339 timestamp.",
-  "decimal": "The :attribute field must be a valid decimal with at most :scale decimal places.",
+  "decimal": "The :attribute field must have :scale decimal places.",
   "in": "The selected :attribute is invalid.",
   "not_in": "The selected :attribute is invalid.",
   "distinct": "The :attribute field has a duplicate value.",

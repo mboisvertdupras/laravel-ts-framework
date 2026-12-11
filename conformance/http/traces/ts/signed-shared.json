@@ -1,0 +1,795 @@
+{
+  "script": "signed-shared",
+  "app": "ts",
+  "steps": [
+    {
+      "id": "unsigned-json",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "unsigned-html",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "signature-garbage",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed?signature=deadbeef",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "expires-without-signature",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed?expires=4102444800",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "app-signs-permanent",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/sign/permanent",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "url": "/_conformance/signed?signature=<signature>"
+          }
+        }
+      },
+      "extracted": {
+        "permanentUrl": "<permanentUrl#1>"
+      }
+    },
+    {
+      "id": "app-permanent-valid",
+      "request": {
+        "method": "GET",
+        "path": "{{permanentUrl}}",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "signed": true
+          }
+        }
+      }
+    },
+    {
+      "id": "app-permanent-extra-query",
+      "request": {
+        "method": "GET",
+        "path": "{{permanentUrl}}&added=1",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "app-signs-temporary",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/sign/temporary",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "url": "/_conformance/signed?expires=<expires>&signature=<signature>"
+          }
+        }
+      },
+      "extracted": {
+        "temporaryUrl": "<temporaryUrl#1>"
+      }
+    },
+    {
+      "id": "app-temporary-valid",
+      "request": {
+        "method": "GET",
+        "path": "{{temporaryUrl}}",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "signed": true
+          }
+        }
+      }
+    },
+    {
+      "id": "app-temporary-valid-head",
+      "request": {
+        "method": "HEAD",
+        "path": "{{temporaryUrl}}",
+        "headers": {},
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "app-temporary-extra-query",
+      "request": {
+        "method": "GET",
+        "path": "{{temporaryUrl}}&added=1",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "app-signs-expired",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/sign/expired",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "url": "/_conformance/signed?expires=<expires>&signature=<signature>"
+          }
+        }
+      },
+      "extracted": {
+        "expiredUrl": "<expiredUrl#1>"
+      }
+    },
+    {
+      "id": "app-expired-json",
+      "request": {
+        "method": "GET",
+        "path": "{{expiredUrl}}",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "app-expired-html",
+      "request": {
+        "method": "GET",
+        "path": "{{expiredUrl}}",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "harness-valid-permanent",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "signed": true
+          }
+        }
+      }
+    },
+    {
+      "id": "harness-valid-temporary",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "signed": true
+          }
+        }
+      }
+    },
+    {
+      "id": "harness-valid-with-query",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed?page=2",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "signed": true
+          }
+        }
+      }
+    },
+    {
+      "id": "harness-valid-html",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "signed": true
+          }
+        }
+      }
+    },
+    {
+      "id": "harness-expired-json",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": -3600
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "harness-expired-html",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": -3600
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "harness-tampered-signature",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "harness-tampered-signature-html",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "signature"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "harness-tampered-permanent-signature",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "tamper": "signature"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "harness-tampered-added-query",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "query"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    },
+    {
+      "id": "harness-tampered-dropped-expires",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/signed",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [],
+        "jar": "default",
+        "sign": {
+          "expiresIn": 3600,
+          "tamper": "drop-expires"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "application/json",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {},
+        "body": {
+          "kind": "json",
+          "json": {
+            "message": "Invalid or expired signature."
+          }
+        }
+      }
+    }
+  ]
+}

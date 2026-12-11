@@ -1,0 +1,812 @@
+{
+  "script": "redirects",
+  "app": "ts",
+  "steps": [
+    {
+      "id": "visit-form",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/form",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [],
+        "jar": "default"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "<length>",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "vary": "x-inertia",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<new>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "html",
+          "title": "Laravel TS",
+          "inertia": {
+            "component": "Conformance/Form",
+            "props": {
+              "errors": {},
+              "name": "Laravel",
+              "status": null
+            },
+            "url": "/_conformance/form",
+            "version": "<version>"
+          },
+          "text": ""
+        }
+      },
+      "extracted": {
+        "csrfHeader": "<csrfHeader#1>"
+      }
+    },
+    {
+      "id": "post-html",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "put-html",
+      "request": {
+        "method": "PUT",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "patch-html",
+      "request": {
+        "method": "PATCH",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "delete-html",
+      "request": {
+        "method": "DELETE",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "post-json",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "put-json",
+      "request": {
+        "method": "PUT",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "delete-json",
+      "request": {
+        "method": "DELETE",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "application/json",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "post-inertia",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "put-inertia",
+      "request": {
+        "method": "PUT",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "patch-inertia",
+      "request": {
+        "method": "PATCH",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "delete-inertia",
+      "request": {
+        "method": "DELETE",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "put-inertia-json-body",
+      "request": {
+        "method": "PUT",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "json": {
+            "title": "x"
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "put-spoofed-inertia",
+      "request": {
+        "method": "POST",
+        "path": "/_conformance/thing",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-xsrf-token": "{{csrfHeader}}"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default",
+        "body": {
+          "form": {
+            "_method": "PUT"
+          }
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "/_conformance/state",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "away-html",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/away",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "https://example.com/away",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "away-json",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/away",
+        "headers": {
+          "accept": "application/json"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "https://example.com/away",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "away-inertia",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/away",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "https://example.com/away",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "away-inertia-with-version",
+      "request": {
+        "method": "GET",
+        "path": "/_conformance/away",
+        "headers": {
+          "accept": "text/html, application/xhtml+xml",
+          "x-inertia": "true",
+          "x-inertia-version": "stale-version"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "https://example.com/away",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "id": "away-head",
+      "request": {
+        "method": "HEAD",
+        "path": "/_conformance/away",
+        "headers": {
+          "accept": "text/html"
+        },
+        "cookies": [
+          "laravel_session"
+        ],
+        "jar": "default"
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "content-length": "<length>",
+          "location": "https://example.com/away",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "traceparent": "<masked>",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN"
+        },
+        "cookies": {
+          "laravel_session": {
+            "value": "<same>",
+            "path": "/",
+            "domain": null,
+            "httpOnly": true,
+            "secure": false,
+            "sameSite": "lax",
+            "maxAge": "positive",
+            "expires": "absent"
+          }
+        },
+        "body": {
+          "kind": "empty"
+        }
+      }
+    }
+  ]
+}

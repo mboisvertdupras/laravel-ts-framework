@@ -13,7 +13,7 @@ import {
   type QueueStep,
   type RedisClientLike,
 } from "@tamarak/laravel-ts-core";
-import type { BatchTrackerState, QueuedJobEnvelope, SerializedQueueStep } from "./envelope.js";
+import { availableAtSeconds, type BatchTrackerState, type QueuedJobEnvelope, type SerializedQueueStep } from "./envelope.js";
 
 export interface RedisQueueDriverOptions {
   readonly client: RedisClientLike;
@@ -201,7 +201,7 @@ export class RedisQueueDriver implements QueueBus {
       const maxTries = Math.max(1, envelope.tries ?? job.tries ?? 1);
       if (attempt < maxTries) {
         const backoffMs = resolveJobBackoffMs(job, attempt);
-        const retryAtSec = Math.floor((this.clock.now().getTime() + backoffMs) / 1_000);
+        const retryAtSec = availableAtSeconds(this.clock.now().getTime(), backoffMs);
         const updated = JSON.stringify({ ...envelope, attempt });
         if (backoffMs > 0 && this.client.zadd) {
           await this.client.zadd(this.delayedKey(envelope.queue), retryAtSec, updated);
@@ -279,7 +279,7 @@ export class RedisQueueDriver implements QueueBus {
     const raw = JSON.stringify(envelope);
     const delayMs = options.delay?.milliseconds ?? 0;
     if (delayMs > 0 && this.client.zadd) {
-      const availableAt = Math.floor((this.clock.now().getTime() + delayMs) / 1_000);
+      const availableAt = availableAtSeconds(this.clock.now().getTime(), delayMs);
       await this.client.zadd(this.delayedKey(envelope.queue), availableAt, raw);
       return;
     }

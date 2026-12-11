@@ -33,17 +33,21 @@ import {
 } from "@tamarak/laravel-ts-inertia";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 import { parseCookieHeader, sealCookieValue, serializeCookie, unsealCookieValue } from "./cookies.js";
+import { RequestBodyTimeoutError, readRequestBody, resolveBodyTimeoutMs } from "./body.js";
 import { createCsrfToken, verifyCsrfRequest } from "./csrf.js";
 import {
   resolveBuiltInMiddleware,
   runMiddlewarePipeline,
+  editResponseHeaders,
+  withMissingResponseHeaders,
   type MiddlewareConfig,
   type MiddlewareFn,
+  type ResponseHeadersHook,
 } from "./middleware.js";
 import { RadixRouter } from "./radix-router.js";
 import type { HandlerResponse, RedirectResponsePayload } from "./responses.js";
 import { RouteGroup, type RouteHandler } from "./route-group.js";
-import { SESSION_COOKIE_NAME, SessionStore, type SessionDriver } from "./session.js";
+import { SESSION_COOKIE_NAME, SessionStore, resolveSessionMaxAge, type SessionDriver } from "./session.js";
 import { UploadedFile } from "./uploads.js";
 import { renderBuiltInErrorPage } from "./view.js";
 
@@ -208,12 +212,37 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
   const webGlobalFns = webMiddlewareItems.filter((m): m is MiddlewareFn<any> => typeof m === "function");
   const apiGlobalFns = middlewareCfg.api ?? [];
 
+  // Hooks of middleware such as `securityHeadersMiddleware()`: they decorate every response of a group, also
+  // the ones no middleware pipeline produced (404, 405, preflight, body timeout) and the ones that are not
+  // plain `Response` payloads (Inertia pages, redirects).
+  const hooksOf = (fns: readonly (MiddlewareFn<any> | undefined)[]): ResponseHeadersHook[] =>
+    fns.flatMap((fn) => (fn?.responseHeaders ? [fn.responseHeaders] : []));
+  const webHeaderHooks = hooksOf(webGlobalFns);
+  const apiHeaderHooks = hooksOf(apiGlobalFns);
+  const withHookHeaders = (response: Response, hooks: readonly ResponseHeadersHook[], nonce?: string): Response => {
+    if (hooks.length === 0) return response;
+    const extra: Record<string, string> = {};
+    for (const hook of hooks) {
+      const own = nonce ?? hook.cspNonce?.();
+      for (const [name, value] of Object.entries(hook.headers(own))) {
+        if (!(name in extra)) extra[name] = value;
+      }
+    }
+    return withMissingResponseHeaders(response, extra);
+  };
+
   const appEnv =
     typeof (booted.env as Record<string, unknown> | undefined)?.APP_ENV === "string"
       ? String((booted.env as Record<string, unknown>).APP_ENV)
       : "production";
   const errorHooks =
     options.errors ?? ((booted.definition as { errors?: HttpErrorOptions }).errors);
+  const bodyTimeoutMs = resolveBodyTimeoutMs(booted.env);
+  const sessionMaxAge = resolveSessionMaxAge(booted.env);
+  const devtoolsHosts = (booted.env as Record<string, unknown> | undefined)?.INERTIA_DEVTOOLS_HOSTS as
+    | string
+    | readonly string[]
+    | undefined;
 
   const getLoginUrl = (): string => {
     try {
@@ -234,29 +263,32 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
     },
     async fetch(request, runtime) {
       const url = new URL(request.url);
+      const isApiPath = url.pathname === "/api" || url.pathname.startsWith("/api/");
+      const pathHeaderHooks = isApiPath ? apiHeaderHooks : webHeaderHooks;
       if (request.method.toUpperCase() === "OPTIONS") {
-        const isApiPreflight = url.pathname === "/api" || url.pathname.startsWith("/api/");
-        const preflightMiddlewares = isApiPreflight ? apiGlobalFns : webGlobalFns;
+        const preflightMiddlewares = isApiPath ? apiGlobalFns : webGlobalFns;
         const corsFn = preflightMiddlewares.find((fn) => fn.isCors);
         if (corsFn) {
           const res = await corsFn({ request } as any, async () => new Response(null, { status: 204 }));
-          if (res instanceof Response) return res;
+          if (res instanceof Response) return withHookHeaders(res, pathHeaderHooks);
         }
       }
 
       const lookup = router.match(request.method, url.pathname);
-      const isApiPath = url.pathname === "/api" || url.pathname.startsWith("/api/");
 
       if (lookup.kind === "not_found") {
-        return renderError(
-          new ModelNotFoundError("Route"),
-          request,
-          null,
-          getLoginUrl,
-          inertiaCfg,
-          isApiPath ? "api" : "web",
-          undefined,
-          errorHooks,
+        return withHookHeaders(
+          await renderError(
+            new ModelNotFoundError("Route"),
+            request,
+            null,
+            getLoginUrl,
+            inertiaCfg,
+            isApiPath ? "api" : "web",
+            undefined,
+            errorHooks,
+          ),
+          pathHeaderHooks,
         );
       }
 
@@ -266,23 +298,38 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
           lookup.group === "api" ||
           isApiPath ||
           (request.headers.get("accept") ?? "").includes("application/json");
-        if (wantsJson) {
-          return new Response(JSON.stringify({ message: "Method Not Allowed" }), {
-            status: 405,
-            headers: {
-              "content-type": "application/json; charset=utf-8",
-              Allow: allow,
-            },
-          });
+        const hooks = lookup.group === "api" ? apiHeaderHooks : webHeaderHooks;
+        if (request.method.toUpperCase() === "OPTIONS") {
+          // The path exists; `OPTIONS` asks which methods it takes (a CORS preflight was answered above).
+          return withHookHeaders(new Response(null, { status: 200, headers: { Allow: allow } }), hooks);
         }
-        return new Response("Method Not Allowed", {
-          status: 405,
-          headers: { Allow: allow },
-        });
+        if (wantsJson) {
+          return withHookHeaders(
+            new Response(JSON.stringify({ message: "Method Not Allowed" }), {
+              status: 405,
+              headers: {
+                "content-type": "application/json; charset=utf-8",
+                Allow: allow,
+              },
+            }),
+            hooks,
+          );
+        }
+        return withHookHeaders(
+          new Response("Method Not Allowed", {
+            status: 405,
+            headers: { Allow: allow },
+          }),
+          hooks,
+        );
       }
 
       const { entry, params } = lookup.match;
       const isApi = entry.group === "api";
+      const headerHooks = hooksOf([
+        ...(isApi ? apiGlobalFns : webGlobalFns),
+        ...entry.middleware.map((name) => aliases[name]),
+      ]);
 
       // Stateless API fast path: skip cookie parsing, session decryption, and CSRF work entirely.
       let incomingCookies: Map<string, string> | null = null;
@@ -308,20 +355,38 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
         (upperMethod === "POST" || upperMethod === "PUT" || upperMethod === "PATCH" || upperMethod === "DELETE") &&
         request.body
       ) {
-        if (contentType.includes("multipart/form-data")) {
-          const form = await request.formData();
-          multipartFields = {};
-          for (const [key, val] of form.entries()) {
-            if (typeof val === "string") {
-              multipartFields[key] = val;
-            } else {
-              const list = uploadedFiles.get(key) ?? [];
-              list.push(new UploadedFile(val as File));
-              uploadedFiles.set(key, list);
+        try {
+          const bytes = await readRequestBody(request, bodyTimeoutMs);
+          if (contentType.includes("multipart/form-data")) {
+            const form = await new Response(bytes, { headers: { "content-type": contentType } }).formData();
+            multipartFields = {};
+            for (const [key, val] of form.entries()) {
+              if (typeof val === "string") {
+                multipartFields[key] = val;
+              } else {
+                const list = uploadedFiles.get(key) ?? [];
+                list.push(new UploadedFile(val as File));
+                uploadedFiles.set(key, list);
+              }
             }
+          } else {
+            rawBodyText = new TextDecoder().decode(bytes);
           }
-        } else {
-          rawBodyText = await request.text();
+        } catch (error) {
+          if (!(error instanceof RequestBodyTimeoutError)) throw error;
+          return withHookHeaders(
+            await renderError(
+              new HttpAbortError(408, error.message, { connection: "close" }),
+              request,
+              null,
+              getLoginUrl,
+              inertiaCfg,
+              entry.group,
+              undefined,
+              errorHooks,
+            ),
+            headerHooks,
+          );
         }
       }
 
@@ -524,6 +589,7 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
               inertiaCfg,
               appEnv,
               entry.path,
+              devtoolsHosts,
             );
             span.setAttribute("http.status_code", response.status);
             return response;
@@ -537,11 +603,14 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
           },
         );
 
-        const withTrace = attachTraceHeader(finalResponse, activeTraceparent);
+        const withTrace = withHookHeaders(attachTraceHeader(finalResponse, activeTraceparent), headerHooks, ctx.cspNonce);
         if (isApi && pendingSetCookies.length === 0) {
           return withTrace;
         }
-        return await attachCookies(withTrace, session, booted.appKey, booted.clock.unixSeconds(), pendingSetCookies);
+        return await attachCookies(withTrace, session, booted.appKey, booted.clock.unixSeconds(), pendingSetCookies, {
+          maxAge: sessionMaxAge,
+          incoming: incomingCookies?.get(SESSION_COOKIE_NAME),
+        });
       } catch (error) {
         const errorResponse = await renderError(
           error,
@@ -553,11 +622,18 @@ export function createHttpApplication<TEnv = any, TDb = any, TServices = any, TU
           ctx.cspNonce,
           errorHooks,
         );
-        const withTrace = activeTraceparent ? attachTraceHeader(errorResponse, activeTraceparent) : errorResponse;
+        const withTrace = withHookHeaders(
+          activeTraceparent ? attachTraceHeader(errorResponse, activeTraceparent) : errorResponse,
+          headerHooks,
+          ctx.cspNonce,
+        );
         if (isApi && pendingSetCookies.length === 0) {
           return withTrace;
         }
-        return await attachCookies(withTrace, session, booted.appKey, booted.clock.unixSeconds(), pendingSetCookies);
+        return await attachCookies(withTrace, session, booted.appKey, booted.clock.unixSeconds(), pendingSetCookies, {
+          maxAge: sessionMaxAge,
+          incoming: incomingCookies?.get(SESSION_COOKIE_NAME),
+        });
       }
     },
   };
@@ -574,13 +650,13 @@ function stripTokenField(fields: Record<string, unknown>): Record<string, unknow
   return out;
 }
 
-function parseRequestBody(request: Request, rawBodyText: string | null): Record<string, unknown> {
+/** The decoded body: an object for forms and JSON objects, and whatever a JSON body holds otherwise (a list, a string). */
+function parseRequestBody(request: Request, rawBodyText: string | null): unknown {
   if (!rawBodyText) return {};
   const contentType = request.headers.get("content-type") ?? "";
   if (contentType.includes("application/json")) {
     try {
-      const parsed = JSON.parse(rawBodyText);
-      return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
+      return JSON.parse(rawBodyText) as unknown;
     } catch {
       return {};
     }
@@ -597,8 +673,16 @@ function parseRequestBody(request: Request, rawBodyText: string | null): Record<
   return {};
 }
 
+/**
+ * Where `redirect.back()` and failed validation go: the request's `Referer` when it is a path on this host or a URL
+ * on this request's origin, else `fallback`. Browsers read `//evil.example` and `/\evil.example` as another host
+ * and drop tabs and newlines first (so `/<TAB>/evil.example` is one too), and no browser sends a backslash, tab,
+ * CR or LF in a `Referer`, so any referer containing one is ignored.
+ */
 export function safeRedirectBack(request: Request, fallback = "/"): string {
-  const referer = request.headers.get("referer")?.trim();
+  const raw = request.headers.get("referer") ?? "";
+  if (/[\\\t\r\n]/.test(raw)) return fallback;
+  const referer = raw.trim();
   if (!referer) return fallback;
   if (referer.startsWith("/") && !referer.startsWith("//")) {
     return referer;
@@ -623,6 +707,7 @@ async function finalizeResponse(
   inertiaCfg?: InertiaMiddlewareConfig,
   appEnv = "production",
   routePath?: string,
+  devtoolsHosts?: string | readonly string[],
 ): Promise<Response> {
   if (result instanceof Response) {
     return result;
@@ -668,6 +753,7 @@ async function finalizeResponse(
       session,
       appEnv,
       routePath,
+      devtoolsHosts,
     });
   }
 
@@ -813,15 +899,8 @@ async function renderError(
 
 function attachTraceHeader(response: Response, traceparent: string): Response {
   if (!traceparent) return response;
-  const headers = new Headers(response.headers);
-  if (!headers.has("traceparent")) {
-    headers.set("traceparent", traceparent);
-  }
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+  if (response.headers.has("traceparent")) return response;
+  return editResponseHeaders(response, (headers) => headers.set("traceparent", traceparent));
 }
 
 async function attachCookies(
@@ -830,23 +909,32 @@ async function attachCookies(
   appKey: string,
   nowUnixSeconds: number,
   extraCookies: readonly string[],
+  sessionCookie: { readonly maxAge?: number; readonly incoming?: string } = {},
 ): Promise<Response> {
   const writeSession = session !== null && session.hasChanges();
-  if (!writeSession && extraCookies.length === 0) {
+  // An unchanged session that arrived in a valid cookie gets that same cookie back with a fresh `Max-Age`, so
+  // the lifetime counts from the last request, not from the last change.
+  const renewSession =
+    !writeSession && session !== null && sessionCookie.maxAge !== undefined && sessionCookie.incoming !== undefined;
+  if (!writeSession && !renewSession && extraCookies.length === 0) {
     return response;
   }
 
-  const headers = new Headers(response.headers);
+  const cookies: string[] = [];
   if (writeSession) {
-    headers.append("set-cookie", await session.toSetCookieHeader(appKey, nowUnixSeconds));
+    cookies.push(await session.toSetCookieHeader(appKey, nowUnixSeconds, sessionCookie.maxAge));
+  } else if (renewSession) {
+    cookies.push(
+      serializeCookie(SESSION_COOKIE_NAME, sessionCookie.incoming!, {
+        httpOnly: true,
+        sameSite: "Lax",
+        maxAge: sessionCookie.maxAge,
+      }),
+    );
   }
-  for (const cookie of extraCookies) {
-    headers.append("set-cookie", cookie);
-  }
+  cookies.push(...extraCookies);
 
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
+  return editResponseHeaders(response, (headers) => {
+    for (const cookie of cookies) headers.append("set-cookie", cookie);
   });
 }

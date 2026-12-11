@@ -105,9 +105,11 @@ export async function hmacVerify(
   purpose = "hmac",
 ): Promise<boolean> {
   try {
-    const expected = fromBase64Url(await hmacSign(appKey, payload, purpose));
-    const actual = fromBase64Url(signature);
-    return timingSafeEqual(expected, actual);
+    // Compare the canonical text, not decoded bytes. Base64 decoders such as `atob` drop the unused trailing
+    // bits of the last character and accept `+`, `/`, `=` and whitespace, so many strings decode to the same
+    // signature. Only the one string `hmacSign` produces is accepted here.
+    const expected = encoder.encode(await hmacSign(appKey, payload, purpose));
+    return timingSafeEqual(expected, encoder.encode(signature));
   } catch {
     return false;
   }

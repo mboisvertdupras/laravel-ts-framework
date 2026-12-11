@@ -1,5 +1,23 @@
 import { randomHex, type AppContext } from "@tamarak/laravel-ts-core";
 
+/** Open `dbTransaction` scopes per request: keyed by the request's `ctx.context` store, else the ctx itself. */
+const openScopes = new WeakMap<object, number>();
+
+function scopeKey(ctx: object): object {
+  return (ctx as { context?: object }).context ?? ctx;
+}
+
+/**
+ * Whether `ctx` is inside a `dbTransaction` right now: `true` in its callback, including nested calls (savepoints),
+ * and `false` outside one, after it commits or rolls back, and inside `afterCommit` events and jobs it released.
+ * It reports transactions that application code opened with `dbTransaction`; a transaction the test harness holds
+ * open around the whole test (`withRollbackTransaction`) does not count. State follows the request (`ctx.context`),
+ * so a copy such as `{ ...ctx }` sees the same answer and another request does not.
+ */
+export function inTransaction(ctx: AppContext<any, any, any, any>): boolean {
+  return (openScopes.get(scopeKey(ctx)) ?? 0) > 0;
+}
+
 /**
  * Executes `fn` inside a database transaction while bracketing `ctx.events` and
  * `ctx.queue` transactional `afterCommit` scopes.
@@ -14,6 +32,17 @@ export async function dbTransaction<T, TCtx extends AppContext<any, any, any, an
 ): Promise<T> {
   ctx.events?.beginTransactionScope?.();
   ctx.queue?.beginTransactionScope?.();
+
+  const key = scopeKey(ctx);
+  openScopes.set(key, (openScopes.get(key) ?? 0) + 1);
+  let open = true;
+  const leave = () => {
+    if (!open) return;
+    open = false;
+    const remaining = (openScopes.get(key) ?? 1) - 1;
+    if (remaining > 0) openScopes.set(key, remaining);
+    else openScopes.delete(key);
+  };
 
   let committed = false;
   try {
@@ -72,11 +101,14 @@ export async function dbTransaction<T, TCtx extends AppContext<any, any, any, an
       result = await fn(ctx.db);
     }
 
+    // The transaction is over before the deferred afterCommit events and jobs run, so they see `false`.
+    leave();
     committed = true;
     await ctx.events?.commitTransactionScope?.();
     await ctx.queue?.commitTransactionScope?.();
     return result;
   } catch (err) {
+    leave();
     if (!committed) {
       ctx.events?.rollbackTransactionScope?.();
       ctx.queue?.rollbackTransactionScope?.();

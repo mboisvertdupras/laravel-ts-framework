@@ -3,6 +3,7 @@ import { randomBytes, scrypt as scryptCb, timingSafeEqual as nodeTimingSafeEqual
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { promisify } from "node:util";
 import type { NodePgClient, NodePgDatabase } from "drizzle-orm/node-postgres";
 import {
@@ -256,18 +257,15 @@ export function createNodeRequestListener(app: { fetch(request: Request): Promis
       }
 
       const method = (req.method ?? "GET").toUpperCase();
-      const bodyChunks: Buffer[] = [];
-      if (method !== "GET" && method !== "HEAD") {
-        for await (const chunk of req) {
-          bodyChunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-        }
-      }
-
+      // The body streams into the kernel, which reads it under SERVER_BODY_TIMEOUT: a client that stalls
+      // mid-upload gets a 408 instead of holding the request until the server's own timeout.
       const webReq = new Request(url, {
         method,
         headers,
-        body: bodyChunks.length > 0 ? Buffer.concat(bodyChunks) : undefined,
-      });
+        ...(method !== "GET" && method !== "HEAD"
+          ? { body: Readable.toWeb(req) as ReadableStream<Uint8Array>, duplex: "half" }
+          : {}),
+      } as RequestInit);
 
       const webRes = await app.fetch(webReq);
       res.statusCode = webRes.status;

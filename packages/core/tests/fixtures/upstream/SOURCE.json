@@ -1,0 +1,269 @@
+{
+  "generatedBy": "scripts/sync-upstream-fixtures.ts",
+  "sources": {
+    "rust": {
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "directory": "tests/fixtures"
+    },
+    "go": {
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762",
+      "directory": "validation/rule/testdata"
+    }
+  },
+  "files": [
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-addresses.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-addresses.json",
+      "bytes": 50273,
+      "sha256": "fba9fae963aa1c9133756f74b66f64f4c440b9350b18524ab6f59a68cc8bddc6"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-bail.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-bail.json",
+      "bytes": 5855,
+      "sha256": "e6e4e54c2a1b02960f06bd8c0670a68a80fd3c2b7100611cc23af39dafaff67f"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-catalog.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-catalog.json",
+      "bytes": 522574,
+      "sha256": "2a09f340d33269b96d7be87325c4ef81ed91caf19d4a2b50713e9e9977d78488"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-comparisons.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-comparisons.json",
+      "bytes": 39725,
+      "sha256": "64082ce373c40ea083a1dd63b5f87dd06ac37628edde6d20b4d9fc395a26dd83"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-composition.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-composition.json",
+      "bytes": 15604,
+      "sha256": "e6d8fa2a958952dff49d6af3d4e85aceda6d7dc3c03e022de965125f53ad817f"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-coverage.md",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-coverage.md",
+      "bytes": 16617,
+      "sha256": "c75cbf5d2f5a96f07a8a91b8c321a85e3a0e6852750c9e03cc843e335a691a0d"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-dates.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-dates.json",
+      "bytes": 40128,
+      "sha256": "2f719c1f8a43493ca9974829041ad823e93173e920bce168a79a741e9e512e38"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-datetime.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-datetime.json",
+      "bytes": 25043,
+      "sha256": "7c0fd67765359f29037491cbc3030aed363e727a12dafd292982d1ba22e89d0b"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-decimals.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-decimals.json",
+      "bytes": 38622,
+      "sha256": "877e48afaf3ccfe966d0f578cdf2a4ffd598dfd851f128f5eb65c1156ab6c5b4"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-default-messages.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-default-messages.json",
+      "bytes": 7633,
+      "sha256": "48d2b7664e6e6e5fcdca4b738d0f95fd2c54b28a0bcb032ca6f8fe48847c529e"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-membership.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-membership.json",
+      "bytes": 43151,
+      "sha256": "b6a124ef46485b2f2d848de687424a1d4ea280b91fa4084464143614b63e738a"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-messages.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-messages.json",
+      "bytes": 8637,
+      "sha256": "ff4c7475f767ea66fb6df033713b23903540f77f9f607ad178aaab9e10eb1135"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-nested.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-nested.json",
+      "bytes": 7628,
+      "sha256": "d25143ee29982025cdef145fcb3fda325c12b78109f3a7b94f9d9bb1067ab62f"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-numeric.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-numeric.json",
+      "bytes": 22150,
+      "sha256": "36c601e77ff4e0bcfeb74af49b5c50dbef2dbd2e27c9d35db86ee113cddd7ec3"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-patterns.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-patterns.json",
+      "bytes": 17254,
+      "sha256": "7386cfca424d3e8ffbab3e4887d5272a5b7e684a131fd0820d437fb4910eb9cc"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-rules.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-rules.json",
+      "bytes": 6638,
+      "sha256": "0a6f7dccca2643d9a215340dc76e042a878c55005a477d879c2f24210468782b"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation-shapes.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation-shapes.json",
+      "bytes": 74863,
+      "sha256": "4d7b5381c369647db31f8247307f9777060811d4bba51bad27f6c046a9e369f3"
+    },
+    {
+      "source": "rust",
+      "repo": "laravel/rust-framework",
+      "sha": "6a69cf1cbd7dd93b674c7ae134f9fbc21c5546f4",
+      "path": "tests/fixtures/validation.json",
+      "destination": "packages/core/tests/fixtures/upstream/rust/validation.json",
+      "bytes": 6660,
+      "sha256": "5717a3bacbe470e7ac432d52e8762631fc72893cd4f28f6636659c2769f86de2"
+    },
+    {
+      "source": "go",
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762",
+      "path": "validation/rule/testdata/addresses.json",
+      "destination": "packages/core/tests/fixtures/upstream/go/addresses.json",
+      "bytes": 47603,
+      "sha256": "06be37b35980500bad5ad1c3d8294343510a5d75d98b530f606af4354354331e"
+    },
+    {
+      "source": "go",
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762",
+      "path": "validation/rule/testdata/catalog.json",
+      "destination": "packages/core/tests/fixtures/upstream/go/catalog.json",
+      "bytes": 522466,
+      "sha256": "2cecd57096e3ede536ffa51931e2a36a34c12e41d169fde63a29765dc748d6bf"
+    },
+    {
+      "source": "go",
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762",
+      "path": "validation/rule/testdata/comparisons.json",
+      "destination": "packages/core/tests/fixtures/upstream/go/comparisons.json",
+      "bytes": 39725,
+      "sha256": "64082ce373c40ea083a1dd63b5f87dd06ac37628edde6d20b4d9fc395a26dd83"
+    },
+    {
+      "source": "go",
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762",
+      "path": "validation/rule/testdata/dates.json",
+      "destination": "packages/core/tests/fixtures/upstream/go/dates.json",
+      "bytes": 41768,
+      "sha256": "7548d69140642c95583bb88ce8a15110763db07ef56739fc3faef4ba63c08609"
+    },
+    {
+      "source": "go",
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762",
+      "path": "validation/rule/testdata/datetime.json",
+      "destination": "packages/core/tests/fixtures/upstream/go/datetime.json",
+      "bytes": 25043,
+      "sha256": "7c0fd67765359f29037491cbc3030aed363e727a12dafd292982d1ba22e89d0b"
+    },
+    {
+      "source": "go",
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762",
+      "path": "validation/rule/testdata/decimals.json",
+      "destination": "packages/core/tests/fixtures/upstream/go/decimals.json",
+      "bytes": 38697,
+      "sha256": "0b12c35b3ae42b5de1db94932b1f702799f577b2022f4d14c46f46415d35ae77"
+    },
+    {
+      "source": "go",
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762",
+      "path": "validation/rule/testdata/membership.json",
+      "destination": "packages/core/tests/fixtures/upstream/go/membership.json",
+      "bytes": 43151,
+      "sha256": "b6a124ef46485b2f2d848de687424a1d4ea280b91fa4084464143614b63e738a"
+    },
+    {
+      "source": "go",
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762",
+      "path": "validation/rule/testdata/numeric.json",
+      "destination": "packages/core/tests/fixtures/upstream/go/numeric.json",
+      "bytes": 22150,
+      "sha256": "36c601e77ff4e0bcfeb74af49b5c50dbef2dbd2e27c9d35db86ee113cddd7ec3"
+    },
+    {
+      "source": "go",
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762",
+      "path": "validation/rule/testdata/patterns.json",
+      "destination": "packages/core/tests/fixtures/upstream/go/patterns.json",
+      "bytes": 17254,
+      "sha256": "7386cfca424d3e8ffbab3e4887d5272a5b7e684a131fd0820d437fb4910eb9cc"
+    },
+    {
+      "source": "go",
+      "repo": "laravel/go-framework",
+      "sha": "b3c6e6af805d1bd6c183a02cc31bcbf7c30a9762",
+      "path": "validation/rule/testdata/shapes.json",
+      "destination": "packages/core/tests/fixtures/upstream/go/shapes.json",
+      "bytes": 74863,
+      "sha256": "4d7b5381c369647db31f8247307f9777060811d4bba51bad27f6c046a9e369f3"
+    }
+  ]
+}

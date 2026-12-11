@@ -46,32 +46,78 @@ export function sometimes<S extends StandardSchemaV1>(
     }) as unknown as z.ZodType<SometimesValue<StandardSchemaV1.InferOutput<S>>>;
 }
 
+/** Leaf names that are never trimmed or converted, at any depth. */
+const SENSITIVE_INPUT_FIELDS: readonly string[] = ["password", "password_confirmation", "current_password"];
+
+/**
+ * Trims every string and converts `""` to `null`, walking objects and arrays (a JSON list body included).
+ *
+ * Each string is identified by its dot path: object keys as written, array items by index, so `profile.bio`,
+ * `tags.0` and, for a body that is itself a list, `0.sku`. A body that is a single string has the path `0`.
+ * Strings whose path matches an `except` entry are left as submitted. An entry matches the whole path, and `*`
+ * matches any characters (as in Laravel's `Str::is`), so `*.sku` names the `sku` of every item in a list body but
+ * not `0.note`. `password`, `password_confirmation` and `current_password` are never touched, whatever their depth.
+ *
+ * Blank means what `String.prototype.trim()` strips (ECMAScript WhiteSpace and LineTerminator).
+ */
 export function trimAndConvertEmptyToNull(
   value: unknown,
-  except: readonly string[] = ["password", "password_confirmation", "current_password"],
-  currentKey?: string,
+  except: readonly string[] = [],
+  path?: string,
 ): unknown {
   if (typeof value === "string") {
-    if (currentKey && except.includes(currentKey)) {
+    const here = path ?? "0";
+    if (SENSITIVE_INPUT_FIELDS.includes(here.slice(here.lastIndexOf(".") + 1))) {
+      return value;
+    }
+    if (except.some((pattern) => matchesInputPath(here, pattern))) {
       return value;
     }
     const trimmed = value.trim();
     return trimmed === "" ? null : trimmed;
   }
 
+  const prefix = path === undefined ? "" : `${path}.`;
+
   if (Array.isArray(value)) {
-    return value.map((item) => trimAndConvertEmptyToNull(item, except));
+    return value.map((item, index) => trimAndConvertEmptyToNull(item, except, `${prefix}${index}`));
   }
 
   if (value !== null && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [key, entry] of Object.entries(value)) {
-      out[key] = trimAndConvertEmptyToNull(entry, except, key);
+      out[key] = trimAndConvertEmptyToNull(entry, except, `${prefix}${key}`);
     }
     return out;
   }
 
   return value;
+}
+
+/** Whole-string match where `*` matches any run of characters, including none. */
+function matchesInputPath(path: string, pattern: string): boolean {
+  if (!pattern.includes("*")) return path === pattern;
+
+  let p = 0;
+  let v = 0;
+  let star = -1;
+  let mark = 0;
+  while (v < path.length) {
+    if (p < pattern.length && pattern[p] === "*") {
+      star = p++;
+      mark = v;
+    } else if (p < pattern.length && pattern[p] === path[v]) {
+      p++;
+      v++;
+    } else if (star >= 0) {
+      p = star + 1;
+      v = ++mark;
+    } else {
+      return false;
+    }
+  }
+  while (p < pattern.length && pattern[p] === "*") p++;
+  return p === pattern.length;
 }
 
 export type AuthorizeSpec<TCtx, TTarget = undefined> =
@@ -88,6 +134,7 @@ export interface InputDefinition<
   readonly authorize: AuthorizeSpec<TCtx, TTarget>;
   readonly schema: TSchema;
   readonly fills?: unknown;
+  /** Dot paths (`profile.bio`, `*.sku`) to leave exactly as submitted: no trimming, no `""` to `null`. */
   readonly exceptTrim?: readonly string[];
 }
 

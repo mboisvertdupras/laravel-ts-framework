@@ -1,0 +1,7 @@
+[
+  {
+    "file": "routes/web.go",
+    "find": "\troute.Get(\"/\", welcome.Show)\n",
+    "replace": "\troute.Get(\"/\", welcome.Show)\n\n\tConformance(route, cfg)\n"
+  }
+]

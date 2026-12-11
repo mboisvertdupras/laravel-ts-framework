@@ -24,8 +24,8 @@ const SEMVER_RE = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
 const run = (cmd: string[], cwd = ROOT) => runSync(cmd, cwd);
 
-// Only the first release of a minor line (X.Y.0) needs an upgrade-guide section. Patch releases
-// and prereleases of that line (0.3.1, 0.4.0-beta.1) never require application migrations.
+// Releases of a minor line (X.Y.*, e.g. 0.3.1 or 0.4.0-beta.1) need the `## vX.Y.0` section of that line
+// in the upgrade guide. Patch sections (`## v0.3.1`) are optional and sit above it.
 function assertUpgradeSection(version: string): void {
   const [major, minor] = version.split("-")[0]!.split(".");
   const heading = `## v${major}.${minor}.0`;
