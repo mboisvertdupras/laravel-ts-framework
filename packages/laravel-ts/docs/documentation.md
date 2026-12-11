@@ -1,4 +1,4 @@
-# Laravel TypeScript Documentation (`v0.3.0`)
+# Laravel TypeScript Documentation (`v0.3.1`)
 
 Offline, version-matched framework documentation bundled inside `@tamarak/laravel-ts/docs/`.
 
