@@ -3,8 +3,8 @@ import {
   randomHex,
   toBase64Url,
   type HttpClient,
-} from "@laravel-ts/core";
-import { redirect, type RedirectResponsePayload, type RequestContext } from "@laravel-ts/http";
+} from "@tamarak/laravel-ts-core";
+import { redirect, type RedirectResponsePayload, type RequestContext } from "@tamarak/laravel-ts-http";
 
 export interface SocialUser {
   readonly provider: string;

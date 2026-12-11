@@ -1,4 +1,4 @@
-import { randomHex, type ValidationErrorMap } from "@laravel-ts/core";
+import { randomHex, type ValidationErrorMap } from "@tamarak/laravel-ts-core";
 import { sealCookieValue, serializeCookie, unsealCookieValue } from "./cookies";
 
 export const SESSION_COOKIE_NAME = "laravel_session";

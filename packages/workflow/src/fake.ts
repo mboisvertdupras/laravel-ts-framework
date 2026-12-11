@@ -1,4 +1,4 @@
-import type { Clock, WorkflowDefinition, WorkflowInstance } from "@laravel-ts/core";
+import type { Clock, WorkflowDefinition, WorkflowInstance } from "@tamarak/laravel-ts-core";
 import { WorkflowEngineImpl } from "./engine";
 import { MemoryWorkflowStore } from "./stores";
 

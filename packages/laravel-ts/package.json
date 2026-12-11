@@ -1,5 +1,5 @@
 {
-  "name": "laravel-ts",
+  "name": "@tamarak/laravel-ts",
   "version": "0.3.0",
   "type": "module",
   "files": [
@@ -25,18 +25,18 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@laravel-ts/core": "workspace:*",
-    "@laravel-ts/db": "workspace:*",
-    "@laravel-ts/http": "workspace:*",
-    "@laravel-ts/inertia": "workspace:*",
-    "@laravel-ts/queue": "workspace:*",
-    "@laravel-ts/workflow": "workspace:*",
-    "@laravel-ts/storage": "workspace:*",
-    "@laravel-ts/notifications": "workspace:*",
-    "@laravel-ts/broadcast": "workspace:*",
-    "@laravel-ts/social": "workspace:*",
-    "@laravel-ts/search": "workspace:*",
-    "@laravel-ts/testing": "workspace:*"
+    "@tamarak/laravel-ts-core": "workspace:*",
+    "@tamarak/laravel-ts-db": "workspace:*",
+    "@tamarak/laravel-ts-http": "workspace:*",
+    "@tamarak/laravel-ts-inertia": "workspace:*",
+    "@tamarak/laravel-ts-queue": "workspace:*",
+    "@tamarak/laravel-ts-workflow": "workspace:*",
+    "@tamarak/laravel-ts-storage": "workspace:*",
+    "@tamarak/laravel-ts-notifications": "workspace:*",
+    "@tamarak/laravel-ts-broadcast": "workspace:*",
+    "@tamarak/laravel-ts-social": "workspace:*",
+    "@tamarak/laravel-ts-search": "workspace:*",
+    "@tamarak/laravel-ts-testing": "workspace:*"
   },
   "license": "MIT",
   "repository": {

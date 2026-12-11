@@ -7,7 +7,7 @@ import {
   type StorageManager,
   type StoragePutOptions,
   type StorageStat,
-} from "@laravel-ts/core";
+} from "@tamarak/laravel-ts-core";
 
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
@@ -148,7 +148,7 @@ export class FakeStorage extends MemoryStorageDisk {
   }
 }
 
-const RUNTIME_STORAGE_MANAGER_BRAND = Symbol.for("@laravel-ts/storage.RuntimeStorageManager");
+const RUNTIME_STORAGE_MANAGER_BRAND = Symbol.for("@tamarak/laravel-ts-storage.RuntimeStorageManager");
 
 export class RuntimeStorageManager implements StorageManager {
   readonly [RUNTIME_STORAGE_MANAGER_BRAND] = true;

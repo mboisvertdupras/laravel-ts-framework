@@ -20,7 +20,7 @@ import {
   pgTimestamps,
   runMigrations,
 } from "../src";
-import { defineEvent, defineListener, FakeClock, minutes, RuntimeEventBus, seconds } from "@laravel-ts/core";
+import { defineEvent, defineListener, FakeClock, minutes, RuntimeEventBus, seconds } from "@tamarak/laravel-ts-core";
 
 const users = sqliteTable("users", {
   id: integer("id").primaryKey({ autoIncrement: true }),

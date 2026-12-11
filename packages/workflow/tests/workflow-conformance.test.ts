@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { FakeClock, hours, minutes } from "@laravel-ts/core";
-import { laravelSqliteTables } from "@laravel-ts/db";
+import { FakeClock, hours, minutes } from "@tamarak/laravel-ts-core";
+import { laravelSqliteTables } from "@tamarak/laravel-ts-db";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import {
   DatabaseWorkflowStore,

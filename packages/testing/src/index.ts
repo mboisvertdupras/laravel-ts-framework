@@ -10,10 +10,10 @@ export {
   FakeQueue,
   MemoryLogger,
   MemoryTracer,
-} from "@laravel-ts/core";
-export { FakeBroadcast } from "@laravel-ts/broadcast";
-export { FakeNotifications } from "@laravel-ts/notifications";
-export { FakeSearch } from "@laravel-ts/search";
-export { FakeSocial } from "@laravel-ts/social";
-export { FakeStorage } from "@laravel-ts/storage";
-export { FakeWorkflows } from "@laravel-ts/workflow";
+} from "@tamarak/laravel-ts-core";
+export { FakeBroadcast } from "@tamarak/laravel-ts-broadcast";
+export { FakeNotifications } from "@tamarak/laravel-ts-notifications";
+export { FakeSearch } from "@tamarak/laravel-ts-search";
+export { FakeSocial } from "@tamarak/laravel-ts-social";
+export { FakeStorage } from "@tamarak/laravel-ts-storage";
+export { FakeWorkflows } from "@tamarak/laravel-ts-workflow";

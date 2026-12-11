@@ -1,5 +1,5 @@
 {
-  "name": "@laravel-ts/runtime-bun",
+  "name": "@tamarak/laravel-ts-runtime-bun",
   "version": "0.3.0",
   "type": "module",
   "exports": {
@@ -9,14 +9,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@laravel-ts/core": "workspace:*",
-    "@laravel-ts/http": "workspace:*",
-    "@laravel-ts/db": "workspace:*",
-    "@laravel-ts/queue": "workspace:*",
-    "@laravel-ts/workflow": "workspace:*",
-    "@laravel-ts/storage": "workspace:*",
-    "@laravel-ts/notifications": "workspace:*",
-    "@laravel-ts/broadcast": "workspace:*",
+    "@tamarak/laravel-ts-core": "workspace:*",
+    "@tamarak/laravel-ts-http": "workspace:*",
+    "@tamarak/laravel-ts-db": "workspace:*",
+    "@tamarak/laravel-ts-queue": "workspace:*",
+    "@tamarak/laravel-ts-workflow": "workspace:*",
+    "@tamarak/laravel-ts-storage": "workspace:*",
+    "@tamarak/laravel-ts-notifications": "workspace:*",
+    "@tamarak/laravel-ts-broadcast": "workspace:*",
     "drizzle-orm": "^0.45.0"
   },
   "license": "MIT",

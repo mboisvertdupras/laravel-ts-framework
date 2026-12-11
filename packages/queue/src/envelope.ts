@@ -1,4 +1,4 @@
-import type { QueueBatchOptions } from "@laravel-ts/core";
+import type { QueueBatchOptions } from "@tamarak/laravel-ts-core";
 
 export interface SerializedQueueStep {
   readonly jobName: string;

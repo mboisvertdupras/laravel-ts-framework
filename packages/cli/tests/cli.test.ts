@@ -3,10 +3,10 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { defineJob, definePackage, FakeClock } from "@laravel-ts/core";
-import { defineMigration, laravelSqliteTables } from "@laravel-ts/db";
-import { DatabaseQueueDriver, defineSchedule, runDueScheduledTasks } from "@laravel-ts/queue";
-import { createBunSqliteDb } from "@laravel-ts/runtime-bun";
+import { defineJob, definePackage, FakeClock } from "@tamarak/laravel-ts-core";
+import { defineMigration, laravelSqliteTables } from "@tamarak/laravel-ts-db";
+import { DatabaseQueueDriver, defineSchedule, runDueScheduledTasks } from "@tamarak/laravel-ts-queue";
+import { createBunSqliteDb } from "@tamarak/laravel-ts-runtime-bun";
 import { checkGuardrailsInSource, runCli } from "../src";
 
 describe("Suite 10: CLI Commands & LTS001-LTS007 Guardrails", () => {

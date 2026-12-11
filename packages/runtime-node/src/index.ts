@@ -17,9 +17,9 @@ import {
   type RuntimeAdapter,
   type StorageDisk,
   type StorageStat,
-} from "@laravel-ts/core";
-import { createHttpApplication } from "@laravel-ts/http";
-import { RuntimeStorageManager, createStorageTemporaryUrl } from "@laravel-ts/storage";
+} from "@tamarak/laravel-ts-core";
+import { createHttpApplication } from "@tamarak/laravel-ts-http";
+import { RuntimeStorageManager, createStorageTemporaryUrl } from "@tamarak/laravel-ts-storage";
 
 const scryptAsync = promisify(scryptCb);
 

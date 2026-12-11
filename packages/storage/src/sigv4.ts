@@ -1,4 +1,4 @@
-import type { Clock, HttpClient } from "@laravel-ts/core";
+import type { Clock, HttpClient } from "@tamarak/laravel-ts-core";
 import type { S3FetchClientLike } from "./index";
 
 const encoder = new TextEncoder();

@@ -11,7 +11,7 @@ import {
   type QueueBus,
   type QueueDispatchOptions,
   type QueueStep,
-} from "@laravel-ts/core";
+} from "@tamarak/laravel-ts-core";
 import type { BatchTrackerState, QueuedJobEnvelope, SerializedQueueStep } from "./envelope";
 
 export interface SqsMessage {

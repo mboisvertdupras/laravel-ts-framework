@@ -2,7 +2,7 @@
 
 ## About Laravel for TypeScript
 
-> **Note:** This repository contains the core packages of the **Laravel for TypeScript** framework (`laravel-ts` + `@laravel-ts/*`). To create or explore a starter application, visit the [Laravel for TypeScript starter repository](https://github.com/mboisvertdupras/laravel-ts).
+> **Note:** This repository contains the core packages of the **Laravel for TypeScript** framework (`laravel-ts` + `@tamarak/laravel-ts-*`). To create or explore a starter application, visit the [Laravel for TypeScript starter repository](https://github.com/mboisvertdupras/laravel-ts).
 
 Laravel for TypeScript is a first-principles, multi-runtime TypeScript web framework engineered on Web Standards (**WinterTC**), Drizzle ORM, Standard Schema (Zod v4), and Inertia v3 + React 19:
 
@@ -12,16 +12,16 @@ Laravel for TypeScript is a first-principles, multi-runtime TypeScript web frame
 
 | Runtime | Package | Key Capabilities |
 | :--- | :--- | :--- |
-| **Bun** | `@laravel-ts/runtime-bun` | `Bun.serve` + Reverb WebSockets, Argon2id, `bun:sqlite` / `Bun.SQL`, `Bun.spawn`, local/S3 storage |
-| **Cloudflare Workers** | `@laravel-ts/runtime-cloudflare` | `{ fetch, queue, scheduled }`, D1 / Hyperdrive Postgres, KV cache/rate-limit, R2 storage, Queues, Workflows, Reverb Durable Objects |
-| **Node.js** | `@laravel-ts/runtime-node` | `node:http`, `scrypt`, `node:child_process`, `node:fs`, lazy `drizzle-orm/node-postgres` |
+| **Bun** | `@tamarak/laravel-ts-runtime-bun` | `Bun.serve` + Reverb WebSockets, Argon2id, `bun:sqlite` / `Bun.SQL`, `Bun.spawn`, local/S3 storage |
+| **Cloudflare Workers** | `@tamarak/laravel-ts-runtime-cloudflare` | `{ fetch, queue, scheduled }`, D1 / Hyperdrive Postgres, KV cache/rate-limit, R2 storage, Queues, Workflows, Reverb Durable Objects |
+| **Node.js** | `@tamarak/laravel-ts-runtime-node` | `node:http`, `scrypt`, `node:child_process`, `node:fs`, lazy `drizzle-orm/node-postgres` |
 
 ## Packages
 
-- Umbrella distribution + offline `docs/`: `laravel-ts`
-- Core portable packages: `@laravel-ts/core`, `@laravel-ts/http`, `@laravel-ts/db`, `@laravel-ts/inertia`, `@laravel-ts/queue`, `@laravel-ts/workflow`, `@laravel-ts/storage`, `@laravel-ts/notifications`, `@laravel-ts/broadcast`, `@laravel-ts/social`, `@laravel-ts/search`, `@laravel-ts/testing`
-- CLI + `LTS001`–`LTS007` AST guardrails: `@laravel-ts/cli`
-- Runtime adapters: `@laravel-ts/runtime-bun`, `@laravel-ts/runtime-cloudflare`, `@laravel-ts/runtime-node`
+- Umbrella distribution + offline `docs/`: `@tamarak/laravel-ts`
+- Core portable packages: `@tamarak/laravel-ts-core`, `@tamarak/laravel-ts-http`, `@tamarak/laravel-ts-db`, `@tamarak/laravel-ts-inertia`, `@tamarak/laravel-ts-queue`, `@tamarak/laravel-ts-workflow`, `@tamarak/laravel-ts-storage`, `@tamarak/laravel-ts-notifications`, `@tamarak/laravel-ts-broadcast`, `@tamarak/laravel-ts-social`, `@tamarak/laravel-ts-search`, `@tamarak/laravel-ts-testing`
+- CLI + `LTS001`–`LTS007` AST guardrails: `@tamarak/laravel-ts-cli`
+- Runtime adapters: `@tamarak/laravel-ts-runtime-bun`, `@tamarak/laravel-ts-runtime-cloudflare`, `@tamarak/laravel-ts-runtime-node`
 
 ## Development
 
@@ -36,7 +36,7 @@ bun run test:node
 
 Releases are cut from `main`. Open **Actions → release → Run workflow** and enter the version (for example `0.4.0`), or run `gh workflow run release.yml --ref main -f version=0.4.0`. Tick `dry_run` (or pass `-f dry_run=true`) to run every step that changes nothing public: no push, tag, GitHub release or npm publish.
 
-The workflow tests the code, sets every package to the new version, commits "Update version to vX.Y.Z", tags `vX.Y.Z`, creates the GitHub release from the merged pull requests, publishes `laravel-ts` and every `@laravel-ts/*` package to npm in dependency order with provenance, and prepends the release to [CHANGELOG.md](./CHANGELOG.md). If the tag already exists, it publishes that tag instead of bumping. Rerunning a failed release skips versions already on npm. A minor release (`X.Y.0`) needs a `## vX.Y.0` section in the [upgrade guide](./packages/laravel-ts/docs/upgrade.md); patch releases do not.
+The workflow tests the code, sets every package to the new version, commits "Update version to vX.Y.Z", tags `vX.Y.Z`, creates the GitHub release from the merged pull requests, publishes `laravel-ts` and every `@tamarak/laravel-ts-*` package to npm in dependency order with provenance, and prepends the release to [CHANGELOG.md](./CHANGELOG.md). If the tag already exists, it publishes that tag instead of bumping. Rerunning a failed release skips versions already on npm. A minor release (`X.Y.0`) needs a `## vX.Y.0` section in the [upgrade guide](./packages/laravel-ts/docs/upgrade.md); patch releases do not.
 
 Laravel splits `laravel/framework` into `illuminate/*` repositories only because Packagist maps one package to one git repository. npm publishes each directory under `packages/` directly, so this repository is not split. `scripts/release.ts` does the version, pack and publish work and can be run locally (`bun run scripts/release.ts 0.4.0 --dry-run --publish`).
 

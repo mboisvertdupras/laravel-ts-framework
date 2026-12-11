@@ -24,13 +24,13 @@ import {
   type PolicyFn,
   type QueryDefinition,
   type SignedUrlOptions,
-} from "@laravel-ts/core";
+} from "@tamarak/laravel-ts-core";
 import {
   InertiaDevtoolsRecorder,
   inertiaMiddleware,
   resolveInertiaResponse,
   type InertiaMiddlewareConfig,
-} from "@laravel-ts/inertia";
+} from "@tamarak/laravel-ts-inertia";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 import { parseCookieHeader, sealCookieValue, serializeCookie, unsealCookieValue } from "./cookies";
 import { createCsrfToken, verifyCsrfRequest } from "./csrf";

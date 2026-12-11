@@ -1,5 +1,5 @@
-import { defineInput, hmacSign, hmacVerify, randomHex } from "@laravel-ts/core";
-import { json, type RequestContext } from "@laravel-ts/http";
+import { defineInput, hmacSign, hmacVerify, randomHex } from "@tamarak/laravel-ts-core";
+import { json, type RequestContext } from "@tamarak/laravel-ts-http";
 import type { ChannelRegistry, PresenceMemberInfo } from "./channels";
 
 const BroadcastAuthInput = defineInput({
@@ -7,7 +7,7 @@ const BroadcastAuthInput = defineInput({
   schema: {
     "~standard": {
       version: 1 as const,
-      vendor: "laravel-ts",
+      vendor: "@tamarak/laravel-ts",
       types: undefined as unknown as {
         readonly input: { channel_name: string; socket_id: string };
         readonly output: { channel_name: string; socket_id: string };

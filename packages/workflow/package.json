@@ -1,5 +1,5 @@
 {
-  "name": "@laravel-ts/workflow",
+  "name": "@tamarak/laravel-ts-workflow",
   "version": "0.3.0",
   "type": "module",
   "exports": {
@@ -9,8 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@laravel-ts/core": "workspace:*",
-    "@laravel-ts/db": "workspace:*",
+    "@tamarak/laravel-ts-core": "workspace:*",
+    "@tamarak/laravel-ts-db": "workspace:*",
     "drizzle-orm": "^0.45.0"
   },
   "license": "MIT",

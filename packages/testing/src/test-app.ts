@@ -1,4 +1,4 @@
-import { FakeBroadcast } from "@laravel-ts/broadcast";
+import { FakeBroadcast } from "@tamarak/laravel-ts-broadcast";
 import {
   FakeClock,
   FakeEvents,
@@ -17,14 +17,14 @@ import {
   type IssueApiTokenOptions,
   type RuntimeAdapter,
   type SignedUrlOptions,
-} from "@laravel-ts/core";
-import type { FactoryDefinition } from "@laravel-ts/db";
-import { createCsrfToken, createHttpApplication, SessionStore, SESSION_COOKIE_NAME, type HttpApplication } from "@laravel-ts/http";
-import { FakeNotifications } from "@laravel-ts/notifications";
-import { FakeSearch } from "@laravel-ts/search";
-import { FakeSocial } from "@laravel-ts/social";
-import { FakeStorage, RuntimeStorageManager } from "@laravel-ts/storage";
-import { FakeWorkflows } from "@laravel-ts/workflow";
+} from "@tamarak/laravel-ts-core";
+import type { FactoryDefinition } from "@tamarak/laravel-ts-db";
+import { createCsrfToken, createHttpApplication, SessionStore, SESSION_COOKIE_NAME, type HttpApplication } from "@tamarak/laravel-ts-http";
+import { FakeNotifications } from "@tamarak/laravel-ts-notifications";
+import { FakeSearch } from "@tamarak/laravel-ts-search";
+import { FakeSocial } from "@tamarak/laravel-ts-social";
+import { FakeStorage, RuntimeStorageManager } from "@tamarak/laravel-ts-storage";
+import { FakeWorkflows } from "@tamarak/laravel-ts-workflow";
 import { TestResponse } from "./test-response";
 
 export interface TestAppOptions<TEnvSchema extends any, TDb = any> {

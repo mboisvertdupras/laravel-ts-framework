@@ -1,4 +1,4 @@
-import { AuthenticationError, AuthorizationError, TooManyRequestsError, minutes } from "@laravel-ts/core";
+import { AuthenticationError, AuthorizationError, TooManyRequestsError, minutes } from "@tamarak/laravel-ts-core";
 import type { HandlerResponse } from "./responses";
 import { redirect } from "./responses";
 

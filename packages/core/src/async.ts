@@ -864,7 +864,7 @@ export class UnconfiguredWorkflowEngine implements WorkflowEngine {
     return this;
   }
   async start(): Promise<WorkflowInstance<any>> {
-    throw new Error("WorkflowEngine is not configured. Provide @laravel-ts/workflow engine on RuntimeAdapter or use FakeWorkflows in tests.");
+    throw new Error("WorkflowEngine is not configured. Provide @tamarak/laravel-ts-workflow engine on RuntimeAdapter or use FakeWorkflows in tests.");
   }
   async resume(): Promise<WorkflowInstance<unknown>> {
     throw new Error("WorkflowEngine is not configured.");

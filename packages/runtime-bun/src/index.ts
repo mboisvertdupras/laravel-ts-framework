@@ -2,7 +2,7 @@ import { Database } from "bun:sqlite";
 import { mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { SQL } from "bun";
-import { ReverbHub, RuntimeBroadcastBus, type ChannelRegistry } from "@laravel-ts/broadcast";
+import { ReverbHub, RuntimeBroadcastBus, type ChannelRegistry } from "@tamarak/laravel-ts-broadcast";
 import {
   FeatureManager,
   SystemClock,
@@ -26,7 +26,7 @@ import {
   type StoragePutOptions,
   type StorageStat,
   type WorkflowDefinition,
-} from "@laravel-ts/core";
+} from "@tamarak/laravel-ts-core";
 import {
   DatabaseCacheStore,
   DatabaseFeatureStore,
@@ -34,12 +34,12 @@ import {
   defineMigration,
   runMigrations,
   type Migration,
-} from "@laravel-ts/db";
-import { createHttpApplication } from "@laravel-ts/http";
-import { RuntimeNotificationBus } from "@laravel-ts/notifications";
-import { DatabaseQueueDriver } from "@laravel-ts/queue";
-import { RuntimeStorageManager, createStorageTemporaryUrl } from "@laravel-ts/storage";
-import { DatabaseWorkflowStore, WorkflowEngineImpl } from "@laravel-ts/workflow";
+} from "@tamarak/laravel-ts-db";
+import { createHttpApplication } from "@tamarak/laravel-ts-http";
+import { RuntimeNotificationBus } from "@tamarak/laravel-ts-notifications";
+import { DatabaseQueueDriver } from "@tamarak/laravel-ts-queue";
+import { RuntimeStorageManager, createStorageTemporaryUrl } from "@tamarak/laravel-ts-storage";
+import { DatabaseWorkflowStore, WorkflowEngineImpl } from "@tamarak/laravel-ts-workflow";
 import { drizzle, type BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import { drizzle as drizzleBunSql, type BunSQLDatabase } from "drizzle-orm/bun-sql";
 

@@ -363,7 +363,7 @@ export class OtlpHttpTracer implements Tracer {
           },
           scopeSpans: [
             {
-              scope: { name: "@laravel-ts/core", version: "1.0.0" },
+              scope: { name: "@tamarak/laravel-ts-core", version: "1.0.0" },
               spans: batch.map((s) => ({
                 traceId: s.traceId,
                 spanId: s.spanId,

@@ -1,4 +1,4 @@
-import { minutes, type AppContext, type Duration, type JobDefinition } from "@laravel-ts/core";
+import { minutes, type AppContext, type Duration, type JobDefinition } from "@tamarak/laravel-ts-core";
 
 export interface ScheduledTaskEntry<TCtx = AppContext> {
   readonly id: string;

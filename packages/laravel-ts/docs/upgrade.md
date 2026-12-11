@@ -1,5 +1,62 @@
 # Upgrade Guide
 
+## v0.4.0
+
+The packages are now published to npm under the `@tamarak` scope.
+
+### Breaking API Changes
+
+#### Packages are renamed to `@tamarak/laravel-ts` and `@tamarak/laravel-ts-*`
+
+**Likelihood of impact:** High
+
+`laravel-ts` is now `@tamarak/laravel-ts`, and every `@laravel-ts/<name>` package is now `@tamarak/laravel-ts-<name>`. The old names are not published anymore, so applications must change their dependencies in `package.json` and every import specifier, including subpaths such as `laravel-ts/http`.
+
+| Before | After |
+| :--- | :--- |
+| `laravel-ts` | `@tamarak/laravel-ts` |
+| `laravel-ts/http`, `/db`, `/inertia`, `/queue`, `/workflow`, `/storage`, `/notifications`, `/broadcast`, `/social`, `/search`, `/testing` | `@tamarak/laravel-ts/http`, `/db`, `/inertia`, `/queue`, `/workflow`, `/storage`, `/notifications`, `/broadcast`, `/social`, `/search`, `/testing` |
+| `@laravel-ts/core` | `@tamarak/laravel-ts-core` |
+| `@laravel-ts/http` | `@tamarak/laravel-ts-http` |
+| `@laravel-ts/db` | `@tamarak/laravel-ts-db` |
+| `@laravel-ts/inertia` | `@tamarak/laravel-ts-inertia` |
+| `@laravel-ts/queue` | `@tamarak/laravel-ts-queue` |
+| `@laravel-ts/workflow` | `@tamarak/laravel-ts-workflow` |
+| `@laravel-ts/storage` | `@tamarak/laravel-ts-storage` |
+| `@laravel-ts/notifications` | `@tamarak/laravel-ts-notifications` |
+| `@laravel-ts/broadcast` | `@tamarak/laravel-ts-broadcast` |
+| `@laravel-ts/social` | `@tamarak/laravel-ts-social` |
+| `@laravel-ts/search` | `@tamarak/laravel-ts-search` |
+| `@laravel-ts/testing` | `@tamarak/laravel-ts-testing` |
+| `@laravel-ts/cli` | `@tamarak/laravel-ts-cli` |
+| `@laravel-ts/runtime-bun` | `@tamarak/laravel-ts-runtime-bun` |
+| `@laravel-ts/runtime-cloudflare` | `@tamarak/laravel-ts-runtime-cloudflare` |
+| `@laravel-ts/runtime-node` | `@tamarak/laravel-ts-runtime-node` |
+
+**What to search for:** `laravel-ts` and `@laravel-ts/` across `package.json`, `src/`, `tests/`, `tsconfig.json` (`paths`), bundler and Wrangler configuration, scripts, and `AGENTS.md`/`CLAUDE.md`. Reinstall afterwards so the lockfile drops the old names.
+
+```diff
+ // package.json
+ "dependencies": {
+-  "laravel-ts": "^0.3.0",
+-  "@laravel-ts/runtime-bun": "^0.3.0"
++  "@tamarak/laravel-ts": "^0.4.0",
++  "@tamarak/laravel-ts-runtime-bun": "^0.4.0"
+ }
+
+ // src/**/*.ts
+-import { json } from "laravel-ts/http";
+-import { serveBun } from "@laravel-ts/runtime-bun";
++import { json } from "@tamarak/laravel-ts/http";
++import { serveBun } from "@tamarak/laravel-ts-runtime-bun";
+```
+
+### Behavioral Changes & Improvements
+
+- **Brand symbols and telemetry scope use the new names:** The `Symbol.for(...)` keys that brand framework errors, `Decimal` and `RuntimeStorageManager` are now `@tamarak/laravel-ts-core.<Name>` and `@tamarak/laravel-ts-storage.RuntimeStorageManager`, and `OtlpHttpTracer` reports the instrumentation scope `@tamarak/laravel-ts-core`. This only matters if your code or dashboards referred to the old strings.
+
+---
+
 ## v0.3.0
 
 Synced with Laravel Rust & Laravel Go `v0.3.0` while preserving WinterTC multi-runtime portability (`"types": []`).
@@ -43,8 +100,8 @@ Frontend listeners should inspect `headers["x-csrf-error"] === "token-mismatch"`
 
 ## v0.1.0
 
-Initial Tier 1 release of `laravel-ts` (Multi-Runtime WinterTC TypeScript).
+Initial Tier 1 release of `@tamarak/laravel-ts` (Multi-Runtime WinterTC TypeScript).
 
-- Portable core packages: `@laravel-ts/core`, `@laravel-ts/http`, `@laravel-ts/db`, `@laravel-ts/inertia`, `@laravel-ts/testing`, `@laravel-ts/cli`.
-- First-class runtime adapters: `@laravel-ts/runtime-bun` and `@laravel-ts/runtime-cloudflare`.
+- Portable core packages: `@tamarak/laravel-ts-core`, `@tamarak/laravel-ts-http`, `@tamarak/laravel-ts-db`, `@tamarak/laravel-ts-inertia`, `@tamarak/laravel-ts-testing`, `@tamarak/laravel-ts-cli`.
+- First-class runtime adapters: `@tamarak/laravel-ts-runtime-bun` and `@tamarak/laravel-ts-runtime-cloudflare`.
 - Stateless `api` routes authenticate via `Authorization: Bearer <token>` and skip session/cookie overhead.

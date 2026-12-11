@@ -1,6 +1,6 @@
 # Laravel TypeScript Documentation (`v0.3.0`)
 
-Offline, version-matched framework documentation bundled inside `laravel-ts/docs/`.
+Offline, version-matched framework documentation bundled inside `@tamarak/laravel-ts/docs/`.
 
 ## Table of Contents
 
@@ -22,5 +22,5 @@ Offline, version-matched framework documentation bundled inside `laravel-ts/docs
 - [Utilities & Child Processes](./utilities.md) — `Str`, `Num`, `Lottery`, `ctx.process` + `FakeProcess`.
 - [Inertia v3 & Vite Plus](./inertia.md) — `inertia.render`, `defer`, `optional`, `always`, `409` version mismatch, partial reloads, `InferPageProps`, Vite manifest/SSR.
 - [Testing](./testing.md) — In-process `createTestApp()`, `FakeClock` (`travel`), all subsystem fakes, parallel isolation.
-- [Multi-Runtime Deployment](./runtimes.md) — Bun (`@laravel-ts/runtime-bun`), Cloudflare Workers (`@laravel-ts/runtime-cloudflare`), and `LTS001`–`LTS007` portability guardrails.
+- [Multi-Runtime Deployment](./runtimes.md) — Bun (`@tamarak/laravel-ts-runtime-bun`), Cloudflare Workers (`@tamarak/laravel-ts-runtime-cloudflare`), and `LTS001`–`LTS007` portability guardrails.
 - [Upgrade Guide](./upgrade.md) — Breaking changes and migration instructions per release.

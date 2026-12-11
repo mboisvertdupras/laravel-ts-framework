@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { FakeClock, FakeHttp, FakeMail, type NotificationStore, type StoredNotificationRecord } from "@laravel-ts/core";
+import { FakeClock, FakeHttp, FakeMail, type NotificationStore, type StoredNotificationRecord } from "@tamarak/laravel-ts-core";
 import {
   FakeNotifications,
   RuntimeNotificationBus,

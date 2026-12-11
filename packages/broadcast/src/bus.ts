@@ -1,4 +1,4 @@
-import type { BroadcastBus } from "@laravel-ts/core";
+import type { BroadcastBus } from "@tamarak/laravel-ts-core";
 import type { ReverbHub } from "./reverb";
 
 export class RuntimeBroadcastBus implements BroadcastBus {

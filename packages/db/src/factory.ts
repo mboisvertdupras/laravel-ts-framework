@@ -1,4 +1,4 @@
-import type { Clock } from "@laravel-ts/core";
+import type { Clock } from "@tamarak/laravel-ts-core";
 
 export type FactoryBuilderFn<TInsert> = (seq: number, clock: Clock) => Partial<TInsert>;
 

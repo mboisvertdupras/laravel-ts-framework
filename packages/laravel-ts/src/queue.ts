@@ -1,1 +1,1 @@
-export * from "@laravel-ts/queue";
+export * from "@tamarak/laravel-ts-queue";

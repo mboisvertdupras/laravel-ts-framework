@@ -1,6 +1,6 @@
 # Inertia v3 & Vite Plus
 
-`@laravel-ts/inertia` implements the full Inertia v3 server protocol using Web Standards only (Workers-compatible):
+`@tamarak/laravel-ts-inertia` implements the full Inertia v3 server protocol using Web Standards only (Workers-compatible):
 
 - `inertia.render("Posts/Show", { post })` enforces `JsonSafe<T>` and enables zero-codegen prop typing via `InferPageProps<typeof show>`.
 - `inertia.defer(() => ..., "group")` excludes props from initial visits, emits `deferredProps`, and resolves lazily on partial reloads.

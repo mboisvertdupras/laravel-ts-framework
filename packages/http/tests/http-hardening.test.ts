@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { FakeClock, MemoryCacheStore, bootApp, defineApp, defineInput, minutes, seconds } from "@laravel-ts/core";
+import { FakeClock, MemoryCacheStore, bootApp, defineApp, defineInput, minutes, seconds } from "@tamarak/laravel-ts-core";
 import {
   HeadManager,
   MemorySessionDriver,

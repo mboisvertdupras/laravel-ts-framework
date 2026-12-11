@@ -1,6 +1,6 @@
 # Real-Time Broadcasting & Reverb WebSockets
 
-`@laravel-ts/broadcast` provides Pusher / Laravel Reverb wire protocol support across Bun WebSockets (`serveBun({ channels })`), Cloudflare Durable Objects (`createCloudflareReverbDurableObject`), and tests (`app.fakeBroadcast()`).
+`@tamarak/laravel-ts-broadcast` provides Pusher / Laravel Reverb wire protocol support across Bun WebSockets (`serveBun({ channels })`), Cloudflare Durable Objects (`createCloudflareReverbDurableObject`), and tests (`app.fakeBroadcast()`).
 
 ## Defining Channels
 

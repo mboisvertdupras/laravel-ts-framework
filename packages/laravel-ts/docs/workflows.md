@@ -1,6 +1,6 @@
 # Durable Workflows
 
-`@laravel-ts/workflow` implements deterministic, crash-recoverable workflows without blocking threads:
+`@tamarak/laravel-ts-workflow` implements deterministic, crash-recoverable workflows without blocking threads:
 
 ```ts
 export const PublishPostWorkflow = defineWorkflow({

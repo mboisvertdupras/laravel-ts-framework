@@ -7,7 +7,7 @@ import {
   type WorkflowEngine,
   type WorkflowInstance,
   type WorkflowRunContext,
-} from "@laravel-ts/core";
+} from "@tamarak/laravel-ts-core";
 import { toWorkflowInstance, type WorkflowPersistedState, type WorkflowStore } from "./types";
 
 class WorkflowSuspendSignal extends Error {
